@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>探索中心 · 小博的AI素养课</title>
+<meta name="description" content="探索中心——把小博的AI素养课里最好玩的课重新逛一遍：科普知识、动手实践、挑战任务、创意灵感，一次性挑好玩的开始。">
+<link rel="canonical" href="https://ai4k12.yongle.school/explore-hub.html">
+<link rel="icon" type="image/png" href="assets/mascot/apo-logo-64.png">
+<style>
+  :root{
+    --font:"PingFang SC","MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --n-900:#241c2f;--n-700:#4f4859;--n-500:#87828f;--n-400:#a8a5af;--n-300:#d9d8df;--n-100:#f0eff4;--n-50:#fafaff;
+    --blue-50:#eef2fd;--blue-100:#dce3fb;--blue-600:#3b5bdb;--blue-700:#2846b0;--blue-800:#003d7f;
+    --orange:#ff5f1f;--purple:#7c53e6;--green:#2fa76a;--amber:#f5a623;
+    --brand:var(--blue-600);--brand-2:var(--blue-700);
+    --ink:var(--n-900);--ink-2:var(--n-700);--ink-dim:var(--n-500);
+    --bg:var(--n-50);--card:#fff;--subtle:var(--n-100);--line:var(--n-300);
+    --r-md:12px;--r-lg:16px;--r-xl:20px;--r-2xl:26px;--r-pill:999px;
+    --sh-sm:0 1px 2px rgba(36,28,47,.06),0 2px 10px rgba(36,28,47,.05);
+    --sh-md:0 12px 30px -12px rgba(36,28,47,.22);--sh-lg:0 24px 50px -18px rgba(36,28,47,.28);
+    --ease-b:cubic-bezier(.34,1.56,.64,1);--ease-o:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.6;-webkit-tap-highlight-color:transparent}
+  a{color:inherit;text-decoration:none}
+  .ico{fill:currentColor}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  /* ===== 统一顶栏（与 learn.html 一致）===== */
+  .top{position:sticky;top:0;z-index:40;background:rgba(250,250,255,.86);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
+  .top .in{max-width:1120px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:8px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px;margin-right:6px}
+  .brand .lg{width:36px;height:36px;display:grid;place-items:center}.brand .lg img{width:100%;height:100%;object-fit:contain}
+  .top nav{display:flex;gap:2px}.top nav a{font-size:13.5px;font-weight:700;color:var(--ink-2);padding:8px 13px;border-radius:var(--r-pill)}
+  .top nav a:hover,.top nav a.on{color:var(--brand);background:var(--blue-50)}
+  .top .sp{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .pill{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);padding:6px 12px}
+  .pill .ico{width:14px;height:14px}.pill.streak{color:var(--orange)}.pill.xp{color:var(--amber)}.pill.lv{color:var(--purple)}
+  .login{font-weight:800;font-size:13px;color:var(--brand);background:var(--blue-50);border-radius:var(--r-pill);padding:8px 14px}
+  .acctchip{display:none;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px 11px 3px 3px;font-weight:800;font-size:12.5px;color:var(--ink-2)}
+  .acctchip .av{width:26px;height:26px;border-radius:50%;background:var(--subtle);display:grid;place-items:center;overflow:hidden}
+  .hbtn{display:none;border:none;background:var(--subtle);width:36px;height:36px;border-radius:11px;cursor:pointer;align-items:center;justify-content:center}
+  .hbtn .ico{width:18px;height:18px}
+  .mobmenu{display:none;background:var(--card);border-bottom:1px solid var(--line)}
+  .mobmenu.open{display:block}
+  .mobmenu .in{max-width:1120px;margin:0 auto;padding:8px 24px 16px;display:flex;flex-direction:column;gap:2px}
+  .mobmenu a{font-size:14.5px;font-weight:700;color:var(--ink-2);padding:11px 6px;border-radius:var(--r-md)}
+  .mobmenu a:hover{color:var(--brand);background:var(--blue-50)}
+
+  /* ===== 页头：标题 + 副标题 + 吉祥物角标 + 气泡提示 ===== */
+  .xhero{background:linear-gradient(180deg,#eff3fe 0%,var(--bg) 82%);border-bottom:1px solid var(--line)}
+  .xhero .in{max-width:1120px;margin:0 auto;padding:34px 24px 26px;display:flex;align-items:center;gap:20px;justify-content:space-between}
+  .xhero h1{font-size:clamp(24px,4vw,32px);margin:0 0 6px;font-weight:900;letter-spacing:-.02em}
+  .xhero p{margin:0;color:var(--ink-2);font-size:14.5px}
+  .xhero .mascot{display:flex;align-items:flex-end;gap:12px;flex:none}
+  .xhero .bubble{background:#fff;border:1px solid var(--blue-100);border-radius:14px;border-bottom-right-radius:4px;padding:10px 14px;font-size:12.5px;font-weight:700;color:var(--brand-2);box-shadow:var(--sh-sm);max-width:180px;position:relative;top:-4px}
+  @media(max-width:760px){.xhero .in{flex-direction:column;align-items:flex-start}.xhero .mascot{align-self:flex-end}}
+
+  section{padding:0}
+  .xsec{padding:30px 0}
+
+  /* ===== 筛选 pill ===== */
+  .catpills{display:flex;gap:8px;flex-wrap:wrap;padding:22px 0 6px;overflow-x:auto}
+  .cbtn{flex:none;border:1.5px solid var(--line);cursor:pointer;font-family:inherit;font-weight:800;font-size:13.5px;color:var(--ink-2);background:var(--card);border-radius:var(--r-pill);padding:9px 17px;display:flex;align-items:center;gap:8px;transition:.15s;white-space:nowrap}
+  .cbtn .n{min-width:19px;height:19px;padding:0 5px;border-radius:50%;background:var(--subtle);display:grid;place-items:center;font-size:10.5px;font-weight:900;color:var(--ink-2)}
+  .cbtn.on{color:var(--cc);border-color:var(--cc);background:color-mix(in srgb,var(--cc) 9%,#fff)}.cbtn.on .n{background:var(--cc);color:#fff}
+
+  /* ===== 今日推荐 · 特色卡 ===== */
+  .feat{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r-2xl);box-shadow:var(--sh-md);overflow:hidden;display:grid;grid-template-columns:120px 1fr auto;align-items:center;gap:20px;padding:24px 26px}
+  .feat::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,color-mix(in srgb,var(--fc,var(--brand)) 7%,transparent),transparent 55%);pointer-events:none}
+  .feat .ficon{width:88px;height:88px;border-radius:22px;display:grid;place-items:center;background:var(--fc,var(--brand));flex:none;position:relative;z-index:1}
+  .feat .ficon .ico{width:42px;height:42px;fill:#fff}
+  .feat .fbody{position:relative;z-index:1;min-width:0}
+  .feat .flabel{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--fc,var(--brand));text-transform:uppercase;margin-bottom:8px}
+  .feat .ftag{display:inline-block;font-size:11px;font-weight:800;color:#fff;background:var(--fc,var(--brand));border-radius:var(--r-pill);padding:3px 11px;margin-bottom:8px}
+  .feat h3{margin:0 0 6px;font-size:19px;font-weight:900;letter-spacing:-.01em}
+  .feat p{margin:0 0 12px;font-size:13.5px;color:var(--ink-2);line-height:1.55;max-width:520px}
+  .feat .fmeta{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .feat .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--ink-dim)}
+  .feat .go{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:var(--fc,var(--brand))}
+  .feat .go .ico{width:15px;height:15px;fill:var(--fc,var(--brand))}
+  .feat .fctl{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .feat .farrows{display:flex;gap:6px}
+  .feat .fbtn{border:1px solid var(--line);background:#fff;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer;transition:.15s}
+  .feat .fbtn:hover{background:var(--subtle)}
+  .feat .fbtn .ico{width:15px;height:15px;fill:var(--ink-2)}
+  .feat .fdots{display:flex;gap:6px}
+  .feat .fdot{width:7px;height:7px;border-radius:50%;background:var(--n-300);cursor:pointer;border:none;padding:0}
+  .feat .fdot.on{background:var(--fc,var(--brand));width:18px;border-radius:var(--r-pill)}
+  @media(max-width:720px){.feat{grid-template-columns:1fr;text-align:center}.feat .ficon{margin:0 auto}.feat p{max-width:none}.feat .fctl{flex-direction:row;justify-content:center}}
+
+  /* ===== 内容网格 ===== */
+  .sechead2{display:flex;align-items:baseline;justify-content:space-between;margin:8px 0 16px;flex-wrap:wrap;gap:8px}
+  .sechead2 h2{margin:0;font-size:18px;font-weight:900;letter-spacing:-.01em}
+  .sechead2 small{font-size:12.5px;color:var(--ink-dim);font-weight:700}
+  .xgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .xc{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);padding:20px;box-shadow:var(--sh-sm);display:flex;flex-direction:column;transition:transform .14s var(--ease-o),box-shadow .14s}
+  .xc:hover{transform:translateY(-4px);box-shadow:var(--sh-md)}
+  .xc .top2{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .xc .cap{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none}
+  .xc .cap .ico{width:24px;height:24px;fill:#fff}
+  .xc .tag{font-size:10.5px;font-weight:800;color:#fff;border-radius:var(--r-pill);padding:3px 10px;white-space:nowrap}
+  .xc b{font-size:15.5px;line-height:1.4}
+  .xc p{margin:6px 0 14px;font-size:12.5px;color:var(--ink-2);line-height:1.55;flex:1}
+  .xc .bottom{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .xc .est{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--ink-dim)}
+  .xc .est .ico{width:13px;height:13px}
+  .xc .play{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;color:var(--brand)}
+  .xc .play .ico{width:15px;height:15px;fill:var(--brand)}
+  @media(max-width:900px){.xgrid{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.xgrid{grid-template-columns:1fr}}
+
+  /* ===== 空状态（复用 learn.html 的 .empty 视觉）===== */
+  .empty{background:var(--card);border:2px dashed var(--line);border-radius:var(--r-xl);padding:38px;text-align:center;color:var(--ink-dim)}
+  .empty [data-apo]{margin-bottom:6px}
+  .empty b{color:var(--ink-2);font-size:15px;display:block;margin-top:4px}
+
+  /* ===== 页脚（全站统一极简单行，与 learn.html 一致）===== */
+  footer{background:var(--n-900);color:#c9c4d2;margin-top:12px}
+  footer .in{max-width:1240px;margin:0 auto;padding:20px 24px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#9a94a8}
+  footer a{color:#c9c4d2}footer a:hover{color:#fff}footer .r{margin-left:auto;display:flex;gap:14px}
+
+  @media(max-width:900px){
+    .top nav{display:none}.hbtn{display:inline-flex}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12.9 4.8a1.7 1.7 0 0 1 2.4 0l5.9 5.9a1.8 1.8 0 0 1 0 2.6l-5.9 5.9a1.7 1.7 0 1 1-2.4-2.4l3-3H4.6a1.75 1.75 0 0 1 0-3.5h11.3l-3-3a1.7 1.7 0 0 1 0-2.5Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.4c.6 0 1.2.4 1.5 1l1.9 3.9 4.3.6c1.4.2 1.9 1.9.9 2.9l-3.1 3 .7 4.3c.2 1.4-1.2 2.4-2.5 1.8L12 18l-3.9 2c-1.3.6-2.7-.4-2.5-1.8l.7-4.3-3.1-3c-1-1-.5-2.7.9-2.9l4.3-.6 1.9-3.9c.3-.6.9-1 1.5-1Z"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><path d="M9.2 3H6l3 5.6a6.9 6.9 0 0 1 6 0L18 3h-3.2l-1.4 2.6a6.9 6.9 0 0 0-2.8 0L9.2 3Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M12 8.2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm.9 3.1.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2.7-1.5Z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.5 2.5c1.5 3 .3 4.4-.5 5.5-1 1.3-1.5 2.6-.5 4 .4-1.2 1.2-1.6 1.9-2.1.3 1 .1 2-.5 2.8 2.6-.6 4.1-2.7 4.1-5.2 0-1.8-.9-3.3-2-4.4.3 1-.1 1.9-.8 2.4-.2-1.4-.7-2.2-1.7-3Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M12 9.5c2 1 5 3.3 5 6.7a5 5 0 0 1-10 0c0-1.1.4-2 1-2.8.2 1 .9 1.7 1.8 1.9-.4-1.7.2-2.9 1-4 .3.9.7 1.5 1.2 2.2.6-1.3.5-2.7 0-4Z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M11 5.6C9.2 4.7 6.4 4.6 4.4 5.1A1.4 1.4 0 0 0 3.4 6.4v10.4c0 .9.8 1.6 1.7 1.4 1.6-.3 3.6-.2 4.9.5V5.6Zm2 0v13.1c1.3-.7 3.3-.8 4.9-.5.9.2 1.7-.5 1.7-1.4V6.4a1.4 1.4 0 0 0-1-1.3C16.6 4.6 13.8 4.7 12 5.6Z"/></symbol>
+  <symbol id="i-robot" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M11 3.1a1 1 0 1 1 2 0V5h2.5A3.5 3.5 0 0 1 19 8.5v6A3.5 3.5 0 0 1 15.5 18h-7A3.5 3.5 0 0 1 5 14.5v-6A3.5 3.5 0 0 1 8.5 5H11V3.1ZM9.3 10.4a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Zm5.4 0a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Z"/><path d="M3.4 10.4a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1Zm17.2 0a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1ZM12 1.7a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.5 3a7.5 7.5 0 1 0 4.6 13.4l4.7 4.8a1 1 0 0 0 1.5-1.4l-4.7-4.7A7.5 7.5 0 0 0 10.5 3Zm-5.5 7.5a5.5 5.5 0 1 1 11 0 5.5 5.5 0 0 1-11 0Z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.2c.4 0 .8.3.9.7l1.4 4 4 1.4c.9.3.9 1.5 0 1.8l-4 1.4-1.4 4c-.3.9-1.5.9-1.8 0l-1.4-4-4-1.4c-.9-.3-.9-1.5 0-1.8l4-1.4 1.4-4c.1-.4.5-.7.9-.7Z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></symbol>
+</defs></svg>
+
+<!-- 顶栏 -->
+<header class="top"><div class="in">
+  <a class="brand" href="home.html"><span class="lg"><img src="assets/mascot/apo-logo.webp" alt="小博"></span>小博的AI素养课</a>
+  <nav>
+    <a href="learn.html">课程地图</a>
+    <a href="survey.html">AI 相处力测评</a>
+    <a class="on" href="explore-hub.html">探索中心</a>
+    <a href="about.html">关于</a>
+  </nav>
+  <div class="sp">
+    <span class="pill streak"><svg class="ico"><use href="#i-flame"/></svg><span id="pStreak">0</span></span>
+    <span class="pill xp"><svg class="ico"><use href="#i-star"/></svg><span id="pXp">0</span></span>
+    <span class="pill lv"><svg class="ico"><use href="#i-medal"/></svg>Lv.<span id="pLv">1</span></span>
+    <a class="login" id="login" href="account.html">登录</a>
+    <a class="acctchip" id="acctchip" href="account.html"><span class="av"><span data-apo-face="happy" data-size="26"></span></span><span id="acctName">我的</span></a>
+    <button class="hbtn" id="hbtn" aria-label="菜单"><svg class="ico" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><use href="#i-menu"/></svg></button>
+  </div>
+</div></header>
+<div class="mobmenu" id="mobmenu"><div class="in">
+  <a href="home.html">首页</a><a href="learn.html">课程地图</a><a href="survey.html">AI 相处力测评</a><a href="explore-hub.html">探索中心</a><a href="about.html">关于</a><a href="account.html">登录 / 我的</a>
+</div></div>
+
+<!-- 页头 -->
+<div class="xhero"><div class="in">
+  <div>
+    <h1>探索中心 ✨</h1>
+    <p>更多好玩的 AI 内容等你探索</p>
+  </div>
+  <div class="mascot">
+    <div class="bubble" id="apoTip">点开一节，边玩边看懂 AI～</div>
+    <span data-apo="present" data-size="120"></span>
+  </div>
+</div></div>
+
+<div class="wrap">
+
+  <!-- 筛选 pill -->
+  <div class="catpills" id="catpills"></div>
+
+  <!-- 今日推荐 -->
+  <div class="xsec"><div class="feat" id="feat" style="--fc:var(--brand)"></div></div>
+
+  <!-- 全部内容 -->
+  <div class="xsec">
+    <div class="sechead2"><h2 id="gridTtl">全部内容</h2><small id="gridCount">共 0 个内容</small></div>
+    <div id="gridArea"></div>
+  </div>
+
+</div>
+
+<!-- 页脚 -->
+<footer><div class="in">
+  <span>© 2026 小博的AI素养课</span>
+  <div class="r"><a href="home.html">首页</a><a href="learn.html">课程地图</a><a href="explore-hub.html">探索中心</a><a href="about.html">关于</a><a href="account.html">登录 / 我的</a></div>
+</div></footer>
+
+<script src="assets/mascot/apo-mascot.js"></script>
+<script src="assets/auth.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var st={nick:'',xp:0,done:[],streak:0};
+  try{st=Object.assign(st,JSON.parse(localStorage.getItem('ai4k12_home')||'{}'));}catch(e){}
+  $('pXp').textContent=st.xp||0;$('pLv').textContent=Math.floor((st.xp||0)/50)+1;$('pStreak').textContent=st.streak||0;
+  if(window.Auth&&Auth.isIn()){var u=Auth.user();$('login').style.display='none';$('acctchip').style.display='inline-flex';$('acctName').textContent=(u&&u.length>10)?'我的':u;}
+  var hbtn=$('hbtn'),mobmenu=$('mobmenu');
+  if(hbtn&&mobmenu){hbtn.onclick=function(){mobmenu.classList.toggle('open');};}
+
+  // ===== 真实课程数据：全部来自已上线的课程页（design/lesson-plans-explore.md 教案 + home.html 课程亮点），
+  // 不编造任何浏览量/热度数字；meta 用课程页里真实的「预计N分钟」。=====
+  var CATS=[
+    {key:'all',label:'全部'},
+    {key:'popsci',label:'科普知识'},
+    {key:'hands',label:'动手实践'},
+    {key:'challenge',label:'挑战任务'},
+    {key:'creative',label:'创意灵感'},
+    {key:'news',label:'AI 新闻'}
+  ];
+  var CATMETA={
+    popsci:{color:'var(--brand)',icon:'i-book'},
+    hands:{color:'var(--green)',icon:'i-robot'},
+    challenge:{color:'var(--purple)',icon:'i-search'},
+    creative:{color:'var(--amber)',icon:'i-spark'},
+    news:{color:'var(--ink-dim)',icon:'i-book'}
+  };
+  var CARDS=[
+    {cat:'popsci',label:'科普知识',title:'看 AI 怎么「蒙」出一句话',
+     desc:'AI 聊天为什么这么顺？其实它每次都在挑「接下来最可能是哪个字」——猜着猜着就拼成一句话。',
+     link:'lesson-nextword-v2.html',est:3},
+    {cat:'popsci',label:'科普知识',title:'AI 也会偏心',
+     desc:'只喂它看红苹果，遇到绿苹果就认错——例子不全，AI 就学偏了，这就是「垃圾进垃圾出」。',
+     link:'lesson-bias-v2.html',est:4},
+    {cat:'popsci',label:'科普知识',title:'推荐怎么「猜你喜欢」',
+     desc:'刷视频为什么停不下来？有个 AI 正按你的点击猜偏好，越推越窄，可能把你困进「信息茧房」。',
+     link:'lesson-recommend-v2.html',est:2},
+    {cat:'popsci',label:'科普知识',title:'AI 能做什么、不能做什么',
+     desc:'AI 很厉害，但不是万能——排一排哪些事它擅长、哪些事最好还是交给人来做。',
+     link:'lesson-capability-v2.html',est:3},
+    {cat:'hands',label:'动手实践',title:'亲手训练一个分类器',
+     desc:'当一回 AI 老师！亲手喂例子训练一个「小 AI」，看它怎么慢慢学会分辨两类东西。',
+     link:'lesson-classifier-v2.html',est:5},
+    {cat:'hands',label:'动手实践',title:'AI 怎么「看」东西',
+     desc:'AI 的眼睛跟你不一样——它看到的是一堆数字。拖动「特征探照灯」，看它怎么拼凑出「这是猫」。',
+     link:'lesson-pixels-v2.html',est:4},
+    {cat:'challenge',label:'挑战任务',title:'当一回 AI 假消息小侦探',
+     desc:'找出假图的破绽，学会「横着查」三步，识破 AI 制造的假消息——这次轮到你来揭穿它。',
+     link:'lesson-fakeinfo-v2.html',est:4},
+    {cat:'creative',label:'创意灵感',title:'给提示，指挥 AI 画画',
+     desc:'说一句话，AI 就能画出来？拼提示词指挥它生成，看提示越具体，结果越贴。',
+     link:'lesson-generate-v2.html',est:3}
+  ];
+  var FEATURED=[
+    {cat:'challenge',label:'挑战任务',title:'逗 AI 一本正经「胡说」',
+     desc:'问它一个不存在的问题，看它煞有介事地编，还敢说自己 93% 有把握——这就是 AI 的「幻觉」。',
+     link:'lesson-hallucination-v2.html',est:4,icon:'i-search',color:'var(--purple)'},
+    {cat:'challenge',label:'挑战任务',title:'当一回 AI 假消息小侦探',
+     desc:'找出假图的破绽，学会「横着查」三步，识破 AI 制造的假消息——这次轮到你来揭穿它。',
+     link:'lesson-fakeinfo-v2.html',est:4,icon:'i-search',color:'var(--purple)'},
+    {cat:'creative',label:'创意灵感',title:'给提示，指挥 AI 画画',
+     desc:'说一句话，AI 就能画出来？拼提示词指挥它生成，看提示越具体，结果越贴。',
+     link:'lesson-generate-v2.html',est:3,icon:'i-spark',color:'var(--amber)'}
+  ];
+
+  // ===== 筛选 pill 渲染 =====
+  var activeCat='all';
+  function countOf(key){ if(key==='all')return CARDS.length; if(key==='news')return 0; return CARDS.filter(function(c){return c.cat===key;}).length; }
+  function renderPills(){
+    var cc=CATMETA[activeCat]?CATMETA[activeCat].color:'var(--brand)';
+    $('catpills').innerHTML=CATS.map(function(c){
+      var col=CATMETA[c.key]?CATMETA[c.key].color:'var(--brand)';
+      return '<button class="cbtn'+(c.key===activeCat?' on':'')+'" style="--cc:'+col+'" data-key="'+c.key+'">'+c.label+'<span class="n">'+countOf(c.key)+'</span></button>';
+    }).join('');
+    $('catpills').querySelectorAll('.cbtn').forEach(function(b){
+      b.onclick=function(){activeCat=b.dataset.key;renderPills();renderGrid();};
+    });
+  }
+
+  // ===== 网格渲染（含 AI 新闻的「建设中」空状态）=====
+  function renderGrid(){
+    var titleEl=$('gridTtl'),countEl=$('gridCount'),area=$('gridArea');
+    if(activeCat==='news'){
+      titleEl.textContent='AI 新闻';
+      countEl.textContent='建设中';
+      area.innerHTML='<div class="empty"><span data-apo="idle" data-size="72"></span><b>这个分类还在建设中</b>小博正在准备内容～不如先去别的分类逛逛？</div>';
+      window.Apo&&Apo.mount(area);
+      return;
+    }
+    var list=activeCat==='all'?CARDS:CARDS.filter(function(c){return c.cat===activeCat;});
+    var catLabel=activeCat==='all'?'全部内容':(CATS.filter(function(c){return c.key===activeCat;})[0]||{}).label;
+    titleEl.textContent=catLabel;
+    countEl.textContent='共 '+list.length+' 个内容';
+    if(!list.length){
+      area.innerHTML='<div class="empty"><span data-apo="idle" data-size="72"></span><b>这个分类还在建设中</b>小博正在准备内容～不如先去别的分类逛逛？</div>';
+      window.Apo&&Apo.mount(area);
+      return;
+    }
+    area.innerHTML='<div class="xgrid">'+list.map(function(c){
+      var col=CATMETA[c.cat]?CATMETA[c.cat].color:'var(--brand)';
+      var icon=CATMETA[c.cat]?CATMETA[c.cat].icon:'i-book';
+      return '<a class="xc" href="'+c.link+'">'+
+        '<div class="top2"><span class="cap" style="background:'+col+'"><svg class="ico" viewBox="0 0 24 24"><use href="#'+icon+'"/></svg></span>'+
+        '<span class="tag" style="background:'+col+'">'+c.label+'</span></div>'+
+        '<b>'+c.title+'</b><p>'+c.desc+'</p>'+
+        '<div class="bottom"><span class="est"><svg class="ico" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2" stroke-linecap="round"/></svg>预计 '+c.est+' 分钟</span>'+
+        '<span class="play"><svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>去玩</span></div>'+
+      '</a>';
+    }).join('')+'</div>';
+  }
+
+  // ===== 今日推荐（真实内容手动翻页，非自动轮播、无虚构数据）=====
+  var fi=0;
+  function renderFeat(){
+    var f=FEATURED[fi];
+    var el=$('feat');
+    el.style.setProperty('--fc',f.color);
+    el.innerHTML=
+      '<span class="ficon" style="background:'+f.color+'"><svg class="ico" viewBox="0 0 24 24"><use href="#'+f.icon+'"/></svg></span>'+
+      '<div class="fbody"><div class="flabel"><svg class="ico" viewBox="0 0 24 24" style="width:13px;height:13px;fill:'+f.color+'"><use href="#i-star"/></svg>今日推荐</div>'+
+      '<h3>'+f.title+'</h3><p>'+f.desc+'</p>'+
+      '<div class="fmeta"><span class="chip"><svg class="ico" viewBox="0 0 24 24" style="width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2" stroke-linecap="round"/></svg>预计 '+f.est+' 分钟</span>'+
+      '<a class="go" href="'+f.link+'">开始体验<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a></div></div>'+
+      '<div class="fctl"><div class="farrows"><button class="fbtn" id="fPrev" aria-label="上一个"><svg class="ico" viewBox="0 0 24 24" style="transform:rotate(180deg)"><use href="#i-arrow"/></svg></button>'+
+      '<button class="fbtn" id="fNext" aria-label="下一个"><svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button></div>'+
+      '<div class="fdots">'+FEATURED.map(function(x,i){return '<button class="fdot'+(i===fi?' on':'')+'" data-i="'+i+'" aria-label="第'+(i+1)+'个"></button>';}).join('')+'</div></div>';
+    $('fPrev').onclick=function(){fi=(fi-1+FEATURED.length)%FEATURED.length;renderFeat();};
+    $('fNext').onclick=function(){fi=(fi+1)%FEATURED.length;renderFeat();};
+    el.querySelectorAll('.fdot').forEach(function(d){d.onclick=function(){fi=parseInt(d.dataset.i,10);renderFeat();};});
+  }
+
+  renderPills();renderGrid();renderFeat();
+})();
+</script>
+</body>
+</html>

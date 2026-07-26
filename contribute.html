@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我要贡献选题 · 小博的AI素养课</title>
+<link rel="icon" type="image/png" href="assets/mascot/apo-logo-64.png">
+<style>
+  :root{
+    --font:"PingFang SC","MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --n-900:#241c2f;--n-700:#4f4859;--n-500:#87828f;--n-300:#d9d8df;--n-100:#f0eff4;--n-50:#fafaff;
+    --blue-50:#eef2fd;--blue-100:#dce3fb;--blue-600:#3b5bdb;--blue-700:#2846b0;--blue-800:#003d7f;
+    --green:#2fa76a;--amber:#f5a623;--purple:#7c53e6;
+    --brand:var(--blue-600);--brand-2:var(--blue-700);
+    --ink:var(--n-900);--ink-2:var(--n-700);--ink-dim:var(--n-500);
+    --bg:var(--n-50);--card:#fff;--subtle:var(--n-100);--line:var(--n-300);
+    --r-md:12px;--r-lg:16px;--r-xl:20px;--r-2xl:26px;--r-pill:999px;
+    --sh-sm:0 1px 2px rgba(36,28,47,.06),0 2px 10px rgba(36,28,47,.05);--sh-md:0 12px 30px -12px rgba(36,28,47,.22);
+    --ease-b:cubic-bezier(.34,1.56,.64,1);--ease-o:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.6;-webkit-tap-highlight-color:transparent}
+  a{color:inherit;text-decoration:none}.ico{fill:currentColor}
+  .wrap{max-width:640px;margin:0 auto;padding:24px 20px 60px}
+
+  .top{position:sticky;top:0;z-index:40;background:rgba(250,250,255,.86);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
+  .top .in{max-width:1120px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:8px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px;margin-right:6px}
+  .brand .lg{width:36px;height:36px;display:grid;place-items:center}.brand .lg img{width:100%;height:100%;object-fit:contain}
+  .top nav{display:flex;gap:2px}.top nav a{font-size:13.5px;font-weight:700;color:var(--ink-2);padding:8px 13px;border-radius:var(--r-pill)}
+  .top nav a:hover,.top nav a.on{color:var(--brand);background:var(--blue-50)}
+  .top .sp{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .login{font-weight:800;font-size:13px;color:var(--brand);background:var(--blue-50);border-radius:var(--r-pill);padding:8px 14px}
+  .acctchip{display:none;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px 11px 3px 3px;font-weight:800;font-size:12.5px;color:var(--ink-2)}
+  .acctchip .av{width:26px;height:26px;border-radius:50%;background:var(--subtle);display:grid;place-items:center;overflow:hidden}
+  .hbtn{display:none;border:none;background:var(--subtle);width:36px;height:36px;border-radius:11px;cursor:pointer;align-items:center;justify-content:center}
+  .hbtn .ico{width:18px;height:18px}
+  .mobmenu{display:none;background:var(--card);border-bottom:1px solid var(--line)}
+  .mobmenu.open{display:block}
+  .mobmenu .in{max-width:1120px;margin:0 auto;padding:8px 24px 16px;display:flex;flex-direction:column;gap:2px}
+  .mobmenu a{font-size:14.5px;font-weight:700;color:var(--ink-2);padding:11px 6px;border-radius:var(--r-md)}
+  .mobmenu a:hover{color:var(--brand);background:var(--blue-50)}
+  @media(max-width:680px){.top nav{display:none}.hbtn{display:inline-flex}}
+
+  .hero{padding:30px 0 6px;text-align:center}
+  .hero .apo{width:64px;height:64px;margin:0 auto 8px}
+  .hero h1{margin:0 0 6px;font-size:22px;font-weight:900;letter-spacing:-.01em}
+  .hero p{margin:0;font-size:14px;color:var(--ink-2);max-width:480px;margin:0 auto}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);padding:22px;box-shadow:var(--sh-sm);margin-top:20px}
+  label.field{display:block;font-size:13px;font-weight:700;color:var(--ink-2);margin:16px 0 6px}
+  label.field:first-of-type{margin-top:0}
+  label.field .req{color:var(--purple);margin-left:2px}
+  label.field .opt{color:var(--ink-dim);font-weight:600;font-size:11.5px;margin-left:4px}
+  input[type=text],textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-md);font-size:14.5px;font-family:inherit;background:var(--subtle);color:var(--ink)}
+  input[type=text]:focus,textarea:focus{outline:none;border-color:var(--brand);background:#fff}
+  textarea{resize:vertical;min-height:88px;line-height:1.6}
+  .hint{font-size:11.5px;color:var(--ink-dim);margin-top:5px;line-height:1.5}
+
+  .stages{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .stg{cursor:pointer;border:2px solid var(--line);border-radius:var(--r-md);padding:10px 6px;text-align:center;background:var(--subtle);transition:.15s}
+  .stg b{display:block;font-size:13.5px}
+  .stg small{color:var(--ink-dim);font-size:10.5px}
+  .stg.sel{border-color:var(--brand);background:var(--blue-50);box-shadow:var(--sh-sm)}
+  @media(max-width:480px){.stages{grid-template-columns:1fr 1fr}}
+
+  .btn{display:block;width:100%;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:16px;
+    padding:15px;border-radius:var(--r-pill);color:#fff;background:var(--brand);margin-top:22px;
+    box-shadow:0 10px 22px -8px rgba(59,91,219,.45);transition:transform .1s var(--ease-b),box-shadow .15s}
+  .btn:active{transform:translateY(1px) scale(.99)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .btn .ico{width:16px;height:16px;vertical-align:-3px;margin-left:2px}
+  .err{display:none;margin-top:12px;font-size:13px;font-weight:700;color:#c0394a;background:#fdeaed;border:1px solid #f6c6ce;border-radius:var(--r-md);padding:10px 13px}
+
+  .note{font-size:12px;color:var(--ink-dim);background:var(--subtle);border:1px solid var(--line);border-radius:var(--r-md);padding:12px;margin-top:16px}
+
+  .thanks{display:none;text-align:center;padding:30px 20px}
+  .thanks.on{display:block}
+  #s-form.hidden{display:none}
+  .thanks .icowrap{width:64px;height:64px;margin:0 auto 14px;border-radius:20px;background:var(--blue-50);display:grid;place-items:center}
+  .thanks .icowrap .ico{width:32px;height:32px;color:var(--brand)}
+  .thanks h2{margin:0 0 8px;font-size:19px;font-weight:900}
+  .thanks p{margin:0 0 20px;font-size:13.5px;color:var(--ink-2)}
+
+  footer{background:var(--n-900);color:#c9c4d2;margin-top:30px}
+  footer .in{max-width:1120px;margin:0 auto;padding:20px 24px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#9a94a8}
+  footer a{color:#c9c4d2}footer a:hover{color:#fff}footer .r{margin-left:auto;display:flex;gap:14px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12.9 4.8a1.7 1.7 0 0 1 2.4 0l5.9 5.9a1.8 1.8 0 0 1 0 2.6l-5.9 5.9a1.7 1.7 0 1 1-2.4-2.4l3-3H4.6a1.75 1.75 0 0 1 0-3.5h11.3l-3-3a1.7 1.7 0 0 1 0-2.5Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20.3 6.2a1.8 1.8 0 0 1 0 2.5l-9 9.1a1.8 1.8 0 0 1-2.6 0l-4.9-5a1.8 1.8 0 1 1 2.6-2.5l3.6 3.7 7.7-7.8a1.8 1.8 0 0 1 2.6 0Z"/></symbol>
+</defs></svg>
+
+<header class="top"><div class="in">
+  <a class="brand" href="home.html"><span class="lg"><img src="assets/mascot/apo-logo.webp" alt="小博"></span>小博的AI素养课</a>
+  <nav><a href="learn.html">课程地图</a><a href="survey.html">AI 相处力测评</a><a href="explore-hub.html">探索中心</a><a href="about.html">关于</a></nav>
+  <div class="sp">
+    <a class="login" id="login" href="account.html">登录</a>
+    <a class="acctchip" id="acctchip" href="account.html"><span class="av"><span data-apo-face="happy" data-size="26"></span></span><span id="acctName">我的</span></a>
+    <button class="hbtn" id="hbtn" aria-label="菜单"><svg class="ico" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
+  </div>
+</div></header>
+<div class="mobmenu" id="mobmenu"><div class="in">
+  <a href="home.html">首页</a><a href="learn.html">课程地图</a><a href="survey.html">AI 相处力测评</a><a href="explore-hub.html">探索中心</a><a href="about.html">关于</a><a href="account.html">登录 / 我的</a>
+</div></div>
+
+<div class="wrap">
+  <div class="hero">
+    <span class="apo"><span data-apo="teach" data-size="64"></span></span>
+    <h1>我要贡献选题</h1>
+    <p>好选题、好点子，欢迎贡献。你的一个想法，可能变成千万孩子玩到的一节课。</p>
+  </div>
+
+  <div id="s-form">
+    <div class="card">
+      <label class="field">目标学段<span class="req">*</span></label>
+      <div class="stages" id="stages"></div>
+
+      <label class="field">选题标题<span class="req">*</span></label>
+      <input type="text" id="title" maxlength="60" placeholder="比如：为什么 AI 画的手总是很奇怪？" autocomplete="off">
+
+      <label class="field">一句话钩子<span class="opt">选填</span></label>
+      <input type="text" id="hook" maxlength="100" placeholder="这节课最想让孩子「咦」一下的地方是什么？" autocomplete="off">
+
+      <label class="field">详细说明<span class="req">*</span></label>
+      <textarea id="detail" maxlength="800" placeholder="具体想讲什么？对应哪个心智桩（不是魔法 / 垃圾进垃圾出 / 它在猜 / 会犯错）？为什么值得做？"></textarea>
+
+      <label class="field">参考出处<span class="opt">选填</span></label>
+      <input type="text" id="source" maxlength="300" placeholder="如果借鉴了某个框架/论文/课程，写在这里——我们做课程坚持「只搬运不发明」" autocomplete="off">
+
+      <label class="field">怎么称呼你<span class="opt">选填</span></label>
+      <input type="text" id="name" maxlength="40" placeholder="老师 / 家长 / 昵称都可以" autocomplete="off">
+
+      <label class="field">联系方式<span class="opt">选填</span></label>
+      <input type="text" id="contact" maxlength="80" placeholder="邮箱或微信，方便我们跟你确认细节" autocomplete="off">
+
+      <div class="err" id="err"></div>
+      <button class="btn" id="submit">提交选题<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
+    </div>
+    <div class="note">提交后我们会人工看一遍——被采纳的选题会按「反向抽取」的方式打磨成一节课，出处会写进课程元数据。不方便留联系方式也完全可以提交，只是没法通知你后续进展。</div>
+  </div>
+
+  <div class="thanks" id="s-thanks">
+    <div class="icowrap"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg></div>
+    <h2>收到啦，谢谢你！</h2>
+    <p>小博已经把这个选题记下来了，团队会认真看一遍。</p>
+    <button class="btn" id="again" style="margin-top:0">再投一个选题</button>
+    <div style="height:8px"></div>
+    <a class="btn" style="background:var(--card);color:var(--ink-2);border:1px solid var(--line);box-shadow:none" href="home.html">回首页</a>
+  </div>
+</div>
+
+<footer><div class="in">
+  <span>© 2026 小博的AI素养课</span>
+  <div class="r"><a href="home.html">首页</a><a href="learn.html">课程地图</a><a href="explore-hub.html">探索中心</a><a href="about.html">关于</a><a href="account.html">登录 / 我的</a></div>
+</div></footer>
+
+<script src="assets/mascot/apo-mascot.js"></script>
+<script src="assets/auth.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  if(window.Auth&&Auth.isIn()){var u=Auth.user();$('login').style.display='none';$('acctchip').style.display='inline-flex';$('acctName').textContent=(u&&u.length>10)?'我的':u;}
+  var hbtn=$('hbtn'),mobmenu=$('mobmenu');
+  if(hbtn&&mobmenu){hbtn.onclick=function(){mobmenu.classList.toggle('open');};}
+
+  var STAGES=[{k:'启蒙',age:'6–9'},{k:'探索',age:'9–12'},{k:'进阶',age:'12–15'},{k:'思辨',age:'15–18'}];
+  var stage='';
+  var sgBox=$('stages');
+  STAGES.forEach(function(s){
+    var d=document.createElement('div');d.className='stg';d.dataset.k=s.k;
+    d.innerHTML='<b>'+s.k+'</b><small>'+s.age+' 岁</small>';
+    d.onclick=function(){stage=s.k;document.querySelectorAll('.stg').forEach(function(x){x.classList.remove('sel');});d.classList.add('sel');};
+    sgBox.appendChild(d);
+  });
+
+  function showErr(msg){var e=$('err');e.textContent=msg;e.style.display='block';}
+  function clearErr(){$('err').style.display='none';}
+
+  $('submit').onclick=function(){
+    clearErr();
+    var title=$('title').value.trim(),detail=$('detail').value.trim();
+    if(!stage){showErr('请先选一个目标学段');return;}
+    if(!title){showErr('选题标题不能为空');return;}
+    if(!detail){showErr('详细说明不能为空，多写两句会更容易被看到哦');return;}
+    var payload={
+      stage:stage,title:title,detail:detail,
+      hook:$('hook').value.trim(),source:$('source').value.trim(),
+      name:$('name').value.trim(),contact:$('contact').value.trim()
+    };
+    var btn=$('submit');btn.disabled=true;btn.textContent='提交中…';
+    fetch('/api/topics/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+      .then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d};});})
+      .then(function(res){
+        btn.disabled=false;btn.innerHTML='提交选题<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>';
+        if(!res.ok){showErr('提交失败，请稍后再试一次～');return;}
+        $('s-form').classList.add('hidden');$('s-thanks').classList.add('on');window.scrollTo(0,0);
+      })
+      .catch(function(){
+        btn.disabled=false;btn.innerHTML='提交选题<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>';
+        showErr('网络好像不太顺，请稍后再试一次～');
+      });
+  };
+  $('again').onclick=function(){
+    ['title','hook','detail','source','name','contact'].forEach(function(id){$(id).value='';});
+    stage='';document.querySelectorAll('.stg').forEach(function(x){x.classList.remove('sel');});
+    clearErr();$('s-thanks').classList.remove('on');$('s-form').classList.remove('hidden');window.scrollTo(0,0);
+  };
+})();
+</script>
+</body>
+</html>

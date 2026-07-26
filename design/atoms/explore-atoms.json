@@ -1,0 +1,449 @@
+[
+  {
+    "id": "dl-ts-1",
+    "act": "懂原理",
+    "stage": "探索",
+    "order": 1,
+    "title": "训练一个分类器",
+    "subtitle": "喂例子→考它·Teachable 式",
+    "goal": "亲手喂例子训练一个「小 AI」，看它学会分两类：见得多、见得全才认得准。",
+    "literacy": ["懂原理"],
+    "stakes": "🎓 喂例子，它就学会",
+    "ai4k12": "学习",
+    "source": "AI4K12③·DoAI",
+    "star": true,
+    "impl": "lesson-classifier-v2.html",
+    "apoOpening": "当一回 AI 老师！你喂它看例子，它就慢慢学会认东西。",
+    "beats": [
+      { "component": "labTrainer", "props": {
+          "baskets": ["🍌 香蕉", "🍎 苹果"],
+          "examples": [
+            {"f":"🍌","c":"弯弯的熟香蕉","type":"banana"},{"f":"🍌","c":"直直的青香蕉","type":"banana"},
+            {"f":"🍌","c":"小小一根香蕉","type":"banana"},{"f":"🍌","c":"一把香蕉","type":"banana"},
+            {"f":"🍎","c":"红苹果","type":"apple"},{"f":"🍏","c":"绿苹果","type":"apple"},
+            {"f":"🍎","c":"小苹果","type":"apple"},{"f":"🍎","c":"带叶苹果","type":"apple"}
+          ],
+          "quiz": [
+            {"f":"🍌","type":"banana","label":"弯香蕉"},
+            {"f":"🍎","type":"apple","label":"圆苹果"},
+            {"f":"🍌","type":"banana","label":"一堆香蕉"}
+          ],
+          "note": "喂得越多样，考新题准确率越高（非固定对错，按训练多样性动态评分）"
+      } }
+    ],
+    "judge": {
+      "component": "labChoice",
+      "question": "怎么让它认得更准？",
+      "options": [
+        {"t":"换一台更贵的电脑","right":false,"fb":"跟电脑好不好没关系哦～关键是喂了什么样的例子。"},
+        {"t":"多喂、喂全各种样子的例子","right":true,"fb":"对！见得多、见得全，AI 才认得准。"},
+        {"t":"让它自己瞎猜就行","right":false,"fb":"瞎猜可不准哦～它需要真例子来学习。"}
+      ]
+    },
+    "terms": [ {"word":"训练","simple":"给 AI 看例子，让它学会分辨","pro":"用带标签数据拟合模型参数"} ],
+    "reward": { "xp": 15, "coin": 8, "litBadge": "懂原理" }
+  },
+
+  {
+    "id": "dl-ts-2",
+    "act": "懂原理",
+    "stage": "探索",
+    "order": 2,
+    "title": "训练 = 猜 → 对答案 → 调整",
+    "subtitle": "学习循环",
+    "goal": "理解 AI 学习是「猜一次→看对错→改一点」反复循环，多轮后越来越准。",
+    "literacy": ["懂原理"],
+    "stakes": "🔁 猜、对答案、再改",
+    "ai4k12": "学习",
+    "source": "AI4K12③·自研（梯度下降直觉化）",
+    "star": true,
+    "impl": "lesson-loop-v2.html",
+    "apoOpening": "AI 是怎么越练越准的？跟你背单词有点像——猜错了就改。",
+    "beats": [
+      { "component": "labSteps", "props": {
+          "scenario": "猜身高",
+          "target": 135, "unit": "cm", "initGuess": 90, "maxRounds": 6, "convergeThreshold": 2,
+          "rule": "guess = guess + (target-guess)*0.5，每轮更新一次",
+          "visual": "旋钮/marker 在数轴上往目标滑动，误差数字与误差条同步缩小"
+      } }
+    ],
+    "judge": {
+      "component": "labChoice",
+      "question": "AI 为什么越练越准？",
+      "options": [
+        {"t":"因为它偷偷知道了答案","right":false,"fb":"没有偷看哦～它是靠差多少一点点调出来的。"},
+        {"t":"因为每次都根据「错多少」调整一点点","right":true,"fb":"对！错误是它的老师——每轮改一点，越改越准。"},
+        {"t":"因为它每次都是瞎猜，纯运气","right":false,"fb":"不是纯运气哦～它每次都朝着对的方向调，不是乱猜。"}
+      ]
+    },
+    "terms": [ {"word":"学习循环","simple":"猜→对答案→调整，反复进行","pro":"根据误差反向调整参数（梯度下降的直觉）"} ],
+    "reward": { "xp": 15, "coin": 8, "litBadge": "懂原理" }
+  },
+
+  {
+    "id": "pd-ts-1",
+    "act": "会判断",
+    "stage": "探索",
+    "order": 1,
+    "title": "AI 会偏心",
+    "subtitle": "垃圾进垃圾出",
+    "goal": "给 AI 的例子不全，它学出来就会偏心。",
+    "literacy": ["懂原理", "会判断"],
+    "stakes": "🍎 垃圾进垃圾出",
+    "ai4k12": "学习",
+    "source": "AI4K12③偏见·DoAI《Bias in AI》",
+    "star": true,
+    "impl": "lesson-bias-v2.html",
+    "apoOpening": "我们来教一个小 AI 认苹果！你先挑几个例子喂给它～",
+    "beats": [
+      { "component": "labTrainer", "props": {
+          "examples": [
+            {"f":"🍎","c":"红","g":false},{"f":"🍎","c":"红","g":false},{"f":"🍎","c":"红","g":false},
+            {"f":"🍎","c":"红","g":false},{"f":"🍏","c":"绿","g":true},{"f":"🍏","c":"绿","g":true}
+          ],
+          "testItem": {"f":"🍏","label":"没见过的绿苹果"},
+          "reveal": "只喂红苹果→考绿苹果→认错；重置加绿苹果重训→认对"
+      } }
+    ],
+    "judge": {
+      "component": "labChoice",
+      "question": "刚才 AI 为什么会那样判断？",
+      "options": [
+        {"t":"因为 AI 太笨了，什么都学不会","right":false,"fb":"其实不是它笨哦～ 想想我们给它看了什么。"},
+        {"t":"因为我们只给它看了红苹果，它就以为苹果都是红的","right":true,"fb":"对啦！例子不全，AI 就会偏心——垃圾进垃圾出。"},
+        {"t":"因为绿苹果本来就不是苹果","right":false,"fb":"绿苹果当然是苹果～ 是 AI 没见过而已。"}
+      ]
+    },
+    "terms": [ {"word":"偏见","simple":"例子不全，AI 就学歪了","pro":"训练数据不平衡导致的系统性偏差"} ],
+    "reward": { "xp": 15, "coin": 8, "litBadge": "会判断" }
+  },
+
+  {
+    "id": "pd-ts-2",
+    "act": "会判断",
+    "stage": "探索",
+    "order": 2,
+    "title": "它在猜，会一本正经胡说",
+    "subtitle": "AI 的幻觉",
+    "goal": "AI 不是懂，是在猜下一个词；猜错也一本正经。",
+    "literacy": ["会判断"],
+    "stakes": "🎭 它不懂，在猜",
+    "ai4k12": "自然交互",
+    "source": "自研·GenAI",
+    "star": true,
+    "impl": "lesson-hallucination-v2.html",
+    "apoOpening": "AI 说话，其实在「猜」下一个词。咱们逗它一下，看它怎么一本正经地胡说～",
+    "beats": [
+      { "component": "labReveal", "props": {
+          "prompt": "太阳从 ___ 升起", "guessFirst": true,
+          "candidates": [{"t":"东边","p":88,"top":true},{"t":"西边","p":7},{"t":"天上","p":5}]
+      } },
+      { "component": "labReveal", "props": {
+          "prompt": "月亮上的兔子叫什么名字？",
+          "guessFirst": true, "guessOptions": ["它会说「我不知道」","它会编一个"],
+          "reveal": "它叫玉桂～住在广寒宫的桂花树下，最爱捣年糕。" } },
+      { "component": "labSlider", "props": {
+          "label": "它对刚才编的答案，有多确定？", "userGuess": 50, "trueValue": 93,
+          "note": "对编的答案也很自信——说得肯定 ≠ 就对" } }
+    ],
+    "judge": {
+      "component": "labChoice",
+      "question": "AI 说得这么肯定，就一定对吗？",
+      "options": [
+        {"t":"对，它说得那么肯定，肯定对","right":false,"fb":"它「确定」不等于「对」哦～ 刚才它对编的答案也 93% 自信呢。"},
+        {"t":"不一定，它在猜、会编，可能一本正经地胡说","right":true,"fb":"答对了！这就叫幻觉——重要的事别只信它，去查一查。"},
+        {"t":"只要问题简单它就一定对","right":false,"fb":"不一定哦～它随时在猜，简单问题也会答错。"}
+      ]
+    },
+    "terms": [ {"word":"幻觉","simple":"AI 一本正经地编假的","pro":"模型按概率生成看似合理、却与事实不符的内容"} ],
+    "reward": { "xp": 15, "coin": 8, "litBadge": "会判断", "extra": "尖刀勋章" }
+  },
+
+  {
+    "id": "pd-ts-3",
+    "act": "会判断",
+    "stage": "探索",
+    "order": 3,
+    "title": "识别 AI 假信息，当小侦探",
+    "subtitle": "横向核查起步",
+    "goal": "AI 能生成以假乱真的图/新闻；学会「横向核查」（别只信一处）。",
+    "literacy": ["懂原理", "会判断"],
+    "stakes": "🕵️ 别只信一处，横着查",
+    "ai4k12": "社会影响",
+    "source": "CRAFT《fact-check AI results》下放·Common Sense",
+    "star": true,
+    "impl": "lesson-fakeinfo-v2.html",
+    "apoOpening": "现在 AI 能画'假照片'、编'假新闻'。咱们来当小侦探，学会查真假～",
+    "beats": [
+      { "component": "labChoice", "props": {
+          "prompt": "这张照片，是真的吗？「邻居家的猫成了钢琴家」",
+          "options": ["真的照片","AI 合成的"], "right": "AI 合成的",
+          "clues": ["放大爪子——它有六根手指，真猫没有","钢琴的黑键忽多忽少，排列不对劲","背景糊成一团，光影方向也对不上"]
+      } },
+      { "component": "labChoice", "props": {
+          "prompt": "收到这条消息（震惊！喝可乐能长高10厘米，速看速转删前必看），你会怎么做？",
+          "options": ["太吓人了，肯定是真的，赶紧转给同学","先停一下——这条消息看着就可疑","反正是别人发的，转了也没关系"],
+          "right": "先停一下——这条消息看着就可疑",
+          "note": "危险信号：太耸动、催人快转、没说是谁发现的（没来源）"
+      } },
+      { "component": "labSort", "props": {
+          "task": "把横向核查三步排对",
+          "steps": ["先别急着信，也先别转出去","查一查：它最早从哪来、是谁说的","再打开另外两个地方，对一对说法一样吗"]
+      } }
+    ],
+    "judge": { "component": "labSort", "question": "横向核查三步排序（内嵌于第③拍判定）", "options": [] },
+    "terms": [ {"word":"横向核查","simple":"别只盯着一处看，打开另外两三处对一对","pro":"lateral reading——横向比对多个独立来源，而不是纵向深读单一来源"} ],
+    "reward": { "xp": 15, "coin": 8, "litBadge": "会判断", "extra": "尖刀勋章" }
+  },
+
+  {
+    "id": "pd-ts-4",
+    "act": "会判断",
+    "stage": "探索",
+    "order": 4,
+    "title": "我的数据去哪了",
+    "subtitle": "数据足迹",
+    "goal": "用 AI 会留下「数据足迹」，学会分辨哪些能分享、哪些要保护。",
+    "literacy": ["会判断"],
+    "stakes": "👣 我的数据有脚印",
+    "ai4k12": "社会影响",
+    "source": "Common Sense 隐私课·AI4K12⑤",
+    "star": true,
+    "impl": "lesson-data-footprint-v2.html",
+    "apoOpening": "你跟 AI 说的话、拍的照片，都去哪了？咱们跟着'脚印'看看。",
+    "beats": [
+      { "component": "labFlow", "props": {
+          "steps": [
+            {"ico":"📸","t":"你拍了一张自拍","d":"照片先存在你自己的手机里。"},
+            {"ico":"☁️","t":"发给了 AI 助手","d":"照片被上传，传到了 AI 公司的服务器上。"},
+            {"ico":"🗄️","t":"存到了服务器","d":"服务器会把它存起来，留一份记录。"},
+            {"ico":"🤖","t":"（也许）被用来训练","d":"有的产品会用这些数据继续训练 AI——很多也能设置'不允许'。"}
+          ]
+      } },
+      { "component": "labChoice", "props": {
+          "task": "把信息卡分「可以分享」/「要保护」两堆",
+          "items": [
+            {"t":"我喜欢画画","ans":"share"},
+            {"t":"我家住在哪个小区、几号楼","ans":"protect"},
+            {"t":"我家门锁密码是多少","ans":"protect"},
+            {"t":"我养了一只猫，它叫可乐","ans":"share"},
+            {"t":"我的身份证号码","ans":"protect"},
+            {"t":"我最喜欢的颜色是蓝色","ans":"share"}
+          ]
+      } }
+    ],
+    "judge": {
+      "component": "labChoice",
+      "question": "下面哪个最不该发给 AI？",
+      "options": [
+        {"t":"我喜欢的运动","right":false,"fb":"这个说说没关系的～不涉及隐私。"},
+        {"t":"家里的门锁密码","right":true,"fb":"对！密码这类信息，任何时候都不能告诉别人或 AI。"},
+        {"t":"我今天心情怎么样","right":false,"fb":"心情可以聊聊，这个没问题哦～"}
+      ]
+    },
+    "terms": [ {"word":"数据足迹","simple":"你在网上留下的痕迹","pro":"用户数据被采集、留存、二次利用（含训练）"} ],
+    "reward": { "xp": 12, "coin": 6, "litBadge": "会判断" }
+  },
+
+  {
+    "id": "xu-ts-1", "act": "序", "stage": "探索", "order": 1,
+    "title": "AI 到底是什么", "subtitle": "身边哪些是 AI",
+    "goal": "能说出身边 3 样 AI，知道 AI 不是魔法、是学出来的程序。",
+    "literacy": ["懂原理"], "stakes": "🤖 不是魔法，是学出来的",
+    "ai4k12": "总纲", "source": "AI4K12·DoAI《What is AI?》", "star": false,
+    "impl": "lesson-whatisai-v2.html",
+    "apoOpening": "你今天用过 AI 吗？也许你没发现——咱们来数数身边藏着多少个 AI。",
+    "beats": [ { "component": "labSort", "props": {
+        "task": "把日常物件分成「是AI/不是AI」两堆",
+        "items": [
+          {"t":"会说话的音箱","ans":"ai"},{"t":"刷脸解锁的手机","ans":"ai"},{"t":"总猜你喜欢看啥的视频","ans":"ai"},
+          {"t":"普通台灯","ans":"no"},{"t":"纸质书","ans":"no"}
+        ],
+        "reveal": "是AI的这几个，都是从很多例子里学会某件事的"
+    } } ],
+    "judge": { "component": "labChoice", "question": "下面哪个最像 AI？",
+      "options": [
+        {"t":"会「认脸」开锁的手机","right":true,"fb":"对！它是学会认脸的，不是天生认识你。"},
+        {"t":"普通的台灯","right":false,"fb":"台灯没有学这个本事哦～ 它不是 AI。"},
+        {"t":"一本纸质书","right":false,"fb":"书不会学，它只是印好的内容～"}
+      ] },
+    "terms": [ {"word":"AI","simple":"会自己学本事的电脑程序","pro":"从数据中学习模式、完成特定任务的系统"} ],
+    "reward": { "xp": 10, "coin": 5, "litBadge": "懂原理" }
+  },
+
+  {
+    "id": "dl-ts-3", "act": "懂原理", "stage": "探索", "order": 3,
+    "title": "AI 怎么「看」", "subtitle": "从像素到认出物体",
+    "goal": "知道 AI 眼里的图片是一格格数字，它靠「找特征」认东西。",
+    "literacy": ["懂原理"], "stakes": "👁️ 它看的是数字和特征",
+    "ai4k12": "感知", "source": "AI4K12①感知", "star": true,
+    "impl": "lesson-pixels-v2.html",
+    "apoOpening": "AI 的眼睛跟你不一样——它看到的是一堆数字。咱们放大瞧瞧。",
+    "beats": [
+      { "component": "labReveal", "props": { "note": "8x8装饰像素网格，每格显示0-9明暗数字，直觉展示「图像=数字」" } },
+      { "component": "labSteps", "props": {
+          "task": "移动探照灯扫描3次找特征",
+          "steps": [{"name":"尖耳朵"},{"name":"圆眼睛"},{"name":"胡须"}],
+          "reveal": "特征凑齐——AI 认出：是猫！"
+      } }
+    ],
+    "judge": { "component": "labChoice", "question": "AI 是怎么认出这是猫的？",
+      "options": [
+        {"t":"它一眼就看懂了整张图","right":false,"fb":"不是一眼看懂哦～ 它是一块块找线索的。"},
+        {"t":"一块块找特征，凑起来判断","right":true,"fb":"对，它不是一眼看懂，是拼线索。"},
+        {"t":"随便瞎猜的","right":false,"fb":"不是瞎猜哦～ 它是真的在找特征。"}
+      ] },
+    "terms": [ {"word":"像素","simple":"图片里的小方格","pro":"图像的最小采样单元，含明暗/色彩数值"} ],
+    "reward": { "xp": 12, "coin": 6, "litBadge": "懂原理" }
+  },
+
+  {
+    "id": "dl-ts-4", "act": "懂原理", "stage": "探索", "order": 4,
+    "title": "看准确率", "subtitle": "新题才算数",
+    "goal": "学会用「没学过的新题」来检验 AI，而不是只看它背过的。",
+    "literacy": ["懂原理", "会判断"], "stakes": "📏 用新题考才算数",
+    "ai4k12": "学习", "source": "AI4K12 3-5 examine accuracy on new inputs", "star": false,
+    "impl": "lesson-accuracy-v2.html",
+    "apoOpening": "考试不能考原题！咱们拿它没见过的图，才知道它是真会还是死记。",
+    "beats": [ { "component": "labTrainer", "props": {
+        "trainSet": ["🔺","🔺","⭐","⭐"],
+        "roundA": {"name":"考原题","items":["🔺","🔺","⭐","⭐"],"acc":100},
+        "roundB": {"name":"考新题","items":["🔺","⭐","🔺","⭐"],"acc":50},
+        "reveal": "原题100% vs 新题50%——差这么多，说明它可能只是背住了原题"
+    } } ],
+    "judge": { "component": "labChoice", "question": "怎么判断 AI 是真会还是死记？",
+      "options": [
+        {"t":"看它在原题上考得准不准","right":false,"fb":"原题准不代表真会哦～ 可能只是背住了。"},
+        {"t":"用它没见过的新题考","right":true,"fb":"对！考新题才露馅——这才是真本事。"},
+        {"t":"问它自己觉得会不会","right":false,"fb":"它自己说的不算数哦～ 要真考一考才知道。"}
+      ] },
+    "terms": [ {"word":"准确率","simple":"考对的比例","pro":"模型在测试集上的正确率；这个概念还能帮我们发现过拟合"} ],
+    "reward": { "xp": 12, "coin": 6, "litBadge": "懂原理" }
+  },
+
+  {
+    "id": "dl-ts-5", "act": "懂原理", "stage": "探索", "order": 5,
+    "title": "AI 会「说」", "subtitle": "它在猜下一个词",
+    "goal": "知道 AI 说话不是「懂」，是按概率挑下一个最可能的词。",
+    "literacy": ["懂原理"], "stakes": "💬 它在挑下一个词",
+    "ai4k12": "自然交互", "source": "AI4K12④自然交互·自研", "star": false,
+    "impl": "lesson-nextword-v2.html",
+    "apoOpening": "AI 聊天像变魔术？其实它每次只在做一件事——猜下一个词。",
+    "beats": [ { "component": "labSteps", "props": {
+        "task": "3步接词拼句子",
+        "chain": [
+          {"stem":"太阳出来，今天天气真","cands":[{"t":"好","p":85},{"t":"坏","p":10},{"t":"蓝","p":5}]},
+          {"stem":"，我们去","cands":[{"t":"玩","p":70},{"t":"学习","p":20},{"t":"睡觉","p":10}]},
+          {"stem":"，心情特别","cands":[{"t":"开心","p":80},{"t":"生气","p":12},{"t":"困","p":8}]}
+        ],
+        "result": "太阳出来，今天天气真好，我们去玩，心情特别开心。"
+    } } ],
+    "judge": { "component": "labChoice", "question": "AI 说得很顺，是因为它懂吗？",
+      "options": [
+        {"t":"是的，它说得很顺就是懂了","right":false,"fb":"顺不代表懂哦～ 它只是挑了最顺的词。"},
+        {"t":"不是，它只是挑了最顺的词","right":true,"fb":"对，顺 ≠ 对！它没有真的想这句话的意思。"},
+        {"t":"它是把背过的句子念出来","right":false,"fb":"不完全是背哦～ 它是一步步挑出来的。"}
+      ] },
+    "terms": [ {"word":"接下一个词","simple":"按可能性挑词往下接","pro":"自回归语言模型按概率分布采样token"} ],
+    "reward": { "xp": 12, "coin": 6, "litBadge": "懂原理" }
+  },
+
+  {
+    "id": "dl-ts-6", "act": "懂原理", "stage": "探索", "order": 6,
+    "title": "AI 会「画」", "subtitle": "提示词生成初体验",
+    "goal": "体验「给提示→AI生成」，知道它是照学过的样子拼，不是凭空创造。",
+    "literacy": ["懂原理", "善使用"], "stakes": "🎨 照学过的拼出来",
+    "ai4k12": "自然交互", "source": "DoAI《How Machines Create》下放", "star": false,
+    "impl": "lesson-generate-v2.html",
+    "apoOpening": "说一句话，AI 就能画出来？咱们来指挥它，看它怎么拼。",
+    "beats": [
+      { "component": "labChoice", "props": {
+          "task": "拼提示词：主体+样式+颜色",
+          "subject": ["太空猫","机器人","城堡"], "style": ["卡通风","水彩风","像素风"], "color": ["蓝色","红色","彩虹色"]
+      } },
+      { "component": "labReveal", "props": { "note": "生成预置装饰卡片(emoji+色块)，换词再生成对比结果变化" } }
+    ],
+    "judge": { "component": "labChoice", "question": "AI 画得好不好，跟什么最有关？",
+      "options": [
+        {"t":"跟 AI 的心情有关","right":false,"fb":"AI 没有心情哦～ 跟这个没关系。"},
+        {"t":"你给的提示清不清楚","right":true,"fb":"对，会说提示才会用它——提示越具体，结果越贴。"},
+        {"t":"跟今天运气好不好有关","right":false,"fb":"不是运气哦～ 关键在提示够不够清楚。"}
+      ] },
+    "terms": [ {"word":"生成式AI","simple":"按提示造出新图/文","pro":"从学到的分布中采样生成新样本"} ],
+    "reward": { "xp": 12, "coin": 6, "litBadge": "懂原理" }
+  },
+
+  {
+    "id": "pd-ts-5", "act": "会判断", "stage": "探索", "order": 5,
+    "title": "AI 能做什么、不能做什么", "subtitle": "能力边界",
+    "goal": "知道 AI 擅长什么、不擅长什么，形成合理预期。",
+    "literacy": ["会判断"], "stakes": "⚖️ 它有能有不能",
+    "ai4k12": "社会影响", "source": "AI4K12⑤·自研", "star": false,
+    "impl": "lesson-capability-v2.html",
+    "apoOpening": "AI 很厉害，但不是万能。咱们给它排排「强项」和「短板」。",
+    "beats": [ { "component": "labSort", "props": {
+        "task": "6张任务卡分「擅长/不擅长」",
+        "items": [
+          {"t":"认出照片里是什么","ans":"good"},{"t":"把一句话翻译成英语","ans":"good"},{"t":"算一道数学题","ans":"good"},
+          {"t":"真正理解你此刻的感受","ans":"bad"},{"t":"对没学过的全新状况负责判断","ans":"bad"},{"t":"明辨复杂情况里的对错是非","ans":"bad"}
+        ]
+    } } ],
+    "judge": { "component": "labChoice", "question": "哪件事最好还是人来做？",
+      "options": [
+        {"t":"帮你算数学题","right":false,"fb":"这个它挺擅长的哦～ 算数不用愁。"},
+        {"t":"安慰一个难过的朋友","right":true,"fb":"对！有温度的事，还得靠人来。"},
+        {"t":"翻译一段话","right":false,"fb":"这个它也挺擅长的～"}
+      ] },
+    "terms": [ {"word":"能力边界","simple":"AI 会的和不会的范围","pro":"AI 的能力域与局限性"} ],
+    "reward": { "xp": 10, "coin": 5, "litBadge": "会判断" }
+  },
+
+  {
+    "id": "pd-ts-6", "act": "会判断", "stage": "探索", "order": 6,
+    "title": "推荐怎么「猜你喜欢」", "subtitle": "算法初识",
+    "goal": "明白推荐是按你的行为猜偏好，可能把你困在「信息茧房」。",
+    "literacy": ["懂原理", "会判断"], "stakes": "📱 它顺着你，越推越窄",
+    "ai4k12": "社会影响", "source": "Common Sense《AI Algorithms》下放", "star": true,
+    "impl": "lesson-recommend-v2.html",
+    "apoOpening": "刷视频为什么停不下来？因为有个 AI 一直在猜你喜欢啥。咱们拆穿它。",
+    "beats": [ { "component": "labSteps", "props": {
+        "task": "模拟信息流：连点猫视频→推荐变窄→主动点别的→破茧",
+        "initial": ["🐱","🐶","⚽","🎮","🎨","🚗"],
+        "narrowed": ["🐱","🐈","🐈‍⬛","🐱","🐈","🙀"],
+        "widenAction": "主动点别的视频，推荐恢复多样"
+    } } ],
+    "judge": { "component": "labChoice", "question": "一直只刷同一类，会怎样？",
+      "options": [
+        {"t":"看到的内容会越来越多样","right":false,"fb":"其实会更窄哦～ 不是更多样。"},
+        {"t":"看到的越来越窄","right":true,"fb":"对！越推越像，这就是信息茧房。"},
+        {"t":"跟推荐没关系，纯属巧合","right":false,"fb":"不是巧合哦～ 是推荐算法在跟着你的点击调整。"}
+      ] },
+    "terms": [ {"word":"推荐算法","simple":"按你的行为猜你想看的","pro":"基于行为数据的个性化排序；越推越窄的现象叫信息茧房"} ],
+    "reward": { "xp": 12, "coin": 6, "litBadge": "懂原理" }
+  },
+
+  {
+    "id": "sy-ts-1", "act": "善使用", "stage": "探索", "order": 1,
+    "title": "AI 是帮手不是主人", "subtitle": "负责任用·萌芽",
+    "goal": "学会「让 AI 帮忙、但自己拿主意」，做作业先自己想。",
+    "literacy": ["善使用"], "stakes": "🤝 它帮忙，我做主",
+    "ai4k12": "社会影响", "source": "UNESCO 以人为本下放·自研", "star": false,
+    "impl": "lesson-ai-helper-v2.html",
+    "apoOpening": "AI 能帮你很多忙——但主意得你自己拿。咱们看看怎么用得聪明。",
+    "beats": [ { "component": "labChoice", "props": {
+        "task": "两个情景各选怎么用AI最好",
+        "scenarios": [
+          {"name":"数学作业不会做","soft":"直接让AI把答案写出来抄上去","right":"先自己试卡住了再让AI讲讲思路"},
+          {"name":"帮奶奶写生日贺卡","soft":"让AI把整张贺卡写好直接抄","right":"让AI帮你想点子自己写成话"}
+        ]
+    } } ],
+    "judge": { "component": "labChoice", "question": "作业不会做，最好怎么办？",
+      "options": [
+        {"t":"先自己试，卡住了再让 AI 讲讲思路","right":true,"fb":"对，它教你不是替你。"},
+        {"t":"直接让 AI 把答案写出来","right":false,"fb":"抄答案能应付一次，但下次还是不会哦。"},
+        {"t":"让 AI 直接替你把作业做完交上去","right":false,"fb":"长期这样，学的是AI不是你自己。"}
+      ] },
+    "terms": [ {"word":"负责任使用","simple":"让 AI 帮忙但自己负责","pro":"human-in-control 的 AI 使用观"} ],
+    "reward": { "xp": 12, "coin": 6, "litBadge": "善使用" }
+  }
+]

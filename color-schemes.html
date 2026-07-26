@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配色方案对比 · 选一套</title>
+<style>
+  :root{--font:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;--r:16px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:#241d16;background:#eee9e1;-webkit-font-smoothing:antialiased;line-height:1.55}
+  a{color:#d8552a}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  header{padding:40px 0 20px}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#d8552a}
+  h1{font-size:clamp(23px,5vw,32px);margin:12px 0 8px;letter-spacing:-.02em}
+  .sub{color:#5f5346;max-width:720px;margin:0;font-size:14.5px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;padding-bottom:50px}
+
+  .scheme{border-radius:22px;padding:18px;box-shadow:0 10px 34px rgba(40,30,15,.1);overflow:hidden}
+  .shead{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+  .shead b{font-size:16px;letter-spacing:-.01em}
+  .shead span{font-size:11.5px;opacity:.7}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .lcard{border-radius:14px;padding:14px}
+  .lcard .chip{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:14px;margin-bottom:10px}
+  .lcard .tt{font-size:14px;font-weight:700}
+  .lcard .pp{font-size:11.5px;margin:3px 0 12px}
+  .btn{display:inline-block;font-weight:700;font-size:12.5px;padding:8px 16px;border-radius:999px;color:#fff}
+  .dcard{border-radius:14px;padding:14px;color:#fff;text-align:center}
+  .dcard .medal{width:44px;height:44px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:17px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+  .dcard .dt{font-size:12.5px;font-weight:700}
+  .dcard .orbs{display:flex;gap:6px;justify-content:center;margin:9px 0}
+  .dcard .orb{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:800;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+  .dcard .btn{margin-top:2px;padding:7px 14px;font-size:11.5px}
+  .sw{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+  .sw span{width:26px;height:26px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+  .pick{margin-top:12px;display:block;text-align:center;font-size:12px;font-weight:700;padding:7px;border-radius:999px;border:1px dashed currentColor;text-decoration:none}
+  footer{padding:30px 0 46px;text-align:center;color:#a99e8f;font-size:13px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="apo" viewBox="0 0 97.06953430175781 92.01171875">
+<path d="M0,47.274803C0.039018665,35.577744,2.0874987,25.145758,9.3254614,16.309711C15.470901,8.7776623,23.469728,4.0287728,32.853718,1.9073424C46.705345,-1.2456083,60.439911,-0.75904185,73.433128,5.4300838C86.426346,11.61921,94.054497,21.95388,96.200516,36.317326C97.546661,45.347996,97.468628,54.300819,94.971428,63.059017C91.362206,75.768135,82.934166,84.312241,70.506721,88.341011C54.372501,93.557007,38.101715,93.401299,22.377197,86.667221C9.462018,81.159286,2.7117887,70.746765,0.72183579,57.045052C0.23411199,53.580704,0.21460266,50.096886,0,47.274803ZM49.612232,16.115082C43.29121,16.095619,37.906631,16.134544,32.580589,17.107677C31.253952,17.360693,29.92732,17.672094,28.600683,18.00296C17.207232,20.961287,11.159338,28.610109,10.749643,40.287708C10.593569,44.764118,10.769153,49.221069,10.808171,53.697479C10.886209,63.87645,16.290295,71.93399,25.713301,75.72921C29.673697,77.32515,33.848694,77.870102,38.10173,78.142578C47.661301,78.765388,57.220875,79.09626,66.643883,77.072136C76.593643,74.931244,83.382881,69.092453,85.411858,58.855087C86.660454,52.607574,86.426346,46.22382,86.114197,39.859528C85.58744,29.096678,80.24189,21.817644,70.01899,18.450605C63.073681,16.154009,55.874729,16.076159,49.612232,16.115082Z" fill="#E1361C"/>
+<path d="M49.612236,16.115181C55.874729,16.095718,63.073681,16.154108,70.018997,18.450701C80.24189,21.817739,85.587441,29.096773,86.114204,39.859627C86.426346,46.223919,86.660461,52.607666,85.411865,58.855182C83.36338,69.092544,76.593636,74.931343,66.643883,77.072227C57.240387,79.096351,47.661305,78.765488,38.101727,78.142677C33.84869,77.870193,29.673697,77.325249,25.713299,75.729294C16.290293,71.934082,10.905716,63.876541,10.808169,53.697571C10.769154,49.221168,10.59357,44.764213,10.749645,40.287807C11.159341,28.61021,17.187725,20.961384,28.600685,17.983599C29.90781,17.63327,31.234444,17.321867,32.580589,17.088316C37.906635,16.115181,43.291214,16.09572,49.612236,16.115181ZM48.792847,65.375175C53.221466,65.141624,57.181858,63.604072,60.400898,60.334343C61.922623,58.796791,62.039677,56.986767,60.752064,55.741157C59.191319,54.223068,57.962227,55.079426,56.655106,56.208259C53.514099,58.933033,49.963402,60.003479,45.788406,59.010883C43.427776,58.446464,41.53537,57.181393,39.779533,55.663307C38.765045,54.787487,37.750561,54.61232,36.716564,55.390831C35.604534,56.227726,35.136311,57.453873,35.604534,58.796799C35.83865,59.458526,36.365398,60.081329,36.892151,60.587364C40.111191,63.818165,44.169128,65.161079,48.792847,65.375175ZM38.179768,42.000519C38.179768,41.007923,38.238297,40.015327,38.160255,39.042194C37.984673,36.95969,36.072758,35.246975,34.063294,35.246975C32.053833,35.266437,30.493088,36.60936,30.356524,38.769714C30.200449,40.949531,30.200449,43.168278,30.356524,45.348095C30.512598,47.527916,32.014816,48.870834,34.004768,48.909759C36.014233,48.948688,37.965164,47.255436,38.160259,45.172932C38.257809,44.141411,38.179768,43.070965,38.179768,42.000519ZM59.620522,41.981056C59.620522,43.032039,59.522976,44.102485,59.640034,45.153469C59.854637,47.197044,61.629986,48.870834,63.50288,48.929222C65.531853,49.007076,67.131622,47.625229,67.463272,45.406483C67.79493,43.226665,67.79493,41.027386,67.482781,38.847565C67.170631,36.706673,65.453804,35.20805,63.522385,35.266437C61.551941,35.324825,59.776592,37.115391,59.620518,39.256283C59.561997,40.171028,59.620522,41.066315,59.620522,41.981056Z" fill="#080505"/>
+<path d="M48.792855,65.375061C44.16914,65.160973,40.130711,63.81805,36.87265,60.567783C36.345898,60.042294,35.819145,59.43895,35.585033,58.777222C35.11681,57.434296,35.585033,56.208149,36.697067,55.371254C37.73106,54.592751,38.745544,54.787376,39.760033,55.64373C41.515869,57.161819,43.408276,58.426891,45.768906,58.991306C49.943901,59.983902,53.494599,58.913456,56.635605,56.188683C57.942726,55.059849,59.191323,54.203491,60.732563,55.721581C62.02018,56.986652,61.903122,58.777218,60.381397,60.31477C57.181866,63.603958,53.221474,65.14151,48.792855,65.375061Z" fill="#F7F5F1"/>
+<path d="M38.179768,42.000294C38.179768,43.07074,38.257809,44.141186,38.160259,45.192169C37.945656,47.274673,36.014233,48.967926,34.004772,48.929001C32.01482,48.890075,30.512602,47.566612,30.356527,45.367332C30.200453,43.187515,30.200453,40.968773,30.356527,38.788956C30.512602,36.628601,32.073349,35.285679,34.063301,35.266216C36.072765,35.246754,37.98468,36.978928,38.160263,39.061436C38.257809,40.034565,38.179768,41.027161,38.179768,42.000294Z" fill="#F7F5F1"/>
+<path d="M59.620502,41.980911C59.620502,41.06617,59.561974,40.170883,59.620502,39.256142C59.757065,37.115246,61.551926,35.324684,63.522366,35.266296C65.453789,35.207909,67.170609,36.706532,67.482758,38.847427C67.794907,41.027245,67.794907,43.226524,67.463249,45.406345C67.131592,47.625087,65.531822,49.006938,63.502857,48.929084C61.610455,48.870697,59.854611,47.19691,59.640011,45.153328C59.522957,44.102345,59.620502,43.031899,59.620502,41.980911Z" fill="#F7F5F1"/>
+</symbol></svg>
+
+<header><div class="wrap">
+  <span class="eyebrow">Color Schemes · Compare</span>
+  <h1>6 套配色方案 · 选一套</h1>
+  <p class="sub">小博红橙做固定品牌锚点，变的是<b>深色面 · 底色 · 撞色搭配</b>。每套都套到同一个产品小样上（浅色章节卡 + 深色奖励卡 + 章节色球），一眼对比。挑一套，我就把它铺进设计系统全站生效。</p>
+</div></header>
+
+<div class="wrap"><div class="grid" id="grid"></div></div>
+<footer>配色方案对比 · <a href="https://ai4k12.yongle.school/color-applied.html">当前应用</a> · <a href="https://ai4k12.yongle.school/design-system.html">设计系统</a></footer>
+
+<script>
+(function(){
+  function txt(hex){var c=hex.replace('#','');var r=parseInt(c.substr(0,2),16),g=parseInt(c.substr(2,2),16),b=parseInt(c.substr(4,2),16);return(0.299*r+0.587*g+0.114*b)>150?'#241d16':'#fff';}
+  var S=[
+    {key:'A',name:'A · 暖森林（精修）',mood:'自然·温暖·复古但干净',bg:'#f7f4ef',card:'#ffffff',ink:'#241d16',mut:'#6b6053',deep:'#10241c',brand:'#ef6f3c',gold:'#efce7b',acc:['#efce7b','#52a5ce','#d3b6d3','#afab23','#ff7bac','#6d1f42']},
+    {key:'B',name:'B · 午夜蓝 × 暖橙',mood:'现代·科技·高对比',bg:'#f5f4f1',card:'#ffffff',ink:'#1c2432',mut:'#5c6472',deep:'#16233a',brand:'#ef6f3c',gold:'#f2b33c',acc:['#f2b33c','#2db4a7','#5b9be0','#ff7a6b','#8c8ce8','#e45c9c']},
+    {key:'C',name:'C · 明亮奶油',mood:'明快·通透·浅色为主',bg:'#fffdf8',card:'#ffffff',ink:'#3a2b1e',mut:'#8a7a68',deep:'#8a3b1e',brand:'#ef6f3c',gold:'#ffc23c',acc:['#ffc23c','#4fbf7a','#4fa3e0','#ff7ea8','#a78bfa','#f97316']},
+    {key:'D',name:'D · 深李紫 × 暖橙',mood:'活泼·高级·甜',bg:'#f7f3f4',card:'#ffffff',ink:'#2b1b30',mut:'#6b5a70',deep:'#2e1b33',brand:'#ef6f3c',gold:'#f2b33c',acc:['#f2b33c','#e45c9c','#37b0a0','#8c8ce8','#ff7a6b','#7c6bf0']},
+    {key:'E',name:'E · 石墨极简 + 亮撞色',mood:'极简·高端·撞色跳',bg:'#f4f3f1',card:'#ffffff',ink:'#1b1a18',mut:'#6a675f',deep:'#1b1a18',brand:'#f26b3a',gold:'#facc15',acc:['#facc15','#3b82f6','#a3e635','#fb7185','#22d3ee','#c084fc']},
+    {key:'F',name:'F · 鲜活撞色',mood:'能量·多彩·儿童向',bg:'#fff9f0',card:'#ffffff',ink:'#243b38',mut:'#5f736f',deep:'#0e6e63',brand:'#f2683a',gold:'#facc15',acc:['#facc15','#14b8a6','#38bdf8','#f472b6','#7c6bf0','#84cc16']}
+  ];
+  var grid=document.getElementById('grid');
+  grid.innerHTML=S.map(function(s){
+    var chip=s.acc[1];
+    var orbs=[s.acc[0],s.acc[2],s.acc[4]].map(function(h){return '<span class="orb" style="background:'+h+';color:'+txt(h)+'">•</span>';}).join('');
+    var sw=[s.brand,s.deep].concat(s.acc).map(function(h){return '<span style="background:'+h+'"></span>';}).join('');
+    return '<div class="scheme" style="background:'+s.bg+';color:'+s.ink+'">'+
+      '<div class="shead"><b>'+s.name+'</b><span>'+s.mood+'</span></div>'+
+      '<div class="cards">'+
+        '<div class="lcard" style="background:'+s.card+'">'+
+          '<div class="chip" style="background:'+chip+';color:'+txt(chip)+'">看</div>'+
+          '<div class="tt" style="color:'+s.ink+'">AI 如何感知</div>'+
+          '<div class="pp" style="color:'+s.mut+'">识别图像与声音</div>'+
+          '<span class="btn" style="background:'+s.brand+'">继续探险</span>'+
+        '</div>'+
+        '<div class="dcard" style="background:'+s.deep+'">'+
+          '<div class="medal" style="background:radial-gradient(circle at 38% 32%,'+s.gold+',#c99a2e);color:#5a4410">辨</div>'+
+          '<div class="dt">解锁：明辨徽章</div>'+
+          '<div class="orbs">'+orbs+'</div>'+
+          '<span class="btn" style="background:'+s.brand+'">继续</span>'+
+        '</div>'+
+      '</div>'+
+      '<div class="sw">'+sw+'</div>'+
+      '<div class="pick" style="color:'+s.brand+'">方案 '+s.key+'</div>'+
+    '</div>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

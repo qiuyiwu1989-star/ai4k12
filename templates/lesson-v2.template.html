@@ -1,0 +1,557 @@
+<!doctype html>
+<!--
+  AI4K12「小博的AI素养课」课程页 canonical 模板 v3（陪伴式任务闯关·2026-07-23 重设计）
+  ============================================================
+  用法：复制本文件为 lesson-<主题拼音>-v2.html，搜索全部 {{...}} 占位符替换。
+  这版重设计的动机：v2 把"小博对话"和"任务面板"做成两块互不相干的白卡，
+  开场只有文字说明、没有可点的东西，进度条像网页 tab 不像任务路径。
+  v3 把整页定位成"小博陪伴下的任务闯关界面"：更宽的工作区、编号任务路径、
+  小博卡变成陪伴导师卡（大头像+单行台词+单一语音按钮）、开场就能点、
+  每个面板底部是"状态文案 + 当步骤专属按钮文案"的操作栏。
+
+  【重要】{{TOPIC_ID}} 和 {{TOPIC_DISPLAY}} 是两个不同的东西，别填反：
+    - {{TOPIC_ID}}      内部数据键，形如"探15"，只出现在 finish() 的 h.done.push(...)。
+                        要和 home.html/learn.html/topic-bank.html 的 LINK 映射键、
+                        explore-atoms.json 的 impl 对应课程条目、assets/badges.js 的
+                        STAR_LESSONS 完全一致，改了就对不上号，是内部实现细节，学生看不到。
+    - {{TOPIC_DISPLAY}}  给学生看的展示文案，形如"第15课"，只出现在 <title> 和顶部 .crumb。
+
+  【固定不改】区域（保证全站结构一致，不要动结构/class名）：
+    - :root CSS token（蓝色系统 + 语义色 + --stageclr 学段强调色）
+    - .top / .shell(v4 三栏 1440px) / .stage(小博陪伴卡) / .beats(任务路径) / .panel / .rail(右侧学习仪表盘) 骨架
+    - 移动端 .stage .ask 底部弹层 + .fab 悬浮按钮（绝不用 display:none 藏 Copilot）
+    - TTS speak()/browserSay() 兜底链路、Auth.sync() 调用
+    - finish() 里的 h.lit 三维素养计数契约（原/判/用，account.html 消费它渲染素养环）
+    - 右栏 renderRail()：进度/目标自动更新，能力/徽章读同一份 h.lit + badges.js（口径与 account.html 一致）
+
+  【每节课必改】区域：{{...}} 占位符 + 各 panel 的交互主体（白名单组件挑合适的隐喻改造）。
+    右栏内容占位符：{{GOAL_1..3}}（学习目标，取教案目标字段/复用完成页 criteria 三条）、{{RAIL_TIP}}（底部陪伴提示）；
+    renderRail 顶部 ACTIVE_LITS 要与 finish() 的 h.lit.{{LIT_KEY}}++ 维度一致（多维课两个键都写）。
+
+  --stageclr：本节课所属学段的强调色，只用于"课程阶段/当前进度/关键节点"，
+              不要用来做主操作按钮（主操作永远用 --brand 蓝）：
+              启蒙=var(--green) 探索=var(--amber) 进阶=var(--brand) 思辨=var(--purple)
+
+  白名单可拨弄组件（beats 只能用这些，概念对应，非强制引入 JS 库）：
+  labTrainer / labSlider / labChoice / labSort / labMatch / labReveal / labFlow / labSteps
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TOPIC_DISPLAY}} · {{TITLE}} · 学习模式</title>
+<link rel="icon" type="image/png" href="assets/mascot/apo-logo-64.png">
+<style>
+  /* ===== 固定不改：设计系统 token（全站统一蓝，学段色只用于强调）===== */
+  :root{
+    --font:"PingFang SC","MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --n-900:#241c2f;--n-700:#4f4859;--n-500:#87828f;--n-400:#a8a5af;--n-300:#d9d8df;--n-100:#f0eff4;--n-50:#fafaff;
+    --blue-50:#eef2fd;--blue-100:#dce3fb;--blue-200:#bccbf6;--blue-500:#4a63dd;--blue-600:#3b5bdb;--blue-700:#2846b0;
+    --orange:#ff5f1f;--purple:#7c53e6;--purple-50:#f5f0fe;--purple-100:#e6d9fc;--purple-700:#5d34c4;
+    --green:#2fa76a;--amber:#f5a623;--amber-soft:#fff8e8;
+    --brand:var(--blue-600);--brand-2:var(--blue-700);
+    --stageclr:var(--brand); /* 每节课在此覆盖：启蒙 var(--green) / 探索 var(--amber) / 进阶 var(--brand) / 思辨 var(--purple) */
+    --ink:var(--n-900);--ink-2:var(--n-700);--ink-dim:var(--n-500);
+    --bg:var(--n-50);--card:#fff;--subtle:var(--n-100);--line:var(--n-300);--mute:var(--n-400);
+    --success:#2fa76a;--success-soft:#e7f6ee;--warn:#f5a623;--warn-soft:#fdf3df;--danger:#f0645a;--danger-soft:#fdecef;
+    --r-md:12px;--r-lg:16px;--r-xl:20px;--r-pill:999px;
+    --sh-sm:0 1px 2px rgba(36,28,47,.06),0 2px 8px rgba(36,28,47,.05);--sh-md:0 12px 30px -12px rgba(36,28,47,.22);
+    --ease-b:cubic-bezier(.34,1.56,.64,1);--ease-o:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.6;-webkit-tap-highlight-color:transparent}
+  .ico{fill:currentColor}
+  .top{position:sticky;top:0;z-index:30;background:rgba(250,250,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .top .in{max-width:1440px;margin:0 auto;padding:11px 24px;display:flex;align-items:center;gap:14px}
+  .crumb{font-size:13.5px;color:var(--ink-2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+  .crumb b{color:var(--ink)}
+  .crumb .stagepill{background:color-mix(in srgb,var(--stageclr) 15%,#fff);color:var(--stageclr);font-weight:800;padding:3px 10px;border-radius:var(--r-pill);font-size:12px;flex:none}
+  .crumb .sep{color:var(--n-400);flex:none}
+  .lvchip{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:12.5px;color:#b0790f;background:var(--amber-soft);border:1px solid #f3e2ba;border-radius:var(--r-pill);padding:6px 12px;text-decoration:none;white-space:nowrap}
+  .lvchip .ico{width:14px;height:14px;fill:#f5a623}.lvchip b{color:#8a5a00}
+  .exit{margin-left:8px;background:var(--subtle);color:var(--ink-2);font-weight:700;font-size:12.5px;padding:8px 15px;border-radius:var(--r-pill);text-decoration:none;white-space:nowrap}
+  /* ===== 固定不改：三栏骨架（v4·2026-07-24，约1440px：讲台292px + 工作区弹性≈780px + 上下文栏272px）=====
+     v3 的两栏（1220px / 292px 1fr）工作区右侧长期留白（SOP 遗留问题），v4 把留白变成右侧「学习仪表盘」——
+     进度/目标/能力/徽章。≤1200px 自动降级：右栏落到工作区下方横排；≤900px 单栏。列宽全站一致，不要单课自改。 */
+  .shell{max-width:1440px;margin:0 auto;padding:24px 24px 64px;display:grid;grid-template-columns:292px minmax(0,1fr) 272px;gap:22px;align-items:start}
+  /* ===== 固定不改：小博陪伴导师卡 ===== */
+  .stage{position:sticky;top:80px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);padding:22px;box-shadow:var(--sh-sm);display:flex;flex-direction:column;min-height:480px}
+  .mascothero{display:flex;justify-content:center;padding:2px 0 6px}
+  .mascothero .pose{width:128px;height:128px;display:block}
+  .mascothero .pose img{width:100%;height:100%}
+  .who{text-align:center}
+  .who b{font-size:16.5px}.who small{display:block;font-size:12.5px;color:var(--ink-dim);margin-top:1px}
+  .sub{margin-top:12px;background:var(--purple-50);border:1px solid var(--purple-100);border-radius:var(--r-lg);border-top-left-radius:5px;padding:13px 15px;font-size:15px;min-height:64px;color:var(--ink)}
+  .voice{display:flex;gap:8px;margin-top:13px}
+  .vbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:13.5px;padding:10px 14px;border-radius:var(--r-pill)}
+  .vbtn.play{flex:1;background:var(--brand);color:#fff}.vbtn.play .ico{fill:#fff;width:16px;height:16px}
+  .vbtn.mute{flex:none;width:40px;height:40px;padding:0;background:var(--subtle);color:var(--ink-2)}.vbtn.mute .ico{width:16px;height:16px}.vbtn.mute span{display:none}
+  .vbtn.mute.on{background:var(--warn-soft);color:#b0790f}
+  .vbtn.loading{opacity:.6}
+  .ask{margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+  .ask h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-dim)}
+  .seeds{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .seed{font-size:13px;font-weight:600;color:var(--brand-2);background:var(--blue-50);border:1px solid var(--blue-100);border-radius:var(--r-pill);padding:6px 12px;cursor:pointer}
+  .seed:hover{background:var(--blue-100)}
+  .reply{background:var(--subtle);border-radius:var(--r-md);border-top-left-radius:5px;padding:10px 13px;font-size:13px;margin-bottom:10px;display:none}
+  .reply.show{display:block}.reply.think{color:var(--ink-dim)}
+  .ask .in{display:flex;gap:8px}
+  .ask input{flex:1;min-width:0;border:2px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13.5px;font-family:inherit;background:#fff}
+  .ask input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--blue-100)}
+  .ask .send{border:none;background:var(--brand);color:#fff;font-weight:800;font-size:13.5px;padding:0 15px;border-radius:12px;cursor:pointer}
+  .ask .send:disabled{opacity:.5}
+  .work{min-width:0}
+  /* ===== 固定不改：右侧上下文栏（v4 学习仪表盘）——进度/目标/能力/徽章，把工作区右侧留白变成陪伴信息 ===== */
+  .rail{position:sticky;top:80px;display:flex;flex-direction:column;gap:14px;min-width:0}
+  .rcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px 16px;box-shadow:var(--sh-sm)}
+  .rcard h5{margin:0 0 12px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-dim);display:flex;align-items:center;justify-content:space-between}
+  .rprog .prow{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}
+  .rprog .pct{font-size:23px;font-weight:800;color:var(--stageclr);line-height:1}
+  .rprog .stepn{font-size:13px;font-weight:700;color:var(--ink-2)}
+  .pbar{height:8px;border-radius:99px;background:var(--subtle);overflow:hidden}
+  .pbar>i{display:block;height:100%;border-radius:99px;background:var(--stageclr);width:0;transition:width .45s var(--ease-o)}
+  .rprog .eta{margin:9px 0 0;font-size:12.5px;color:var(--ink-dim)}
+  .goal{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--ink-2);margin-bottom:10px;line-height:1.45}
+  .goal:last-child{margin-bottom:0}
+  .goal .gk{width:19px;height:19px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px;transition:.25s}
+  .goal .gk .ico{width:11px;height:11px;fill:#fff;opacity:0;transition:.25s}
+  .goal.done{color:var(--ink)}
+  .goal.done .gk{background:var(--green);border-color:var(--green)}
+  .goal.done .gk .ico{opacity:1}
+  .abil{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+  .abil:last-child{margin-bottom:0}
+  .abil .ab-ic{width:30px;height:30px;flex:none;border-radius:9px;display:grid;place-items:center;background:var(--blue-50)}
+  .abil .ab-ic .ico{width:17px;height:17px;fill:var(--brand)}
+  .abil .ab-main{flex:1;min-width:0}
+  .abil .ab-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .abil .ab-name{font-size:13px;font-weight:700;color:var(--ink)}
+  .abil .ab-tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--subtle);color:var(--ink-dim);white-space:nowrap}
+  .abil.hot .ab-ic{background:color-mix(in srgb,var(--stageclr) 15%,#fff)}
+  .abil.hot .ab-ic .ico{fill:var(--stageclr)}
+  .abil.hot .ab-tag{background:color-mix(in srgb,var(--stageclr) 15%,#fff);color:var(--stageclr)}
+  .abbar{height:5px;border-radius:99px;background:var(--subtle);overflow:hidden;margin-top:5px}
+  .abbar>i{display:block;height:100%;border-radius:99px;background:var(--brand);width:0;transition:width .5s var(--ease-o)}
+  .abil.hot .abbar>i{background:var(--stageclr)}
+  .rbadges{display:flex;gap:9px;flex-wrap:wrap}
+  .rbdg{display:flex;flex-direction:column;align-items:center;gap:5px;width:54px;text-align:center}
+  .rbdg .disc{width:40px;height:40px;border-radius:12px;background:var(--warn-soft);display:grid;place-items:center;box-shadow:var(--sh-sm)}
+  .rbdg .disc img{width:30px;height:30px}.rbdg .disc .ico{width:20px;height:20px;fill:#b0790f}
+  .rbdg small{font-size:10.5px;font-weight:700;color:var(--ink-2);line-height:1.2}
+  .rempty{font-size:12.5px;color:var(--ink-dim);line-height:1.5;display:flex;gap:9px;align-items:flex-start}
+  .rempty .em{font-size:20px;flex:none;line-height:1}
+  .rtip{background:var(--purple-50);border:1px solid var(--purple-100);border-radius:var(--r-lg);padding:12px 14px;font-size:12.5px;color:var(--ink-2);line-height:1.5;display:flex;gap:9px}
+  .rtip .em{font-size:17px;flex:none;line-height:1.2}
+  .rbdg .disc{transition:transform .15s var(--ease-b)}.rbdg:hover .disc{transform:translateY(-2px)}
+  /* ===== 固定不改：任务路径（编号节点+连接线，当前节点用 --stageclr）===== */
+  .beats{display:flex;align-items:center;margin-bottom:20px}
+  .beat{display:flex;align-items:center;position:relative}
+  .beat:not(:last-child){flex:1}
+  .beat:last-child{flex:none}
+  .beat .bn{width:27px;height:27px;border-radius:50%;background:var(--subtle);color:var(--ink-dim);font-weight:800;font-size:12px;display:grid;place-items:center;flex:none;transition:.2s}
+  .beat .bl{margin-left:8px;white-space:nowrap;transition:.2s;display:flex;flex-direction:column;line-height:1.2}
+  .beat .bl b{font-size:12.5px;font-weight:700;color:var(--ink-dim)}
+  .beat .bl i{font-size:10.5px;font-weight:600;font-style:normal;color:var(--mute);margin-top:1px}
+  .beat .ln{flex:1;height:2px;background:var(--line);margin:0 10px;transition:.2s}
+  .beat.done .bn{background:var(--green);color:#fff}.beat.done .bl b{color:var(--green)}.beat.done .ln{background:var(--green)}
+  .beat.on .bn{background:var(--stageclr);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--stageclr) 22%,transparent)}
+  .beat.on .bl b{color:var(--stageclr)}.beat.on .bl i{color:color-mix(in srgb,var(--stageclr) 55%,var(--mute))}
+  @media(max-width:640px){.beat .bl{display:none}.beat.on .bl{display:flex}}
+  .preview{display:grid;gap:10px;margin-top:4px}
+  .pv{display:flex;gap:12px;align-items:center;background:var(--subtle);border-radius:var(--r-md);padding:12px 14px}
+  .pv .no{width:26px;height:26px;flex:none;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center;font-size:13px}
+  .pv b{font-size:14px}.pv span{font-size:13.5px;color:var(--ink-2)}
+  .fab{display:none;position:fixed;right:16px;bottom:16px;z-index:45;align-items:center;gap:8px;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:14px;padding:13px 18px;border-radius:var(--r-pill);color:#fff;background:var(--brand);box-shadow:0 10px 24px -8px rgba(59,91,219,.7)}
+  .fab .ico{width:18px;height:18px;fill:#fff}
+  .ask .sheet-close{display:none}
+  .panel{display:none;flex-direction:column;min-height:480px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);padding:28px;box-shadow:var(--sh-sm);animation:rise .4s var(--ease-o)}
+  .panel.show{display:flex}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .panel h3{margin:0 0 4px;font-size:21px}
+  .panel .hint{font-size:14.5px;color:var(--ink-dim);margin:0 0 20px}
+  .pbody{flex:1}
+  /* ===== 固定不改：今日任务卡头部（仅开场面板用，标题+右上角三枚 meta chip）===== */
+  .taskhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:2px}
+  .taskhead h2{margin:0;font-size:26px;line-height:1.32;color:var(--ink)}
+  .taskmeta{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+  .mchip{font-size:12.5px;font-weight:800;color:var(--ink-2);background:var(--subtle);border-radius:var(--r-pill);padding:6px 12px;white-space:nowrap}
+  .mchip.xp{background:var(--amber-soft);color:#b0790f}
+  .lead{font-size:16px;color:var(--ink-2);margin:10px 0 20px;line-height:1.65}
+  /* ===== 固定不改：底部操作栏——左状态文案 + 右当步骤专属按钮 ===== */
+  .pnav{margin-top:auto;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+  .pnav .status{font-size:13.5px;font-weight:700;color:var(--ink-dim);flex:1;min-width:0}
+  .btn{display:inline-flex;align-items:center;gap:9px;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:16px;padding:14px 26px;border-radius:16px;color:#fff;background:var(--brand);box-shadow:0 11px 22px -9px rgba(59,91,219,.6);transition:transform .12s var(--ease-b),filter .15s;text-decoration:none;flex:none}
+  .btn .ico{width:19px;height:19px;fill:#fff}
+  .btn:hover{filter:brightness(1.07)} .btn:active{transform:translateY(2px) scale(.98)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none;filter:none}
+  .btn.sub{background:var(--subtle);color:var(--ink-2);box-shadow:none}
+  /* ===== 每节课可改：以下是本节交互专属样式区，按需增删（保留.opt/.verdict/.stake/.term/.deep/.reward/.criteria/.reasons 这几个通用类）===== */
+  .opt{display:block;width:100%;text-align:left;cursor:pointer;border:2px solid var(--line);border-radius:var(--r-md);padding:14px 16px;background:#fff;margin-bottom:10px;font-size:15px;font-family:inherit;transition:.12s}
+  .opt.right{border-color:var(--success);background:var(--success-soft)}
+  .opt.soft{border-color:var(--warn);background:var(--warn-soft)}
+  .verdict{margin-top:14px;border-radius:var(--r-md);padding:13px 15px;font-size:14px;font-weight:600;display:none;gap:10px;align-items:flex-start}
+  .verdict.show{display:flex;animation:rise .3s var(--ease-b)}
+  .verdict .ico{width:28px;height:28px;border-radius:9px;padding:5px;fill:#fff;flex:none}
+  .verdict.good{background:var(--success-soft);color:#1f7d4e}.verdict.good .ico{background:var(--success)}
+  .verdict.warm{background:var(--warn-soft);color:#b0790f}.verdict.warm .ico{background:var(--warn)}
+  /* 追问理由——紫色=小博/思考提示 */
+  .reasons{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .reason{font-size:13.5px;font-weight:700;color:var(--purple-700);background:var(--purple-50);border:1px solid var(--purple-100);border-radius:var(--r-pill);padding:8px 14px;cursor:pointer;font-family:inherit}
+  .reason.picked{background:var(--purple-700);color:#fff;border-color:var(--purple-700)}
+  /* ===== 固定不改：收获/结论页 通用样式 ===== */
+  .criteria{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin-bottom:16px}
+  .criteria h4{margin:0 0 12px;font-size:14.5px;color:var(--ink)}
+  .crit{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;font-size:14px;color:var(--ink-2)}
+  .crit:last-child{margin-bottom:0}
+  .crit .n{width:22px;height:22px;border-radius:50%;background:var(--amber-soft);color:#b0790f;font-weight:800;font-size:12px;display:grid;place-items:center;flex:none;margin-top:1px}
+  .stake{display:flex;gap:12px;align-items:center;background:var(--blue-50);border:1px solid var(--blue-100);border-radius:var(--r-lg);padding:16px;margin-bottom:14px}
+  .stake .em{font-size:32px}.stake b{font-size:15px}.stake p{margin:2px 0 0;font-size:13px;color:var(--ink-2)}
+  .term{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:13px 15px;font-size:13.5px;margin-bottom:12px}
+  .term b{color:var(--brand-2)}
+  .deep{border:1px solid var(--line);border-radius:var(--r-md);margin-bottom:14px;overflow:hidden}
+  .deep summary{cursor:pointer;list-style:none;padding:13px 15px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:9px;color:var(--brand-2)}
+  .deep summary .ico{width:18px;height:18px;fill:var(--brand)}
+  .deep .body{padding:0 15px 15px;font-size:13.5px;color:var(--ink-2)}
+  .reward{display:flex;gap:10px;flex-wrap:wrap}
+  .rw{background:var(--subtle);border-radius:var(--r-md);padding:10px 15px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px}
+  .rw.gold{background:var(--warn-soft);color:#b0790f}.rw.lit{background:var(--success-soft);color:#1f7d4e}
+  .rw .ico{width:18px;height:18px}
+  /* ===== 固定不改：中屏降级（≤1200）——右栏落到工作区下方，卡片横向自适应排布 ===== */
+  @media(max-width:1200px){
+    .shell{grid-template-columns:292px minmax(0,1fr)}
+    .rail{grid-column:1 / -1;position:static;top:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:14px;align-items:start}
+    .rtip{grid-column:1 / -1}
+  }
+  /* ===== 固定不改：移动端——绝不隐藏 Copilot，改用底部弹层 + 悬浮按钮 ===== */
+  @media(max-width:900px){
+    .shell{grid-template-columns:1fr;gap:16px}
+    .rail{grid-template-columns:1fr}
+    .stage{position:static;min-height:0}
+    .stage .ask{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;padding:18px 18px 24px;background:#fff;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -12px 32px rgba(36,28,47,.18);transform:translateY(110%);transition:transform .28s var(--ease-o);max-height:76vh;overflow:auto}
+    .stage .ask.open{transform:none}
+    .ask .sheet-close{display:grid;place-items:center;position:absolute;top:12px;right:14px;border:none;background:var(--subtle);border-radius:50%;width:30px;height:30px;font-size:18px;line-height:1;cursor:pointer;color:var(--ink-2)}
+    .fab{display:inline-flex}.fab.hide{display:none}
+    .panel{min-height:0}
+    .taskhead{flex-direction:column}
+    .taskmeta{justify-content:flex-start}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- 固定不改：图标集（复用现有symbol，新图标需要就加，别整套换）-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12.9 4.8a1.7 1.7 0 0 1 2.4 0l5.9 5.9a1.8 1.8 0 0 1 0 2.6l-5.9 5.9a1.7 1.7 0 1 1-2.4-2.4l3-3H4.6a1.75 1.75 0 0 1 0-3.5h11.3l-3-3a1.7 1.7 0 0 1 0-2.5Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20.3 6.2a1.8 1.8 0 0 1 0 2.5l-9 9.1a1.8 1.8 0 0 1-2.6 0l-4.9-5a1.8 1.8 0 1 1 2.6-2.5l3.6 3.7 7.7-7.8a1.8 1.8 0 0 1 2.6 0Z"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8.9.9 1.5l.1.7h5.2l.1-.7c.1-.6.4-1.1.9-1.5A6 6 0 0 0 12 3Zm-2.5 14.3h5a1 1 0 0 1 0 2h-5a1 1 0 0 1 0-2Zm.8 3h3.4a1 1 0 0 1 0 2h-3.4a1 1 0 0 1 0-2Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.4c.6 0 1.2.4 1.5 1l1.9 3.9 4.3.6c1.4.2 1.9 1.9.9 2.9l-3.1 3 .7 4.3c.2 1.4-1.2 2.4-2.5 1.8L12 18l-3.9 2c-1.3.6-2.7-.4-2.5-1.8l.7-4.3-3.1-3c-1-1-.5-2.7.9-2.9l4.3-.6 1.9-3.9c.3-.6.9-1 1.5-1Z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.2c.4 0 .8.3.9.7l1.4 4 4 1.4c.9.3.9 1.5 0 1.8l-4 1.4-1.4 4c-.3.9-1.5.9-1.8 0l-1.4-4-4-1.4c-.9-.3-.9-1.5 0-1.8l4-1.4 1.4-4c.1-.4.5-.7.9-.7Z"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm.9 3.6.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2.7-1.5Z"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 4.7c0-1-1.2-1.5-2-.8L5.7 7H4A1.5 1.5 0 0 0 2.5 8.5v7A1.5 1.5 0 0 0 4 17h1.7l3.3 3.1c.8.7 2 .2 2-.8V4.7Z"/><path d="M15.5 8.6a1 1 0 0 1 1.4 0 5 5 0 0 1 0 6.8 1 1 0 1 1-1.4-1.4 3 3 0 0 0 0-4 1 1 0 0 1 0-1.4Z"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4.7c0-1-1.2-1.5-2-.8L5.7 7H4A1.5 1.5 0 0 0 2.5 8.5v7A1.5 1.5 0 0 0 4 17h1.7l3.3 3.1c.8.7 2 .2 2-.8V4.7Z"/><path d="M15.3 9.3a1 1 0 0 1 1.4 0l1.3 1.3 1.3-1.3a1 1 0 1 1 1.4 1.4L19.4 12l1.3 1.3a1 1 0 0 1-1.4 1.4L18 13.4l-1.3 1.3a1 1 0 0 1-1.4-1.4l1.3-1.3-1.3-1.3a1 1 0 0 1 0-1.4Z"/></symbol>
+  <!-- 右栏能力成长三维素养图标（懂原理/会判断/善使用），与 badges.js 的 lit_u/j/w 同源。
+       专用 id（i-lit-*）避免与各课自绘场景图标撞名——铺到 26 课时不会被覆盖 -->
+  <symbol id="i-lit-u" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 5.5C7.6 5.5 4 8.4 2.5 11.5a1.2 1.2 0 0 0 0 1C4 15.6 7.6 18.5 12 18.5s8-2.9 9.5-6a1.2 1.2 0 0 0 0-1C20 8.4 16.4 5.5 12 5.5Zm0 3.3a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Z"/></symbol>
+  <symbol id="i-lit-j" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 4.4v15.2M6.5 19.6h11M4 8h16M4 8 2 12.6a2.2 2.2 0 0 0 4 0ZM20 8l-2 4.6a2.2 2.2 0 0 0 4 0Z"/></symbol>
+  <symbol id="i-lit-w" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M11 3.1a1 1 0 1 1 2 0V5h2.5A3.5 3.5 0 0 1 19 8.5v6A3.5 3.5 0 0 1 15.5 18h-7A3.5 3.5 0 0 1 5 14.5v-6A3.5 3.5 0 0 1 8.5 5H11V3.1ZM9.3 10.4a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Zm5.4 0a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Z"/><path d="M3.4 10.4a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1Zm17.2 0a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1ZM12 1.7a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3Z"/></symbol>
+</defs></svg>
+
+<header class="top"><div class="in">
+  <div class="crumb"><a href="learn.html" style="color:inherit;text-decoration:none">{{STAGE_NAME}}</a><span class="sep">›</span><span class="stagepill">{{CRUMB_STATION}}</span><span class="sep">›</span><b>{{TOPIC_DISPLAY}}·{{TITLE}}</b></div>
+  <a class="lvchip" id="lvchip" href="account.html" style="display:none"><svg class="ico" viewBox="0 0 24 24"><use href="#i-star"/></svg>Lv.<b id="lvN">1</b> · <span id="xpN">0 XP</span></a>
+  <a class="exit" href="learn.html">返回课程地图</a>
+</div></header>
+
+<div class="shell">
+  <aside class="stage">
+    <div class="mascothero"><span class="pose" data-apo="present" data-size="128"></span></div>
+    <div class="who"><b>小博</b><small>你的 AI 向导</small></div>
+    <div class="sub" id="subtitle">…</div>
+    <div class="voice">
+      <button class="vbtn play" id="replay"><svg class="ico" viewBox="0 0 24 24"><use href="#i-vol"/></svg><span>播放讲解</span></button>
+      <button class="vbtn mute" id="mute" aria-label="静音切换"><svg class="ico" viewBox="0 0 24 24"><use href="#i-vol"/></svg><span>语音开着</span></button>
+    </div>
+    <div class="ask">
+      <button class="sheet-close" id="sheetClose" aria-label="关闭">×</button>
+      <h4>本节可以问我</h4>
+      <div class="seeds" id="seeds"></div>
+      <div class="reply" id="reply"></div>
+      <div class="in"><input id="q" placeholder="向小博提问……" maxlength="60"><button class="send" id="send">问</button></div>
+    </div>
+  </aside>
+
+  <main class="work">
+    <div class="beats" id="beats"></div>
+
+    <!-- step 0：今日任务卡——必须有可点的东西，禁止只放文字预告 -->
+    <section class="panel" data-step="0">
+      <div class="pbody">
+        <div class="taskhead">
+          <h2>{{OPENING_HOOK}}</h2>
+          <div class="taskmeta">
+            <span class="mchip">⏱ 预计{{EST_MIN}}分钟</span>
+            <span class="mchip xp">⭐ +{{XP}}经验</span>
+            <span class="mchip">进度 1/{{TOTAL_STEPS}}</span>
+          </div>
+        </div>
+        <!-- 可选·开场英雄图（有配图需求才留，否则整段删掉）：图没传时 onerror 整块消失、页面与无图一致；
+             配 CSS .herofig{margin:14px 0 4px;border-radius:var(--r-lg);overflow:hidden;line-height:0;border:1px solid var(--line)} .herofig img{width:100%;height:auto;display:block}
+             并把需求登记进 design/image-manifest.json。详见 design/image-pipeline.md 与 SOP 契约「配图占位槽」。
+        <figure class="herofig"><img src="assets/course-img/{{TOPIC_ID}}-hero.png" alt="{{HERO_ALT}}" onerror="this.closest('.herofig').remove()"></figure> -->
+        <p class="lead">{{OPENING_SUBLINE}}</p>
+        <!-- TODO: 这里放一个"马上能点"的轻互动，别只放静态预告 -->
+      </div>
+      <div class="pnav"><span class="status">{{OPENING_TAP_HINT}}</span><button class="btn" id="n0" onclick="STEP.next()">{{OPENING_CTA}}<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button></div>
+    </section>
+
+    <!-- step 1..N-2：交互主体，每节课不同——白名单组件里挑合适的隐喻改造 -->
+    <section class="panel" data-step="1">
+      <div class="pbody">
+        <h3>{{BEAT1_TITLE}}</h3>
+        <p class="hint">{{BEAT1_HINT}}</p>
+        <!-- TODO: 本节可拨弄交互放这里 -->
+      </div>
+      <div class="pnav"><span class="status" id="s1"></span><button class="btn" id="n1" disabled onclick="STEP.next()">{{BEAT1_CTA}}<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button></div>
+    </section>
+
+    <!-- 判定拍：固定用三选一（对/软错/软错），答完追加"为什么"理由 chip（不强制打分，只做反思提示）-->
+    <section class="panel" data-step="2">
+      <div class="pbody">
+        <h3>{{JUDGE_TITLE}}</h3>
+        <p class="hint">{{JUDGE_QUESTION}}</p>
+        <div id="opts"></div>
+        <div class="verdict" id="jv"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg><span id="jt"></span></div>
+        <div class="reasons" id="reasons" style="display:none"></div>
+      </div>
+      <div class="pnav"><span class="status" id="s2"></span><button class="btn" id="n2" disabled onclick="STEP.next()">{{JUDGE_CTA}}<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button></div>
+    </section>
+
+    <!-- 收获/结论页：标准结论卡 + 心智桩 + 术语双段 + 深入折叠 + 奖励，固定结构 -->
+    <section class="panel" data-step="3">
+      <div class="pbody">
+        <h3>{{COMPLETION_HEADLINE}}</h3>
+        <div class="criteria"><h4>{{CRITERIA_TITLE}}</h4>
+          <div class="crit"><span class="n">1</span>{{CRITERIA_1}}</div>
+          <div class="crit"><span class="n">2</span>{{CRITERIA_2}}</div>
+          <div class="crit"><span class="n">3</span>{{CRITERIA_3}}</div>
+        </div>
+        <div class="stake"><span class="em">{{STAKE_EMOJI}}</span><div><b>{{STAKE_TITLE}}</b><p>{{STAKE_BODY}}</p></div></div>
+        <div class="term">📖 <b>{{TERM_WORD}}</b>：{{TERM_SIMPLE}}<br><span style="color:var(--ink-dim)">进阶说法：{{TERM_PRO}}</span></div>
+        <details class="deep"><summary><svg class="ico" viewBox="0 0 24 24"><use href="#i-spark"/></svg>深入一点：{{DEEP_QUESTION}}</summary>
+          <div class="body">{{DEEP_ANSWER}}</div></details>
+        <!-- 2026-07-23 起约定：每节课再加 1 个同类折叠块（合计 2 个），
+             补一条与本课概念相关、真实可查的知识点（历史/研究/著名案例），延续"只搬运不发明"红线 -->
+        <details class="deep"><summary><svg class="ico" viewBox="0 0 24 24"><use href="#i-spark"/></svg>深入一点：{{DEEP_QUESTION_2}}</summary>
+          <div class="body">{{DEEP_ANSWER_2}}</div></details>
+        <div class="reward">
+          <span class="rw"><svg class="ico" viewBox="0 0 24 24"><use href="#i-star"/></svg>经验 +{{XP}}</span>
+          <span class="rw gold"><svg class="ico" viewBox="0 0 24 24"><use href="#i-coin"/></svg>金币 +{{COIN}}</span>
+          <span class="rw lit"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg>{{LIT_LABEL}} +1</span>
+        </div>
+      </div>
+      <div class="pnav">
+        <button class="btn sub" onclick="location.reload()">再玩一遍</button>
+        <a class="btn" href="{{NEXT_LESSON_OR_learn.html}}">完成本课<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== 固定不改：右侧上下文栏（v4 学习仪表盘）。进度/能力/徽章由 renderRail() 动态填；目标/提示是每课占位符 ===== -->
+  <aside class="rail">
+    <div class="rcard rprog">
+      <h5>本课进度</h5>
+      <div class="prow"><span class="pct" id="rPct">0%</span><span class="stepn" id="rStep">第 1 步</span></div>
+      <div class="pbar"><i id="rBar"></i></div>
+      <p class="eta" id="rEta"></p>
+    </div>
+    <div class="rcard">
+      <h5>学习目标</h5>
+      <div class="goal" data-goal="0"><span class="gk"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg></span><span>{{GOAL_1}}</span></div>
+      <div class="goal" data-goal="1"><span class="gk"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg></span><span>{{GOAL_2}}</span></div>
+      <div class="goal" data-goal="2"><span class="gk"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg></span><span>{{GOAL_3}}</span></div>
+    </div>
+    <div class="rcard">
+      <h5>能力成长</h5>
+      <div id="rAbil"></div>
+    </div>
+    <div class="rcard">
+      <h5>最近获得<span id="rBadgeCount" style="font-weight:700;color:var(--ink-dim);text-transform:none;letter-spacing:0"></span></h5>
+      <div id="rBadges"></div>
+    </div>
+    <div class="rtip"><span class="em">🦉</span><span>{{RAIL_TIP}}</span></div>
+  </aside>
+</div>
+
+<button class="fab" id="fab" aria-label="问小博"><svg class="ico" viewBox="0 0 24 24"><use href="#i-spark"/></svg><span>问小博</span></button>
+
+<script src="assets/mascot/apo-mascot.js"></script>
+<script src="assets/badges.js"></script><!-- 右栏「最近获得」在首次 render() 时就要读 Badges，必须先于下方内联脚本加载 -->
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var reduce=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ===== 固定不改：TTS 链路（/api/tts 优先，浏览器 speechSynthesis 兜底）===== */
+  var muted=false, audio=new Audio(), cache={}, curReq=0;
+  function browserSay(t){ if(!('speechSynthesis'in window))return; try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=1.02;speechSynthesis.speak(u);}catch(e){} }
+  function speak(t){ if(muted||!t)return; try{audio.pause();}catch(e){}
+    if(cache[t]){audio.src=cache[t];audio.play().catch(function(){});return;}
+    var my=++curReq; $('replay').classList.add('loading');
+    fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})})
+      .then(function(r){ if(!r.ok||r.status===204) throw 0; return r.blob(); })
+      .then(function(b){ if(my!==curReq)return; var u=URL.createObjectURL(b);cache[t]=u;audio.src=u;audio.play().catch(function(){}); })
+      .catch(function(){ if(my===curReq) browserSay(t); })
+      .then(function(){ $('replay').classList.remove('loading'); });
+  }
+  /* 预加载：STEPS 里的台词提前后台抓取进 cache，切拍时零延迟播放，不占用 loading 指示 */
+  function prefetch(t){ if(!t||cache[t])return; fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})}).then(function(r){ if(!r.ok||r.status===204) throw 0; return r.blob(); }).then(function(b){ cache[t]=URL.createObjectURL(b); }).catch(function(){}); }
+  $('mute').onclick=function(){muted=!muted;this.classList.toggle('on',muted);
+    this.querySelector('.ico use').setAttribute('href',muted?'#i-mute':'#i-vol');
+    if(muted){try{audio.pause();}catch(e){} if('speechSynthesis'in window)speechSynthesis.cancel();}};
+  $('replay').onclick=function(){speak(subtitleText);};
+
+  var subtitleText='';
+  function stageLine(text,face){ subtitleText=text;
+    var el=$('subtitle'); if(reduce){el.textContent=text;} else {el.textContent='';var i=0;clearInterval(el._t);el._t=setInterval(function(){el.textContent=text.slice(0,++i);if(i>=text.length)clearInterval(el._t);},24);}
+    speak(text);
+  }
+  /* 每步切换小博的全身姿态（陪伴感——不是固定不动的静态聊天头像）*/
+  function stagePose(pose){ var el=document.querySelector('.mascothero .pose'); if(el&&window.Apo)el.innerHTML=Apo.img(pose,{size:128,alt:'小博'}); }
+
+  /* ===== 固定不改：右栏「学习仪表盘」——进度/目标随本课推进更新，能力/徽章读三维素养真数据（原/判/用）=====
+     能力口径与 badges.js 同源：懂原理→原(阈值5)、会判断→判(阈值4)、善使用→用(阈值2)。
+     ACTIVE_LITS 是本课重点提升的维度，与下方 finish() 里 h.lit.{{LIT_KEY}}++ 保持一致；多维课在数组里加第二个键。*/
+  var LIT_LABEL={原:'懂原理',判:'会判断',用:'善使用'}, LIT_ICON={原:'i-lit-u',判:'i-lit-j',用:'i-lit-w'}, LIT_GOAL={原:5,判:4,用:2};
+  var ACTIVE_LITS=['{{LIT_KEY}}'];
+  function renderRail(){
+    var total=STEPS.length, denom=Math.max(1,total-1), pct=Math.round(cur/denom*100), last=cur>=total-1;
+    if($('rPct'))$('rPct').textContent=pct+'%';
+    if($('rStep'))$('rStep').textContent='第 '+(cur+1)+'/'+total+' 步';
+    if($('rBar'))$('rBar').style.width=pct+'%';
+    if($('rEta'))$('rEta').textContent=last?'已完成本课 🎉':('预计还需 '+Math.max(1,Math.round({{EST_MIN}}*(1-cur/denom)))+' 分钟');
+    /* 学习目标随推进逐条打勾，到收尾步全勾 */
+    document.querySelectorAll('.rail .goal').forEach(function(g,i){ g.classList.toggle('done', last || cur>i); });
+    var h={}; try{h=JSON.parse(localStorage.getItem('ai4k12_home')||'{}');}catch(e){}
+    var lit=h.lit||{};
+    var ab=$('rAbil');
+    if(ab){ ab.innerHTML=''; ['原','判','用'].forEach(function(k){
+      var have=lit[k]||0, goal=LIT_GOAL[k], hot=ACTIVE_LITS.indexOf(k)>=0, w=Math.min(100,Math.round(have/goal*100));
+      var tag=hot?'本课 +1':(have>=goal?'已达标':'练习中');
+      var row=document.createElement('div'); row.className='abil'+(hot?' hot':'');
+      row.innerHTML='<div class="ab-ic"><svg class="ico" viewBox="0 0 24 24"><use href="#'+LIT_ICON[k]+'"/></svg></div>'+
+        '<div class="ab-main"><div class="ab-top"><span class="ab-name">'+LIT_LABEL[k]+'</span><span class="ab-tag">'+tag+'</span></div>'+
+        '<div class="abbar"><i style="width:'+w+'%"></i></div></div>';
+      ab.appendChild(row);
+    }); }
+    if(window.Badges){
+      Badges.render(document.createElement('div'),[]); // 触发 ensureIcons，保证徽章 SVG 兜底图标已注入
+      var earned=Badges.compute(h,{stage:Badges.bestStage(h)}).filter(function(b){return b.on;});
+      var box=$('rBadges'), cnt=$('rBadgeCount');
+      if(cnt)cnt.textContent=earned.length?(' · 共 '+earned.length+' 枚'):'';
+      if(box){
+        if(earned.length){ box.className='rbadges';
+          box.innerHTML=earned.slice(-3).map(function(b){
+            var disc=b.img?'<img src="'+b.img+'" alt="" onerror="Badges._fallback(this,\''+b.ic+'\')">':'<svg class="ico" viewBox="0 0 24 24"><use href="#'+b.ic+'"/></svg>';
+            return '<div class="rbdg"><div class="disc">'+disc+'</div><small>'+b.t+'</small></div>';
+          }).join('');
+        } else { box.className=''; box.innerHTML='<div class="rempty"><span class="em">🏅</span><span>完成本课，解锁你的第一枚徽章。</span></div>'; }
+      }
+    }
+  }
+
+  /* ===== 每节课必改：STEPS 台词 + pose + gate 数组（gate[i]=true 才能点底部按钮）=====
+     BEAT_LABELS 要覆盖每个 panel（含开场/收获），任务路径上显示的短名 */
+  var STEPS=[
+    {pose:'present',line:'{{APO_OPENING}}'},
+    {pose:'detective',line:'{{APO_BEAT1_LINE}}'},
+    {pose:'teach',line:'{{APO_JUDGE_LINE}}'},
+    {pose:'clap',line:'{{APO_CLOSING_LINE}}'}
+  ];
+  STEPS.forEach(function(s){ prefetch(s.line); }); // 预加载全部台词音频，切步时零延迟播放
+  var cur=0, gate=[true,false,false,true];
+  var BEAT_LABELS=['发现问题','{{BEAT1_SHORTNAME}}','作判断','得出结论'];
+  /* 任务路径副标题：按位置通用生成学习阶段（引入→探究→求证→收获），适配任意步数，不逐课发明 */
+  var BEAT_SUBS=BEAT_LABELS.map(function(_,i){return i===0?'引入':i===STEPS.length-1?'收获':i===STEPS.length-2?'求证':'探究';});
+  var beats=$('beats');
+  STEPS.forEach(function(_,i){var b=document.createElement('div');b.className='beat';
+    b.innerHTML='<span class="bn">'+(i+1)+'</span><span class="bl"><b>'+BEAT_LABELS[i]+'</b><i>'+BEAT_SUBS[i]+'</i></span>'+(i<STEPS.length-1?'<span class="ln"></span>':'');
+    beats.appendChild(b);});
+  function render(){
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('show',+p.dataset.step===cur);});
+    document.querySelectorAll('.beat').forEach(function(b,i){b.className='beat'+(i<cur?' done':i===cur?' on':'');});
+    stageLine(STEPS[cur].line);
+    stagePose(STEPS[cur].pose);
+    renderRail();
+    window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+  }
+  window.STEP={ next:function(){ if(!gate[cur])return; if(cur<STEPS.length-1){cur++;render();} if(cur===STEPS.length-1){finish();renderRail();} }
+    /* 本节交互专属方法加在这里，例如 train:function(){...}, test:function(){...} */
+  };
+
+  // TODO: 本节交互逻辑（喂 gate[1]=true 解锁下一拍；参考已上线课程的对应实现）
+  // 【重要】多轮/可重复触发的交互（滑杆、反复训练、反复答题）里额外调用 stageLine() 时，
+  // 必须先判断"这轮是否已经收敛/结束"，再按 if/else 两个分支各自选台词——不能在判断之前
+  // 先统一念一句"再试一次"这类通用引导。否则最后一轮时面板文字已经是"公布结果"，
+  // 但语音还在念"再试一次"，对不上眼前画面（2026-07-23 从 lesson-loop-v2.html 真实 bug 里改出的教训）。
+
+  /* ===== 每节课必改：判定题三选一，一右两软错，每项都要有反馈；答完给 2-3 个"为什么"理由 chip，仅作反思提示，不计分 ===== */
+  var OPTS=[
+    {t:'{{JUDGE_OPTION_A}}',k:'soft',fb:'{{JUDGE_FB_A}}'},
+    {t:'{{JUDGE_OPTION_B_RIGHT}}',k:'right',fb:'{{JUDGE_FB_B}}'},
+    {t:'{{JUDGE_OPTION_C}}',k:'soft',fb:'{{JUDGE_FB_C}}'}
+  ], answered=false;
+  var REASONS=['{{REASON_1}}','{{REASON_2}}','{{REASON_3}}'];
+  OPTS.forEach(function(o,i){var b=document.createElement('button');b.className='opt';b.textContent=String.fromCharCode(65+i)+'. '+o.t;
+    b.onclick=function(){ if(answered)return;answered=true;
+      document.querySelectorAll('#opts .opt').forEach(function(x,xi){x.style.pointerEvents='none';if(OPTS[xi].k==='right'){x.innerHTML='✓ '+x.innerHTML;}else if(x===b){x.innerHTML='✗ '+x.innerHTML;}});
+      b.classList.add(o.k==='right'?'right':'soft');
+      var v=$('jv');v.className='verdict show '+(o.k==='right'?'good':'warm');
+      v.querySelector('.ico use').setAttribute('href',o.k==='right'?'#i-check':'#i-bulb');
+      $('jt').textContent=o.fb;
+      var rb=$('reasons');rb.style.display='flex';rb.innerHTML='';
+      REASONS.forEach(function(r){var rc=document.createElement('span');rc.className='reason';rc.textContent=r;
+        rc.onclick=function(){document.querySelectorAll('.reason').forEach(function(x){x.classList.remove('picked');});rc.classList.add('picked');$('s2').textContent='已完成判断';};
+        rb.appendChild(rc);});
+      gate[2]=true;$('n2').disabled=false;
+      stageLine(o.k==='right'?'{{APO_JUDGE_RIGHT_LINE}}':o.fb);
+    };
+    $('opts').appendChild(b);
+  });
+
+  /* ===== 固定不改：Copilot 问答（最多显示 2 个 seed，别让陪伴卡变成工具栏）===== */
+  var SEEDS=['{{SEED_Q1}}','{{SEED_Q2}}','{{SEED_Q3}}'];
+  SEEDS.slice(0,2).forEach(function(s){var c=document.createElement('span');c.className='seed';c.textContent=s;c.onclick=function(){$('q').value=s;doAsk();};$('seeds').appendChild(c);});
+  /* 离线兜底：/api/apo 打不通时，先按关键词匹配这几个 seed 问题的现成答案，匹配不到才用通用道歉语。
+     k 数组填从对应 SEED 问题里摘出来的独特词组（保证点 seed 时必命中），a 是这节课特有的简短回答。 */
+  var FALLBACK=[
+    {k:['{{SEED_Q1_KEYWORD}}'],a:'{{SEED_Q1_ANSWER}}'},
+    {k:['{{SEED_Q2_KEYWORD}}'],a:'{{SEED_Q2_ANSWER}}'},
+    {k:['{{SEED_Q3_KEYWORD}}'],a:'{{SEED_Q3_ANSWER}}'}
+  ];
+  function offlineAnswer(q){for(var i=0;i<FALLBACK.length;i++){for(var j=0;j<FALLBACK[i].k.length;j++){if(q.indexOf(FALLBACK[i].k[j])>=0)return FALLBACK[i].a;}}return null;}
+  var busy=false;
+  function doAsk(){var q=$('q').value.trim();if(!q||busy)return;busy=true;$('send').disabled=true;
+    var r=$('reply');r.className='reply show think';r.textContent='小博在想…';
+    fetch('/api/apo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scene:'小朋友在「{{TITLE}}」这节课里问小博："'+q+'"。用一句话亲切、准确、儿童能懂地回答，围绕{{CORE_CONCEPT}}，不神化不吓人。'})})
+      .then(function(x){return x.json();}).then(function(d){r.className='reply show';r.textContent=d.reply||'这个问题有点难，换个问法再试试～';})
+      .catch(function(){var off=offlineAnswer(q);r.className='reply show';r.textContent=off||'网络开小差了，等会儿再问我～';})
+      .then(function(){busy=false;$('send').disabled=false;$('q').value='';});}
+  $('send').onclick=doAsk;$('q').addEventListener('keydown',function(e){if(e.key==='Enter')doAsk();});
+
+  /* ===== 固定不改：finish() 契约——写 localStorage.ai4k12_home（xp/done/lit三维）+ Auth.sync() =====
+     LIT_KEY 只能是 '原'|'判'|'用' 之一（对应懂原理/会判断/善使用）；多维奖励的课可以 h.lit.原++ 和 h.lit.判++ 都写 */
+  function finish(){ try{var h=JSON.parse(localStorage.getItem('ai4k12_home')||'{}');h.xp=(h.xp||0)+{{XP}};h.done=h.done||[];if(h.done.indexOf('{{TOPIC_ID}}')<0){h.done.push('{{TOPIC_ID}}');h.lit=h.lit||{原:0,判:0,用:0};h.lit.{{LIT_KEY}}++;}if(window.Badges)Badges.touch(h);localStorage.setItem('ai4k12_home',JSON.stringify(h));if(window.Auth&&Auth.isIn())Auth.sync();}catch(e){} }
+
+  /* ===== 固定不改：移动端 Copilot 弹层开关 ===== */
+  var fab=$('fab'), askPanel=document.querySelector('.stage .ask'), sheetClose=$('sheetClose');
+  if(fab&&askPanel){fab.onclick=function(){askPanel.classList.add('open');fab.classList.add('hide');};}
+  if(sheetClose&&askPanel){sheetClose.onclick=function(){askPanel.classList.remove('open');if(fab)fab.classList.remove('hide');};}
+
+  /* 顶栏等级/经验 chip：与 home.html/account.html 同口径（每 50XP 升一级），仅 xp>0 时显示 */
+  (function(){var h0={};try{h0=JSON.parse(localStorage.getItem('ai4k12_home')||'{}');}catch(e){}var xp0=h0.xp||0,lc=$('lvchip');if(lc&&xp0>0){$('lvN').textContent=Math.floor(xp0/50)+1;$('xpN').textContent=xp0+' XP';lc.style.display='inline-flex';}})();
+  render();
+})();
+</script>
+<script src="assets/auth.js"></script>
+</body>
+</html>

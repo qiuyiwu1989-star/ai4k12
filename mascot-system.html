@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小博吉祥物设计系统 · 小博的AI素养课</title>
+<style>
+  :root{
+    --font:"PingFang SC","MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --bg:#fafaff;--card:#ffffff;--subtle:#f0eff4;--line:#d9d8df;
+    --ink:#241c2f;--ink-2:#5b5464;--ink-dim:#928d99;
+    --brand:#ff5f1f;--brand-d:#e24c10;--deep:#241c2f;
+    --purple:#9b6cf0;--amber:#f5a623;--blue:#4d7cf0;--green:#4cc06a;--magenta:#c556ac;--sky:#36c4ff;
+    --r-xl:26px;--r-lg:20px;--r-md:14px;--r-sm:9px;--r-pill:999px;
+    --sh:0 12px 34px rgba(36,28,47,.12);--sh-sm:0 3px 12px rgba(36,28,47,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.6}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+  code{background:var(--subtle);color:var(--ink-2);padding:1px 6px;border-radius:5px;font-size:.85em}
+  pre{background:var(--deep);color:#e7e3f2;border-radius:var(--r-md);padding:15px 17px;overflow-x:auto;font-size:12.5px;line-height:1.7}
+  pre .k{color:#ffb08a}.pre-cap{font-size:11.5px;color:var(--ink-dim);margin:0 0 6px;font-weight:700}
+  /* hero */
+  .hero{background:var(--deep);color:#eae8ef;padding:50px 0 42px}
+  .hero .wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+  .hero h1{font-size:clamp(23px,5vw,35px);margin:0 0 10px;color:#fff;letter-spacing:-.02em}
+  .eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--brand)}
+  .hero p{color:#b9b4c6;max-width:560px;margin:10px 0 0;font-size:15px}
+  /* 浅色底托：深色背景上放小博必须套它（透明立绘边缘有颗粒，直接放深色会显毛边） */
+  .apo-podium{display:inline-grid;place-items:center;padding:10px 14px 6px;border-radius:24px;
+    background:radial-gradient(120% 92% at 50% 20%,#ffffff,#ece9f2);
+    box-shadow:0 16px 34px rgba(0,0,0,.30),inset 0 0 0 1px rgba(255,255,255,.65)}
+  .bg-demo{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .bg-cell{border-radius:var(--r-md);padding:16px;display:grid;place-items:center;min-height:158px;position:relative}
+  .bg-cell .lbl2{position:absolute;left:10px;bottom:9px;font-size:11px;font-weight:800;border-radius:var(--r-pill);padding:2px 9px}
+  .bg-light{background:var(--subtle)}.bg-dark{background:var(--deep)}
+  .ok2{background:#eafaf0;color:#2f8a4c}.bad2{background:#ffe1d6;color:var(--brand-d)}
+  .nav{position:sticky;top:0;z-index:20;background:rgba(250,250,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;gap:4px;align-items:center;height:52px;overflow-x:auto}
+  .nav a{text-decoration:none;color:var(--ink-2);font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:var(--r-pill);white-space:nowrap}
+  .nav a:hover{color:var(--brand-d);background:var(--subtle)}
+  section{padding:44px 0;border-bottom:1px solid var(--line)}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--brand-d);text-transform:uppercase}
+  h2{font-size:23px;margin:8px 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--ink-2);max-width:760px;margin:0 0 24px;font-size:14.5px}
+
+  .banner{background:#fff5ef;border:1px solid #ffd9c5;border-radius:var(--r-md);padding:13px 16px;font-size:13px;color:var(--ink-2);margin-bottom:22px}
+  .banner b{color:var(--brand-d)}
+
+  /* pose gallery */
+  .poses{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+  .pose{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 16px;box-shadow:var(--sh-sm);text-align:center;display:flex;flex-direction:column}
+  .pose .stage{height:150px;display:grid;place-items:center;background:var(--subtle);border-radius:var(--r-md);margin-bottom:12px}
+  .pose .key{font-size:11px;font-weight:800;color:#fff;background:var(--deep);border-radius:var(--r-pill);padding:2px 10px;display:inline-block;margin-bottom:6px}
+  .pose b{font-size:15px}
+  .pose .desc{font-size:12px;color:var(--ink-dim);margin:2px 0 8px}
+  .pose .use{font-size:12px;color:var(--ink-2);background:var(--subtle);border-radius:var(--r-sm);padding:8px 10px;margin-top:auto;text-align:left}
+  .pose .use b{font-size:11px;color:var(--brand-d);display:block;margin-bottom:3px;font-weight:800}
+
+  /* context table */
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+  th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{background:var(--subtle);font-size:11.5px;color:var(--ink-2);font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+  td:first-child{font-weight:700}
+  tr:last-child td{border-bottom:none}
+  .chip{font-size:11.5px;font-weight:800;color:#fff;border-radius:var(--r-pill);padding:2px 10px;display:inline-block}
+  .c-wave{background:var(--green)}.c-idle{background:var(--ink-dim)}.c-ready{background:var(--amber)}.c-teach{background:var(--purple)}.c-present{background:var(--blue)}
+
+  /* sizes */
+  .sizes{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;box-shadow:var(--sh-sm)}
+  .sz{text-align:center}
+  .sz small{display:block;font-size:11px;color:var(--ink-dim);margin-top:6px}
+  .sz small b{color:var(--ink-2)}
+
+  /* placements */
+  .place{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:12px}
+  .pc{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:14px;box-shadow:var(--sh-sm)}
+  .pc .row{display:flex;align-items:center;gap:11px}
+  .pc b{font-size:13.5px}.pc p{margin:7px 0 0;font-size:12px;color:var(--ink-2)}
+
+  /* do/don't */
+  .vt{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .vt .col{border-radius:var(--r-md);padding:16px;border:1px solid var(--line)}
+  .vt .do{background:#e9f8e4;border-color:#bfe6b3}.vt .no{background:#fff5ef;border-color:#ffd9c5}
+  .vt h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+  .vt .do h4{color:var(--green)}.vt .no h4{color:var(--brand-d)}
+  .vt ul{margin:0;padding-left:18px;font-size:13px;color:var(--ink-2)}.vt li{margin:6px 0}
+
+  footer{padding:30px 0 60px;color:var(--ink-dim);font-size:12px}
+  footer a{color:var(--brand-d)}
+  @media(max-width:720px){.vt{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="hero"><div class="wrap">
+  <span class="apo-podium"><span data-apo="wave" data-size="118"></span></span>
+  <div>
+    <div class="eyebrow">VI · 吉祥物系统</div>
+    <h1>小博 · 吉祥物设计系统</h1>
+    <p>一只戴博士帽的猫头鹰「小博」，五种动作立绘。页面按场景挑动作、不各自写死——统一命名、统一调用、统一尺寸。</p>
+  </div>
+</div></div>
+
+<div class="nav"><div class="wrap">
+  <a href="home.html" style="font-weight:800">← 首页</a>
+  <a href="#poses">全身姿态</a>
+  <a href="#poses2">场景化姿态</a>
+  <a href="#faces">半身表情</a>
+  <a href="#ctx">场景→动作</a>
+  <a href="#size">尺寸档</a>
+  <a href="#place">摆放位置</a>
+  <a href="#bg">背景规范</a>
+  <a href="#api">调用方式</a>
+  <a href="#rule">规范</a>
+</div></div>
+
+<section id="poses"><div class="wrap">
+  <div class="kicker">立绘 · 全身姿态</div>
+  <h2>五个动作（全身）</h2>
+  <p class="sub">用于 hero、讲台、卡片、地图等「站位型」场合。</p>
+  <div class="banner">✅ <b>已就位</b>：29 张立绘（23 全身 + 6 表情）已归入 <code>assets/mascot/</code>，全站可直接调用。</div>
+  <div class="poses">
+    <div class="pose"><div class="stage"><span data-apo="wave" data-size="120"></span></div><span class="key">wave</span><b>挥手欢迎</b><div class="desc">抬手打招呼</div><div class="use"><b>用在</b>首页 hero · 登录注册 · 每日首进 · 空状态问候</div></div>
+    <div class="pose"><div class="stage"><span data-apo="idle" data-size="120"></span></div><span class="key">idle</span><b>默认站立</b><div class="desc">双手自然垂放</div><div class="use"><b>用在</b>页脚 · 加载中 · 通用陪伴 · 浮动球默认</div></div>
+    <div class="pose"><div class="stage"><span data-apo="ready" data-size="120"></span></div><span class="key">ready</span><b>稳站待命</b><div class="desc">挺立、蓄势待发</div><div class="use"><b>用在</b>课程地图待开始 · “准备好了吗” · 答对鼓励</div></div>
+    <div class="pose"><div class="stage"><span data-apo="teach" data-size="120"></span></div><span class="key">teach</span><b>拿书讲解</b><div class="desc">抱书、竖起食指</div><div class="use"><b>用在</b>术语双段 · 提示 · 想一想 · 原理讲解 · 教师视图</div></div>
+    <div class="pose"><div class="stage"><span data-apo="present" data-size="120"></span></div><span class="key">present</span><b>侧身指引</b><div class="desc">侧身伸手、张嘴介绍</div><div class="use"><b>用在</b>讲台开场 · 引导看右侧 · 指向“开始/下一步”</div></div>
+  </div>
+</div></section>
+
+<section id="poses2"><div class="wrap">
+  <div class="kicker">立绘 · 场景化姿态</div>
+  <h2>十八个新增动作（2026-07-23）</h2>
+  <p class="sub">补充给具体课程情境用的姿态——隐私课的"嘘"、侦探课的放大镜、答对时的点赞……不必再从 5 个通用姿态里将就。</p>
+  <div class="poses">
+    <div class="pose"><div class="stage"><span data-apo="note" data-size="120"></span></div><span class="key">note</span><b>记笔记</b><div class="desc">拿笔在本子上记录</div><div class="use"><b>用在</b>课后总结 · 学习笔记 · 家长报告生成中</div></div>
+    <div class="pose"><div class="stage"><span data-apo="read" data-size="120"></span></div><span class="key">read</span><b>读书</b><div class="desc">捧书阅读</div><div class="use"><b>用在</b>课程简介 · 延伸阅读 · 术语讲解开场</div></div>
+    <div class="pose"><div class="stage"><span data-apo="listen" data-size="120"></span></div><span class="key">listen</span><b>倾听</b><div class="desc">手掌拢耳倾听</div><div class="use"><b>用在</b>语音朗读中 · “仔细听”提示 · 语音互动课</div></div>
+    <div class="pose"><div class="stage"><span data-apo="wink" data-size="120"></span></div><span class="key">wink</span><b>眨眼</b><div class="desc">眨眼、指向眼镜</div><div class="use"><b>用在</b>小贴士 · 悄悄话 · 轻松调侃</div></div>
+    <div class="pose"><div class="stage"><span data-apo="shrug" data-size="120"></span></div><span class="key">shrug</span><b>耸肩</b><div class="desc">摊手耸肩，不确定</div><div class="use"><b>用在</b>“不一定哦” · 中立态度 · 待确认场景</div></div>
+    <div class="pose"><div class="stage"><span data-apo="clap" data-size="120"></span></div><span class="key">clap</span><b>鼓掌</b><div class="desc">开心鼓掌</div><div class="use"><b>用在</b>完成一节课 · 小成就 · 温和庆祝</div></div>
+    <div class="pose"><div class="stage"><span data-apo="thumbsup" data-size="120"></span></div><span class="key">thumbsup</span><b>点赞</b><div class="desc">竖大拇指</div><div class="use"><b>用在</b>答对 · 认可 · 徽章解锁</div></div>
+    <div class="pose"><div class="stage"><span data-apo="sleepy" data-size="120"></span></div><span class="key">sleepy</span><b>打哈欠</b><div class="desc">困倦打哈欠</div><div class="use"><b>用在</b>久未操作提醒 · 深夜提示 · 休息一下</div></div>
+    <div class="pose"><div class="stage"><span data-apo="hope" data-size="120"></span></div><span class="key">hope</span><b>期待</b><div class="desc">双手合十、满眼期待</div><div class="use"><b>用在</b>等待结果 · 邀请尝试 · 投稿/测评前</div></div>
+    <div class="pose"><div class="stage"><span data-apo="celebrate" data-size="120"></span></div><span class="key">celebrate</span><b>欢呼庆祝</b><div class="desc">双拳举起大声欢呼</div><div class="use"><b>用在</b>学段通关 · 大成就 · 里程碑徽章</div></div>
+    <div class="pose"><div class="stage"><span data-apo="detective" data-size="120"></span></div><span class="key">detective</span><b>侦探</b><div class="desc">拿放大镜侦查</div><div class="use"><b>用在</b>识别假信息 · 核查真相 · “小侦探”系列课</div></div>
+    <div class="pose"><div class="stage"><span data-apo="diploma" data-size="120"></span></div><span class="key">diploma</span><b>证书</b><div class="desc">手持证书卷轴</div><div class="use"><b>用在</b>学段通关证书 · 素养满格 · 未来证书页占位</div></div>
+    <div class="pose"><div class="stage"><span data-apo="laptop" data-size="120"></span></div><span class="key">laptop</span><b>用电脑</b><div class="desc">打字/操作笔记本电脑</div><div class="use"><b>用在</b>教师视图 · 内容生产 · 技术相关讲解</div></div>
+    <div class="pose"><div class="stage"><span data-apo="shush" data-size="120"></span></div><span class="key">shush</span><b>嘘</b><div class="desc">食指抵嘴示意保密</div><div class="use"><b>用在</b>隐私课 · “这个要保密” · 悄悄话提示</div></div>
+    <div class="pose"><div class="stage"><span data-apo="welcome" data-size="120"></span></div><span class="key">welcome</span><b>欢迎邀请</b><div class="desc">张开双臂邀请</div><div class="use"><b>用在</b>首次访问 · 邀请贡献选题 · 引导注册</div></div>
+    <div class="pose"><div class="stage"><span data-apo="heart" data-size="120"></span></div><span class="key">heart</span><b>比心</b><div class="desc">双手比心</div><div class="use"><b>用在</b>感谢 · 公益共建 · 温暖收尾</div></div>
+    <div class="pose"><div class="stage"><span data-apo="confused" data-size="120"></span></div><span class="key">confused</span><b>困惑</b><div class="desc">挠头困惑、另一手摊开</div><div class="use"><b>用在</b>“这个有点难” · 常见误解 · 待澄清概念</div></div>
+    <div class="pose"><div class="stage"><span data-apo="idea" data-size="120"></span></div><span class="key">idea</span><b>灵光一现</b><div class="desc">食指竖起，想到关键点</div><div class="use"><b>用在</b>重点提示 · 小贴士 · 核心结论</div></div>
+  </div>
+</div></section>
+
+<section id="faces"><div class="wrap">
+  <div class="kicker">立绘 · 半身表情</div>
+  <h2>六个表情（对话头像）</h2>
+  <p class="sub">用于课程对话气泡里的小博头像（替换原来的 🤖），并能<b>跟着剧情实时变脸</b>：揭示时惊讶、思考题托腮、答对了大笑。用 <code>data-apo-face="surprise"</code> 或 JS <code>Apo.setFace(el,'cheer')</code>。</p>
+  <div class="poses">
+    <div class="pose"><div class="stage"><span data-apo-face="neutral" data-size="120"></span></div><span class="key">neutral</span><b>平静</b><div class="desc">默认对话头像</div><div class="use"><b>用在</b>常态陪伴 · 气泡默认</div></div>
+    <div class="pose"><div class="stage"><span data-apo-face="happy" data-size="120"></span></div><span class="key">happy</span><b>开口笑</b><div class="desc">友好讲话</div><div class="use"><b>用在</b>开场 · 讲话 · 鼓励</div></div>
+    <div class="pose"><div class="stage"><span data-apo-face="surprise" data-size="120"></span></div><span class="key">surprise</span><b>惊讶</b><div class="desc">瞪眼张嘴</div><div class="use"><b>用在</b>揭示反差 ·「哇」· 幻觉揭晓</div></div>
+    <div class="pose"><div class="stage"><span data-apo-face="skeptical" data-size="120"></span></div><span class="key">skeptical</span><b>抱臂怀疑</b><div class="desc">眯眼抱臂</div><div class="use"><b>用在</b>会判断 · 怀疑 ·「真的吗」</div></div>
+    <div class="pose"><div class="stage"><span data-apo-face="ponder" data-size="120"></span></div><span class="key">ponder</span><b>托腮沉思</b><div class="desc">手托下巴</div><div class="use"><b>用在</b>想一想 · 思考题</div></div>
+    <div class="pose"><div class="stage"><span data-apo-face="cheer" data-size="120"></span></div><span class="key">cheer</span><b>开心大笑</b><div class="desc">闭眼欢笑</div><div class="use"><b>用在</b>答对 · 庆祝 · 奖励结算</div></div>
+  </div>
+  <div class="banner" style="margin-top:20px">🎬 <b>剧情变脸建议</b>（以探8 幻觉为例）：开场 <code>happy</code> → 逗它答虚构问题 <code>skeptical</code> → 揭示它胡说 <code>surprise</code> → 思考题 <code>ponder</code> → 答对 <code>cheer</code>。</div>
+</div></section>
+
+<section id="ctx"><div class="wrap">
+  <div class="kicker">选择逻辑</div>
+  <h2>场景 → 动作（根据网页情况使用）</h2>
+  <p class="sub">这张表就是「后续根据网页情况选择使用」的规则。代码里也内置了同一份映射：<code>Apo.forContext('welcome') → 'wave'</code>。</p>
+  <div class="tw"><table>
+    <tr><th>网页场景</th><th>推荐动作</th><th>为什么</th></tr>
+    <tr><td>首页 hero / 欢迎 / 登录注册 / 空状态</td><td><span class="chip c-wave">wave 挥手</span></td><td>第一眼，热情打招呼、降低距离感</td></tr>
+    <tr><td>课程地图待开始 / “准备好了吗” / 答对鼓励</td><td><span class="chip c-ready">ready 稳站</span></td><td>蓄势待发，激励出发</td></tr>
+    <tr><td>讲台开场 / 引导看右侧内容 / 指向“开始·下一步”</td><td><span class="chip c-present">present 指引</span></td><td>侧身伸手，视线自然带向目标</td></tr>
+    <tr><td>术语双段 / 提示卡 / 想一想 / 原理讲解 / 教师视图</td><td><span class="chip c-teach">teach 讲解</span></td><td>抱书讲要点，“认真教你”的信号</td></tr>
+    <tr><td>页脚 / 加载中 / 通用陪伴 / 浮动球默认</td><td><span class="chip c-idle">idle 默认</span></td><td>安静在场，不抢戏</td></tr>
+  </table></div>
+</div></section>
+
+<section id="size"><div class="wrap">
+  <div class="kicker">尺寸</div>
+  <h2>五个尺寸档</h2>
+  <p class="sub">统一档位，避免随意缩放导致眼镜 / 描边发糊。<code>data-size-token="lg"</code> 或直接 <code>data-size="104"</code>。</p>
+  <div class="sizes">
+    <div class="sz"><span data-apo="idle" data-size="32"></span><small><b>xs</b> 32 · 导航/内联</small></div>
+    <div class="sz"><span data-apo="idle" data-size="48"></span><small><b>sm</b> 48 · 对话气泡</small></div>
+    <div class="sz"><span data-apo="idle" data-size="72"></span><small><b>md</b> 72 · 卡片/浮动球</small></div>
+    <div class="sz"><span data-apo="idle" data-size="104"></span><small><b>lg</b> 104 · 讲台/侧栏</small></div>
+    <div class="sz"><span data-apo="idle" data-size="160"></span><small><b>xl</b> 160 · Hero</small></div>
+  </div>
+  <p class="sub" style="margin-top:12px">小于 32px（如 favicon / 顶栏迷你标）改用简化标记 <code>assets/apo-mark.svg</code>，立绘细节在极小尺寸会糊。</p>
+</div></section>
+
+<section id="place"><div class="wrap">
+  <div class="kicker">位置</div>
+  <h2>常见摆放位置</h2>
+  <div class="place">
+    <div class="pc"><div class="row"><span data-apo="present" data-size="46"></span><b>讲台（学习模式）</b></div><p>左栏 sticky，present / teach，配语音字幕。</p></div>
+    <div class="pc"><div class="row"><span data-apo="idle" data-size="46"></span><b>浮动球（浏览模式）</b></div><p>右下角 md，idle；点开= mini 讲台。</p></div>
+    <div class="pc"><div class="row"><span data-apo="wave" data-size="46"></span><b>Hero / 欢迎</b></div><p>xl，wave，第一屏问好。</p></div>
+    <div class="pc"><div class="row"><span data-apo="teach" data-size="46"></span><b>提示 / 术语卡</b></div><p>sm–md，teach，贴着知识点。</p></div>
+    <div class="pc"><div class="row"><span data-apo="ready" data-size="46"></span><b>完成 / 鼓励</b></div><p>lg，ready，庆祝与激励。</p></div>
+    <div class="pc"><div class="row"><span data-apo="idle" data-size="46"></span><b>页脚</b></div><p>sm，idle，安静收尾。</p></div>
+  </div>
+</div></section>
+
+<section id="bg"><div class="wrap">
+  <div class="kicker">背景</div>
+  <h2>背景规范 · 别放深色背景</h2>
+  <p class="sub">小博是<b>透明立绘</b>，边缘有一圈羽毛颗粒。直接放深色背景会显出白边 / 毛边——所以深色场合必须给它一个<b>浅色底托</b>（<code>.apo-podium</code>）或整体放在浅色卡片上。</p>
+  <div class="bg-demo">
+    <div class="bg-cell bg-light"><span data-apo="ready" data-size="120"></span><span class="lbl2 ok2">✓ 浅色背景 · 直接放</span></div>
+    <div class="bg-cell bg-dark"><span data-apo="ready" data-size="120"></span><span class="lbl2 bad2">✕ 深色 · 无底托（显毛边）</span></div>
+    <div class="bg-cell bg-dark"><span class="apo-podium"><span data-apo="ready" data-size="112"></span></span><span class="lbl2 ok2">✓ 深色 · 加浅色底托</span></div>
+  </div>
+  <div class="banner" style="margin-top:18px">🖼️ <b>底线</b>：优先浅色 / 白 / 中性背景直接放；深色背景一律套 <code>.apo-podium</code>（浅色圆角托）或改用对话气泡（本就是浅底）。长期方案：请设计导出<b>描白边收干净</b>的版本，或加 1px 同色内缩，再谈深色直放。</div>
+</div></section>
+
+<section id="api"><div class="wrap">
+  <div class="kicker">接入</div>
+  <h2>怎么调用</h2>
+  <p class="sub">引一个 JS，两种用法。图未就位时自动回退 🦉，绝不出现破图。</p>
+  <p class="pre-cap">① HTML 声明式（最常用）</p>
+  <pre>&lt;<span class="k">script</span> src="assets/mascot/apo-mascot.js"&gt;&lt;/script&gt;
+
+&lt;!-- 按动作 --&gt;
+&lt;<span class="k">span</span> data-apo="wave" data-size="104"&gt;&lt;/span&gt;
+&lt;!-- 按场景（自动挑动作）--&gt;
+&lt;<span class="k">span</span> data-apo="welcome"&gt;&lt;/span&gt;      &lt;!-- → wave --&gt;
+&lt;<span class="k">span</span> data-apo="term" data-size-token="sm"&gt;&lt;/span&gt;  &lt;!-- → teach --&gt;</pre>
+  <p class="pre-cap">② JS 取路径 / 生成</p>
+  <pre>Apo.src('teach')            <span style="color:#8f8aa0">// 'assets/mascot/apo-teach.png'</span>
+Apo.forContext('guide')     <span style="color:#8f8aa0">// 'present'</span>
+el.innerHTML = Apo.img('ready', {size:104, alt:'小博'})</pre>
+</div></section>
+
+<section id="rule"><div class="wrap">
+  <div class="kicker">规范</div>
+  <h2>该 / 不该</h2>
+  <div class="vt">
+    <div class="col do"><h4>✓ 该</h4><ul>
+      <li><b>放浅色 / 中性背景</b>；深色背景务必加浅色底托 <code>.apo-podium</code></li>
+      <li>用统一尺寸档，等比缩放</li>
+      <li>按场景选动作（见上表）</li>
+      <li>极小尺寸改用 <code>apo-mark.svg</code></li>
+      <li>保持青眼镜=品牌蓝、琥珀眼=品牌琥珀</li>
+    </ul></div>
+    <div class="col no"><h4>✕ 不该</h4><ul>
+      <li><b>直接把透明立绘放深色背景</b>——边缘颗粒 / 白边会显出来</li>
+      <li>拉伸变形、随意改色</li>
+      <li>给错误/失败态配吓人表情（我们无此动作，错用暖色 idle/teach）</li>
+      <li>胸前保留乱码校徽（读作“某大学认证”，须换/去）</li>
+      <li>帽+袍+徽三件套全上，显得像“来考你”</li>
+      <li>贴边裁切到帽子或爪子</li>
+    </ul></div>
+  </div>
+  <div class="banner" style="margin:22px 0 0">🎯 <b>上线前两改</b>：① 换/去胸前徽章（保持中立，不出现校徽）；② 弱化学位袍，保留博士帽作“小博士”点睛——留住“陪你玩的向导”气质。</div>
+</div></section>
+
+<footer><div class="wrap">
+  资源目录 <code>assets/mascot/</code>（含 <code>README.md</code> · <code>apo-mascot.js</code>）· 关联 <a href="course-layout.html">课程布局</a> · <a href="learn.html">课程地图</a> · <a href="design-system.html">设计系统</a>
+</div></footer>
+
+<script src="assets/mascot/apo-mascot.js"></script>
+</body>
+</html>

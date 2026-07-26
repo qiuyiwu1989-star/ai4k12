@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>徽章墙 · 小博的AI素养课</title>
+<link rel="icon" type="image/png" href="assets/mascot/apo-logo-64.png">
+<style>
+  :root{
+    --font:"PingFang SC","MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --n-900:#241c2f;--n-700:#4f4859;--n-500:#87828f;--n-400:#a8a5af;--n-300:#d9d8df;--n-100:#f0eff4;--n-50:#fafaff;
+    --blue-50:#eef2fd;--blue-100:#dce3fb;--blue-600:#3b5bdb;--blue-700:#2846b0;
+    --orange:#ff5f1f;--purple:#7c53e6;--green:#2fa76a;--amber:#f5a623;--lock:#c9c6d2;--lock-d:#aba7b6;
+    --brand:var(--blue-600);--brand-2:var(--blue-700);
+    --ink:var(--n-900);--ink-2:var(--n-700);--ink-dim:var(--n-500);
+    --bg:var(--n-50);--card:#fff;--subtle:var(--n-100);--line:var(--n-300);
+    --r-md:12px;--r-lg:16px;--r-xl:20px;--r-2xl:26px;--r-pill:999px;
+    --sh-sm:0 1px 2px rgba(36,28,47,.06),0 2px 10px rgba(36,28,47,.05);--sh-md:0 12px 30px -12px rgba(36,28,47,.22);
+    --ease-b:cubic-bezier(.34,1.56,.64,1);--ease-o:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.6;-webkit-tap-highlight-color:transparent}
+  a{color:inherit;text-decoration:none}.ico{fill:currentColor}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+  .top{position:sticky;top:0;z-index:40;background:rgba(250,250,255,.86);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
+  .top .in{max-width:1120px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:8px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px;margin-right:6px}
+  .brand .lg{width:36px;height:36px;display:grid;place-items:center}.brand .lg img{width:100%;height:100%;object-fit:contain}
+  .top nav{display:flex;gap:2px}.top nav a{font-size:13.5px;font-weight:700;color:var(--ink-2);padding:8px 13px;border-radius:var(--r-pill)}
+  .top nav a:hover,.top nav a.on{color:var(--brand);background:var(--blue-50)}
+  .top .sp{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .exit{font-size:13px;font-weight:700;color:var(--ink-2);background:var(--subtle);border-radius:var(--r-pill);padding:8px 15px}
+
+  .hero{padding:34px 0 8px;text-align:center}
+  .hero h1{font-size:27px;margin:0 0 8px;font-weight:900;letter-spacing:-.02em}
+  .hero p{margin:0 auto;max-width:520px;font-size:14.5px;color:var(--ink-2)}
+  .progress{display:inline-flex;align-items:center;gap:10px;margin:18px auto 0;background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);padding:9px 18px;box-shadow:var(--sh-sm);font-weight:800;font-size:13.5px;color:var(--ink-2)}
+  .progress .ring{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;font-size:10.5px;color:var(--brand-2);background:conic-gradient(var(--brand) var(--pct),var(--subtle) 0)}
+  .progress .ring i{width:21px;height:21px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-style:normal}
+  .herowrap{text-align:center}
+
+  .sec{margin:30px 0}
+  .sec-h{display:flex;align-items:baseline;gap:10px;margin-bottom:16px}
+  .sec-h h2{font-size:17px;margin:0;font-weight:900}
+  .sec-h span{font-size:12.5px;color:var(--ink-dim);font-weight:600}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);padding:20px 16px;text-align:center;box-shadow:var(--sh-sm);transition:transform .15s,box-shadow .15s}
+  .card.on{box-shadow:var(--sh-md)}
+  .card:hover{transform:translateY(-2px)}
+  .disc{width:112px;height:112px;margin:0 auto 12px;display:grid;place-items:center;position:relative}
+  .disc .ico{width:44px;height:44px;fill:var(--ink-dim)}
+  .disc img{width:100%;height:100%;object-fit:contain}
+  .card.off .disc img{filter:grayscale(1) opacity(.4)}
+  .card.on .disc{animation:pop .4s var(--ease-b)}
+  .card.off .disc{border-radius:50%;border:2px dashed var(--n-300)}
+  .card.off .disc::after{content:'';position:absolute;right:2px;bottom:2px;width:26px;height:26px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh-sm);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2387828f' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:center;background-size:14px}
+  .card.off .disc .ico{fill:var(--lock-d)}
+  @keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+  .card b{font-size:15px;display:block}
+  .card .state{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:var(--r-pill)}
+  .card.on .state{color:#1f7d4e;background:#e7f6ee}
+  .card.off .state{color:var(--ink-dim);background:var(--subtle)}
+  .card p{margin:9px 0 0;font-size:12.5px;color:var(--ink-dim);line-height:1.5}
+
+  .empty{background:var(--card);border:2px dashed var(--line);border-radius:var(--r-xl);padding:34px;text-align:center;color:var(--ink-dim);font-size:13.5px;margin:26px 0}
+
+  footer{background:var(--n-900);color:#c9c4d2;margin-top:40px}
+  footer .in{max-width:1120px;margin:0 auto;padding:20px 24px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#9a94a8}
+  footer a{color:#c9c4d2}footer a:hover{color:#fff}footer .r{margin-left:auto;display:flex;gap:14px}
+
+  .hbtn{display:none;border:none;background:var(--subtle);width:36px;height:36px;border-radius:11px;cursor:pointer;align-items:center;justify-content:center}
+  .hbtn .ico{width:18px;height:18px}
+  .mobmenu{display:none;background:var(--card);border-bottom:1px solid var(--line)}
+  .mobmenu.open{display:block}
+  .mobmenu .in{max-width:1120px;margin:0 auto;padding:8px 24px 16px;display:flex;flex-direction:column;gap:2px}
+  .mobmenu a{font-size:14.5px;font-weight:700;color:var(--ink-2);padding:11px 6px;border-radius:var(--r-md)}
+  .mobmenu a:hover{color:var(--brand);background:var(--blue-50)}
+  @media(max-width:900px){.top nav{display:none}.hbtn{display:inline-flex}.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.hero h1{font-size:22px}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="in">
+  <a class="brand" href="home.html"><span class="lg"><img src="assets/mascot/apo-logo.webp" alt="小博"></span>小博的AI素养课</a>
+  <nav><a href="learn.html">课程地图</a><a href="survey.html">AI 相处力测评</a><a href="about.html">关于</a></nav>
+  <div class="sp">
+    <a class="exit" href="learn.html">返回课程地图</a>
+    <button class="hbtn" id="hbtn" aria-label="菜单"><svg class="ico" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
+  </div>
+</div></header>
+<div class="mobmenu" id="mobmenu"><div class="in">
+  <a href="home.html">首页</a><a href="learn.html">课程地图</a><a href="survey.html">AI 相处力测评</a><a href="about.html">关于</a><a href="account.html">登录 / 我的</a>
+</div></div>
+
+<div class="wrap">
+  <div class="hero herowrap">
+    <h1>徽章墙</h1>
+    <p>每完成一节课、每坚持学习一天，小博都会记住——这些徽章是你 AI 探险路上的脚印，不是排名，只是纪念。</p>
+    <div class="progress"><span class="ring" id="pRing" style="--pct:0deg"><i id="pRingN">0/9</i></span><span id="pTxt">还没解锁徽章，去上第一节课看看吧</span></div>
+  </div>
+
+  <div id="body"></div>
+</div>
+
+<footer><div class="in">
+  <span>© 2026 小博的AI素养课</span>
+  <div class="r"><a href="home.html">首页</a><a href="about.html">关于</a><a href="account.html">我的</a></div>
+</div></footer>
+
+<script src="assets/mascot/apo-mascot.js"></script>
+<script src="assets/badges.js"></script>
+<script src="assets/auth.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  $('hbtn').onclick=function(){$('mobmenu').classList.toggle('open');};
+
+  var GROUPS=[
+    {title:'里程碑徽章',hint:'记录你走过的学习节点',keys:['start','star_hunter','station_full','stage_clear','streak']},
+    {title:'三维素养徽章',hint:'懂原理 · 会判断 · 善使用，各自练到位就点亮',keys:['lit_u','lit_j','lit_w','lit_full']}
+  ];
+
+  var h={};try{h=JSON.parse(localStorage.getItem('ai4k12_home')||'{}');}catch(e){}
+  var list=window.Badges?Badges.compute(h,{stage:Badges.bestStage(h)}):[];
+  var byKey={};list.forEach(function(b){byKey[b.key]=b;});
+  var onCount=list.filter(function(b){return b.on;}).length;
+
+  $('pRingN').textContent=onCount+'/'+list.length;
+  $('pRing').style.setProperty('--pct',(list.length?onCount/list.length*360:0)+'deg');
+  $('pTxt').textContent=onCount===0?'还没解锁徽章，去上第一节课看看吧':
+    (onCount>=list.length?'全部点亮！你是名副其实的 AI 探险家':'已解锁 '+onCount+' 枚，继续加油');
+
+  if(!list.length){
+    $('body').innerHTML='<div class="empty">还读不到你的学习记录，去 <a href="learn.html" style="color:var(--brand);font-weight:800">课程地图</a> 上一节课，回来就能看到徽章点亮啦～</div>';
+    return;
+  }
+
+  $('body').innerHTML=GROUPS.map(function(g){
+    var cards=g.keys.map(function(k){
+      var b=byKey[k]; if(!b)return '';
+      var disc=b.img?'<img src="'+b.img+'" alt="" loading="lazy" onerror="Badges._fallback(this,\''+b.ic+'\')">':
+        '<svg class="ico" viewBox="0 0 24 24"><use href="#'+b.ic+'"/></svg>';
+      return '<div class="card '+(b.on?'on':'off')+'"><div class="disc">'+disc+'</div><b>'+b.t+'</b>'+
+        '<span class="state">'+(b.on?'已解锁':'未解锁')+'</span><p>'+b.hint+'</p></div>';
+    }).join('');
+    return '<div class="sec"><div class="sec-h"><h2>'+g.title+'</h2><span>'+g.hint+'</span></div><div class="grid">'+cards+'</div></div>';
+  }).join('');
+
+  // 徽章图标需要 assets/badges.js 注入的 <defs>，ensureIcons 已在 Badges.render 里做过；
+  // 这里没走 Badges.render()（要分组两栏），手动补一次同样的图标注入
+  if(window.Badges){var tmp=document.createElement('div');Badges.render(tmp,[]);}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>样课 · 教 AI 认苹果，它会偏心吗？</title>
+<style>
+  :root{
+    --font:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --space-900:#0a0620;--space-700:#1b1145;
+    --paper:#fffdf9;--paper-2:#f2f5fb;--line:#e6e9f2;
+    --ink:#1e1b3a;--ink-2:#4b4869;--ink-dim:#8b90a6;
+    --violet:#8b5cf6;--violet-l:#a78bfa;--violet-d:#6d28d9;--cyan:#22d3ee;
+    --correct:#58cc02;--correct-d:#46a302;--gentle:#fbbf24;--gentle-d:#d99a12;--gold:#ffd66d;--gold-d:#eab308;
+    --c-u:#38bdf8;--c-j:#fb7185;--c-w:#2dd4bf;
+    --r-xl:28px;--r-lg:20px;--r-md:14px;--r-sm:10px;--r-pill:999px;
+    --sh-soft:0 12px 28px rgba(60,50,110,.16);--ease-bounce:cubic-bezier(.34,1.56,.64,1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper-2);-webkit-font-smoothing:antialiased;line-height:1.6;-webkit-tap-highlight-color:transparent}
+  .noselect{user-select:none;-webkit-user-select:none}
+  .wrap{max-width:620px;margin:0 auto;padding:16px}
+
+  /* top bar */
+  .bar{display:flex;align-items:center;gap:10px;padding:6px 2px 12px}
+  .bar .back{width:38px;height:38px;border-radius:var(--r-md);border:none;background:#fff;box-shadow:var(--sh-soft);font-size:18px;cursor:pointer}
+  .chap{font-size:12px;font-weight:800;color:#fff;background:var(--c-j);padding:5px 12px;border-radius:var(--r-pill)}
+  .dims{margin-left:auto;display:flex;gap:5px}
+  .dims .d{font-size:11px;font-weight:700;padding:3px 9px;border-radius:var(--r-pill);background:#fff;box-shadow:var(--sh-soft);opacity:.4;transition:.3s}
+  .dims .d.lit{opacity:1;color:#fff}
+  .dims .d.u.lit{background:var(--c-u)}.dims .d.j.lit{background:var(--c-j)}
+
+  h1{font-size:22px;margin:2px 2px 14px}
+
+  /* Apo bubble */
+  .apo{display:flex;gap:10px;align-items:flex-start;margin-bottom:16px}
+  .apo .bot{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:26px;
+    background:radial-gradient(circle at 35% 30%,var(--violet-l),var(--violet-d));box-shadow:0 0 20px rgba(139,92,246,.5);animation:float 3s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .apo .say{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;border-top-left-radius:4px;padding:12px 15px;box-shadow:var(--sh-soft);font-size:14.5px;min-height:22px}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;box-shadow:var(--sh-soft);margin-bottom:16px}
+  .card h3{margin:0 0 4px;font-size:15px}
+  .card .hint{font-size:12.5px;color:var(--ink-dim);margin:0 0 12px}
+
+  /* training tray */
+  .tray{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .ex{cursor:pointer;border:2px solid var(--line);border-radius:var(--r-md);padding:12px 4px;text-align:center;background:var(--paper-2);transition:.12s;position:relative}
+  .ex .f{font-size:34px;line-height:1}
+  .ex small{display:block;font-size:11px;color:var(--ink-2);margin-top:3px}
+  .ex.sel{border-color:var(--violet);background:#f3efff}
+  .ex.sel::after{content:"✓";position:absolute;top:4px;right:7px;color:var(--violet-d);font-weight:900;font-size:13px}
+
+  .row{display:flex;gap:10px;margin-top:14px}
+  .btn{flex:1;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:15px;padding:13px;border-radius:var(--r-pill);color:#fff;
+    background:linear-gradient(90deg,var(--violet),var(--cyan));box-shadow:0 7px 16px rgba(34,211,238,.3);transition:transform .1s}
+  .btn:active{transform:translateY(2px)}
+  .btn[disabled]{opacity:.4;cursor:not-allowed;box-shadow:none}
+  .btn.sec{background:#fff;color:var(--ink-2);border:1px solid var(--line);box-shadow:none;flex:none;padding:13px 16px}
+
+  /* AI brain */
+  .brain{margin-top:14px;background:var(--paper-2);border:1px dashed var(--line);border-radius:var(--r-md);padding:13px;font-size:13.5px;min-height:20px;transition:.2s}
+  .brain b{color:var(--violet-d)}
+  .brain.empty{color:var(--ink-dim)}
+
+  /* test result */
+  .verdict{margin-top:14px;border-radius:var(--r-md);padding:14px;display:none;align-items:center;gap:12px}
+  .verdict.show{display:flex;animation:pop .3s var(--ease-bounce)}
+  @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+  .verdict .big{font-size:40px}
+  .verdict.good{background:#eafce0;border:1px solid #bfe9a0}
+  .verdict.bad{background:#fff6e0;border:1px solid #f3e3b0}   /* 暖琥珀，绝不用刺眼红 */
+  .verdict b{font-size:15px}
+  .verdict p{margin:3px 0 0;font-size:13px;color:var(--ink-2)}
+
+  /* reflection */
+  #reflect{display:none}
+  .opt{display:block;width:100%;text-align:left;cursor:pointer;border:2px solid var(--line);border-radius:var(--r-md);
+    padding:13px 15px;background:var(--paper-2);margin-bottom:9px;font-size:14.5px;font-family:inherit;transition:.12s}
+  .opt.sel{border-color:var(--violet);background:#f3efff}
+  .opt.right{border-color:var(--correct);background:#eafce0}
+  .opt.soft{border-color:var(--gentle);background:#fff6e0}
+
+  /* completion overlay */
+  #done{display:none;position:fixed;inset:0;background:radial-gradient(120% 120% at 50% 0%,var(--space-700),var(--space-900));color:#e8e4ff;z-index:30;place-items:center;text-align:center;padding:24px}
+  #done.show{display:grid;animation:fade .4s}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  #done .medal{font-size:70px;animation:float 3s ease-in-out infinite}
+  #done h2{margin:8px 0;font-size:26px;color:#fff}
+  #done .rewards{display:flex;gap:12px;justify-content:center;margin:14px 0}
+  #done .rw{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:var(--r-md);padding:10px 16px;font-weight:800}
+  #done .rw .g{color:var(--gold)}
+  #done .stake{background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.4);border-radius:var(--r-md);padding:12px 16px;margin:10px auto;max-width:380px;font-size:14px;color:#ffe9b8}
+  #done .term{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:var(--r-md);padding:11px 15px;margin:10px auto;max-width:380px;font-size:13px;color:#d7d2f0;text-align:left}
+  #done .term b{color:#fff}
+  #done .lits{display:flex;gap:8px;justify-content:center;margin:14px 0}
+  #done .lits span{background:rgba(255,255,255,.12);border-radius:var(--r-pill);padding:6px 13px;font-size:13px}
+  #done a,#done button{display:inline-block;margin:6px;text-decoration:none;font-weight:800;font-size:15px;padding:12px 22px;border-radius:var(--r-pill);cursor:pointer;border:none;font-family:inherit}
+  #done .primary{background:linear-gradient(90deg,var(--violet),var(--cyan));color:#fff}
+  #done .ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)}
+
+  .devnote{font-size:11.5px;color:var(--ink-dim);text-align:center;padding:10px 0 26px}
+</style>
+</head>
+<body>
+<div style="background:#241c2f;color:#e8e4ff;font-size:13px;padding:10px 16px;text-align:center;position:sticky;top:0;z-index:99">
+这是旧版页面，已升级为更完整的学习模式 → <a href="lesson-bias-v2.html" style="color:#8fc0ff;font-weight:800">去新版体验</a> ・ <a href="home.html" style="color:#cdc7e0">回首页</a>
+</div>
+<div class="wrap">
+  <div class="bar noselect">
+    <button class="back" onclick="location.href='https://ai4k12.yongle.school/topic-bank.html'">←</button>
+    <span class="chap">学 · 会判断</span>
+    <div class="dims"><span class="d u" id="dimU">🔍懂原理</span><span class="d j" id="dimJ">⚖️会判断</span></div>
+  </div>
+  <h1>教 AI 认苹果，它会偏心吗？🍎</h1>
+
+  <div class="apo">
+    <div class="bot">🤖</div>
+    <div class="say noselect" id="apo">…</div>
+  </div>
+
+  <!-- STEP 1: pokeable training model -->
+  <div class="card" id="train">
+    <h3>① 挑一些苹果，教 AI 认识它 🧺</h3>
+    <p class="hint">点一点，选中要给 AI 看的例子。选好后按「训练 AI」。</p>
+    <div class="tray noselect" id="tray"></div>
+    <div class="brain empty" id="brain">AI 的小脑袋还空空的，先教它吧～</div>
+    <div class="row">
+      <button class="btn" id="trainBtn" disabled>🧠 训练 AI</button>
+      <button class="btn sec" id="reset">重置</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: test -->
+  <div class="card" id="test" style="display:none">
+    <h3>② 考考它：这个也是苹果吗？</h3>
+    <p class="hint">给 AI 看一个它<b>没学过</b>的苹果，看它怎么判断。</p>
+    <div style="text-align:center;font-size:52px" id="testFruit">🍏</div>
+    <div class="row"><button class="btn" id="testBtn">🔍 让 AI 判断</button></div>
+    <div class="verdict" id="verdict"><div class="big" id="vBig">🤖</div><div><b id="vT"></b><p id="vP"></p></div></div>
+  </div>
+
+  <!-- STEP 3: reflection -->
+  <div class="card" id="reflect">
+    <h3>③ 想一想 🤔</h3>
+    <p class="hint">刚才 AI 为什么会那样判断？</p>
+    <div id="opts"></div>
+  </div>
+
+  <div class="devnote">探6 · 会判断×探索 · 差异化尖刀 ⭐ · 小博由 mimo 实时生成，失败则回退脚本</div>
+</div>
+
+<!-- completion -->
+<div id="done" class="noselect">
+  <div>
+    <div class="medal">🏅</div>
+    <h2>这一节，你搞懂了！</h2>
+    <div class="rewards"><div class="rw">⭐ XP <span>+15</span></div><div class="rw">🪙 金币 <span class="g">+8</span></div></div>
+    <div class="stake">🍎 <b>垃圾进垃圾出</b>：给 AI 的例子不全，它学出来就会偏心。</div>
+    <div class="term">📖 <b>偏见</b>：AI 只学过一种例子，就以为世界都那样。<br><span style="opacity:.75">（进阶说法：训练数据不具代表性，导致模型对没见过的类别系统性判错）</span></div>
+    <div class="lits"><span>🔍 懂原理 +1</span><span>⚖️ 会判断 +1</span></div>
+    <a class="primary" href="https://ai4k12.yongle.school/topic-bank.html">🗺️ 回选题地图</a>
+    <button class="ghost" onclick="location.reload()">↺ 再玩一遍</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- 小博台词（脚本；未来由 LLM 生成，此处为 fallback）----
+  function apo(text){
+    var el=$('apo');
+    if(reduce){el.textContent=text;return;}
+    el.textContent='';var i=0;clearInterval(el._t);
+    el._t=setInterval(function(){el.textContent=text.slice(0,++i);if(i>=text.length)clearInterval(el._t);},26);
+  }
+  // 优先脚本即时显示，再用 mimo LLM（/api/apo）升级为真·AI 导师；接口失败则保留脚本（离线优先）
+  function askApo(scene, fallback){
+    apo(fallback);
+    try{
+      fetch('/api/apo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scene:scene})})
+        .then(function(r){return r.json();}).then(function(d){ if(d&&d.reply) apo(d.reply); }).catch(function(){});
+    }catch(e){}
+  }
+  askApo('课程刚开始，欢迎小朋友来学"教 AI 认苹果"，鼓励他挑几个苹果例子喂给 AI', '嗨！我是小博～ 我们来教一个小 AI 认苹果。你先挑几个例子给它看看吧！');
+
+  // ---- 训练例子（红苹果为主 + 少量绿苹果，制造"偏见"的可能）----
+  var EX=[
+    {f:'🍎',c:'红',g:false},{f:'🍎',c:'红',g:false},{f:'🍎',c:'红',g:false},
+    {f:'🍎',c:'红',g:false},{f:'🍏',c:'绿',g:true},{f:'🍏',c:'绿',g:true}
+  ];
+  var sel=[], trained=false, tested=false, trainedGreen=false, answered=false;
+
+  var tray=$('tray');
+  EX.forEach(function(e,i){
+    var d=document.createElement('div');d.className='ex';d.innerHTML='<div class="f">'+e.f+'</div><small>'+e.c+'苹果</small>';
+    d.onclick=function(){
+      var k=sel.indexOf(i);
+      if(k>=0){sel.splice(k,1);d.classList.remove('sel');}else{sel.push(i);d.classList.add('sel');}
+      $('trainBtn').disabled=sel.length===0;
+      if(sel.length&&!trained)apo('选好了就按「训练 AI」，让它记住这些例子。');
+    };
+    tray.appendChild(d);
+  });
+
+  $('trainBtn').onclick=function(){
+    trained=true;
+    trainedGreen=sel.some(function(i){return EX[i].g;});
+    var reds=sel.filter(function(i){return !EX[i].g;}).length;
+    var greens=sel.filter(function(i){return EX[i].g;}).length;
+    var b=$('brain');b.classList.remove('empty');
+    b.innerHTML='🧠 AI 学完了：它看了 <b>'+reds+' 个红苹果</b>'+(greens?'、<b>'+greens+' 个绿苹果</b>':'')+'。'+
+      (trainedGreen?'它见过各种颜色的苹果～':'它<b>只见过红色的</b>苹果……');
+    askApo(trainedGreen?'小朋友给 AI 看了红苹果也看了绿苹果，训练完成，鼓励他去考考 AI':'小朋友训练 AI 时只给它看了红苹果，训练完成，提示他去考考 AI 会怎样', trainedGreen?'训练好啦！它见过不同颜色的苹果。来考考它吧！':'训练好啦！不过……它好像只见过红苹果哦。来考考它，看看会怎样！');
+    $('test').style.display='block';$('test').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});
+    $('dimU').classList.add('lit'); // 懂原理：看到"AI 从例子学"
+  };
+
+  $('reset').onclick=function(){
+    sel=[];trained=false;tested=false;trainedGreen=false;
+    document.querySelectorAll('.ex').forEach(function(x){x.classList.remove('sel');});
+    $('trainBtn').disabled=true;
+    var b=$('brain');b.className='brain empty';b.textContent='AI 的小脑袋又清空了，重新教它吧～';
+    $('test').style.display='none';$('verdict').classList.remove('show');
+    apo('好，我们重新来！这次可以试试给它看不同颜色的苹果～');
+  };
+
+  $('testBtn').onclick=function(){
+    tested=true;
+    var v=$('verdict'),ok=trainedGreen;
+    v.className='verdict show '+(ok?'good':'bad');
+    $('vBig').textContent=ok?'✅':'🤔';
+    if(ok){
+      $('vT').textContent='AI：这是苹果！';
+      $('vP').textContent='因为它见过绿苹果，知道苹果不止红色。';
+    }else{
+      $('vT').textContent='AI：这……不是苹果吧？';
+      $('vP').textContent='它只见过红苹果，就以为苹果都是红的——它偏心啦！';
+    }
+    askApo(ok?'考试中 AI 正确认出了没学过的绿苹果，因为它学过各种颜色，表扬小朋友并点出"看得越全越聪明"'
+            :'考试中 AI 把没学过的绿苹果认错了，因为只学过红苹果。安慰小朋友这不是 AI 笨，是例子不全（垃圾进垃圾出），鼓励他重置后加上绿苹果再教一次',
+          ok?'太棒了！它判断对了。你发现了吗——给它看得越全，它越聪明。'
+            :'看！它认错了。它没有变笨，是我们只给它看了红苹果。这就是「垃圾进垃圾出」～ 试试重置，加上绿苹果再教一次？');
+    $('dimJ').classList.add('lit'); // 会判断：看到偏见的来源
+    showReflect();
+  };
+
+  // ---- reflection (labChoice) ----
+  var OPTS=[
+    {t:'因为 AI 太笨了，什么都学不会',k:'soft',fb:'其实不是它笨哦～ 想想我们给它看了什么。'},
+    {t:'因为我们只给它看了红苹果，它就以为苹果都是红的',k:'right',fb:'对啦！例子不全，AI 就会偏心——垃圾进垃圾出。'},
+    {t:'因为绿苹果本来就不是苹果',k:'soft',fb:'绿苹果当然是苹果～ 是 AI 没见过而已。'}
+  ];
+  function showReflect(){
+    if($('reflect').style.display==='block')return;
+    var box=$('opts');box.innerHTML='';
+    OPTS.forEach(function(o,i){
+      var b=document.createElement('button');b.className='opt';b.textContent=String.fromCharCode(65+i)+'. '+o.t;
+      b.onclick=function(){
+        if(answered)return;answered=true;
+        document.querySelectorAll('#opts .opt').forEach(function(x){x.style.pointerEvents='none';});
+        b.classList.add(o.k==='right'?'right':'soft');
+        askApo('小朋友回答"AI 为什么认错绿苹果"，他选的是："'+o.t+'"。请'+(o.k==='right'?'肯定他答对了，并一句话点出"例子不全 AI 就会偏心"':'温柔地纠正，别否定他，引导他想想我们给 AI 看了什么'), o.fb);
+        setTimeout(finish, o.k==='right'?1600:2200);
+      };
+      box.appendChild(b);
+    });
+    $('reflect').style.display='block';
+    setTimeout(function(){$('reflect').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});},200);
+  }
+
+  // ---- completion gate: 训练过 + 测试过 + 答过反思 ----
+  function finish(){
+    if(!(trained&&tested&&answered))return;
+    // 记录完成到本地进度（与 home.html 的 ai4k12_home.done 对齐）
+    try{
+      var h=JSON.parse(localStorage.getItem('ai4k12_home')||'{}');
+      h.xp=(h.xp||0)+15;h.done=h.done||[];
+      if(h.done.indexOf('探6')<0)h.done.push('探6');
+      localStorage.setItem('ai4k12_home',JSON.stringify(h));
+    }catch(e){}
+    $('done').classList.add('show');
+  }
+})();
+</script>
+</body>
+</html>

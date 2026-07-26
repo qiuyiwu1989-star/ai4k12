@@ -1,0 +1,13 @@
+User-agent: *
+Disallow: /project-plan.html
+Disallow: /blueprint.html
+Disallow: /content-matrix.html
+Disallow: /design-system.html
+Disallow: /course-structure.html
+Disallow: /course-layout.html
+Disallow: /course-rubric.html
+Disallow: /topic-bank.html
+Disallow: /architecture.html
+Allow: /
+
+Sitemap: https://ai4k12.yongle.school/sitemap.xml

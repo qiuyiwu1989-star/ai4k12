@@ -1,0 +1,27 @@
+教育内容与素材许可 · Content License
+=====================================
+
+本仓库中的**教育内容与素材**——包括但不限于课程文案、课程设计文档
+（design/ 目录）、规格文档（specs/ 目录）、插画、吉祥物「小博 / 阿波」
+形象与徽章素材——采用：
+
+    Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+    知识共享 署名-非商业性使用-相同方式共享 4.0 国际
+    (CC BY-NC-SA 4.0)
+
+许可要点（非替代法律条文）：
+
+  • 署名 (BY)        —— 使用或改编须注明来源「AI 探险号 · AI4K12」。
+  • 非商业 (NC)      —— 不得用于主要为商业利益或金钱报酬的用途；
+                        欢迎教师、学校、公益机构免费使用与改编。
+  • 相同方式共享 (SA) —— 基于本内容的改编作品须以相同许可继续开放。
+
+完整法律条文：
+  https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode
+许可摘要（人类可读）：
+  https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh
+
+内容坚持「只搬运不发明」——知识点均可追溯到 AI4K12、公开论文或名校课程。
+如发现事实性错误，欢迎在仓库提出 issue 勘误。
+
+（本仓库中的**代码**部分另按 MIT 许可，详见 LICENSE。）

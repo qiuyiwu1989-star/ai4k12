@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 素养主张 · 懂原理 · 会判断 · 善使用</title>
+<style>
+  :root{
+    --font:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --space-900:#0a0620;--space-800:#120a30;--space-700:#1b1145;--space-600:#2a1a5e;
+    --paper:#fffdf9;--paper-2:#f2f5fb;--line:#e6e9f2;
+    --ink:#1e1b3a;--ink-2:#4b4869;--ink-dim:#8b90a6;
+    --violet:#8b5cf6;--violet-l:#a78bfa;--violet-d:#6d28d9;--cyan:#22d3ee;
+    --correct:#58cc02;--gentle:#fbbf24;--gold:#ffd66d;
+    --c-understand:#38bdf8;--c-judge:#fb7185;--c-use:#2dd4bf;
+    --r-xl:28px;--r-lg:20px;--r-md:14px;--r-pill:999px;
+    --sh-soft:0 12px 28px rgba(60,50,110,.16);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper-2);-webkit-font-smoothing:antialiased;line-height:1.62}
+  a{color:inherit}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+
+  /* hero */
+  .hero{position:relative;overflow:hidden;color:#e8e4ff;text-align:center;
+    background:radial-gradient(130% 130% at 50% -10%,var(--space-700) 0%,var(--space-900) 62%);padding:70px 0 74px}
+  .hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(1.5px 1.5px at 15% 20%,#fff8 40%,transparent),radial-gradient(1.5px 1.5px at 70% 55%,#fff6 40%,transparent),radial-gradient(2px 2px at 40% 80%,#c4b5fd88 40%,transparent),radial-gradient(1px 1px at 85% 28%,#fff7 40%,transparent),radial-gradient(1.5px 1.5px at 55% 12%,#93c5fd88 40%,transparent);animation:tw 4.5s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.5}50%{opacity:1}}
+  .hero .wrap{position:relative}
+  .eyebrow{display:inline-block;font-size:13px;font-weight:700;color:#c4b5fd;background:rgba(139,92,246,.22);border:1px solid rgba(167,139,250,.4);border-radius:var(--r-pill);padding:6px 16px}
+  .hero h1{font-size:clamp(28px,5.5vw,46px);margin:20px auto 14px;color:#fff;line-height:1.2;max-width:760px}
+  .hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--cyan),var(--violet-l));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:#cdc7f0;max-width:640px;margin:0 auto;font-size:clamp(15px,2.4vw,18px)}
+  .stance{display:inline-flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:26px}
+  .stance span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:var(--r-pill);padding:7px 16px;font-size:13.5px}
+
+  section{padding:52px 0}
+  .kicker{text-align:center;font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--violet);text-transform:uppercase}
+  .h2{text-align:center;font-size:clamp(22px,4vw,30px);margin:8px 0 8px}
+  .sub{text-align:center;color:var(--ink-2);max-width:680px;margin:0 auto 30px}
+
+  /* three dims */
+  .dims{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .dim{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-xl);padding:26px 22px;box-shadow:var(--sh-soft);border-top:6px solid var(--_c);position:relative}
+  .dim .num{font-size:13px;font-weight:800;color:var(--_c)}
+  .dim .ico{font-size:40px;margin:6px 0 8px}
+  .dim h3{margin:0 0 4px;font-size:22px}
+  .dim .en{font-size:12.5px;color:var(--ink-dim);letter-spacing:.06em;text-transform:uppercase;font-weight:700}
+  .dim .say{margin:14px 0;font-size:15px;color:var(--ink);font-weight:600}
+  .dim .eg{background:var(--paper-2);border-radius:var(--r-md);padding:12px 14px;font-size:13.5px;color:var(--ink-2)}
+  .dim .eg b{color:var(--_c)}
+
+  /* mind stakes */
+  .stakes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:10px}
+  .stake{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 16px;text-align:center;box-shadow:var(--sh-soft)}
+  .stake .e{font-size:30px}
+  .stake b{display:block;margin:8px 0 4px;font-size:15px}
+  .stake p{margin:0;font-size:12.5px;color:var(--ink-2)}
+
+  .band{background:var(--paper)}
+  .creds{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:8px}
+  .cred{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-md);padding:14px 18px;max-width:300px}
+  .cred b{font-size:14px}.cred p{margin:5px 0 0;font-size:12.5px;color:var(--ink-2)}
+
+  .cta{text-align:center}
+  .cta a{display:inline-block;margin:6px;text-decoration:none;font-weight:700;font-size:15px;padding:13px 26px;border-radius:var(--r-pill)}
+  .cta .primary{background:linear-gradient(90deg,var(--violet),var(--cyan));color:#fff;box-shadow:0 10px 24px rgba(34,211,238,.32)}
+  .cta .ghost{background:var(--paper);border:1px solid var(--line);color:var(--ink)}
+
+  footer{padding:32px 0 46px;text-align:center;color:var(--ink-dim);font-size:13px}
+  @media(max-width:760px){.dims{grid-template-columns:1fr}.stakes{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="wrap">
+  <span class="eyebrow">AI 素养主张 · Our AI Literacy Stance</span>
+  <h1>在 AI 时代，每个孩子都该学会<br><em>与 AI 相处的三种能力</em></h1>
+  <p>不把 AI 当魔法崇拜，也不把它当洪水猛兽恐惧。我们要培养的，是理性、好奇、不盲从的第一印象。</p>
+  <div class="stance">
+    <span>🚫 不神化</span><span>🚫 不妖魔化</span><span>✅ 理性 · 批判 · 会用</span>
+  </div>
+</div></header>
+
+<!-- THREE DIMENSIONS -->
+<section><div class="wrap">
+  <div class="kicker">核心主张</div>
+  <div class="h2">懂原理 · 会判断 · 善使用</div>
+  <p class="sub">这不是三门课，而是贯穿每一节课、每一个年级的三种底层能力。孩子无论学到哪，都在反复夯实这三维。</p>
+  <div class="dims">
+    <div class="dim" style="--_c:var(--c-understand)">
+      <div class="num">① Understand</div><div class="ico">🔍</div>
+      <h3>懂原理</h3><div class="en">Understand</div>
+      <div class="say">AI 不是魔法，是从大量例子里学规律。</div>
+      <div class="eg">看得见它怎么"看"、怎么"学"、怎么"说"——<b>把黑箱一层层打开</b>，而不是当成会施法的精灵。</div>
+    </div>
+    <div class="dim" style="--_c:var(--c-judge)">
+      <div class="num">② Judge</div><div class="ico">⚖️</div>
+      <h3>会判断</h3><div class="en">Judge</div>
+      <div class="say">它在猜、会犯错、会有偏见，要保持批判。</div>
+      <div class="eg">亲眼看它"一本正经胡说"，学会<b>识别 AI 假信息、看穿算法偏见</b>——知道什么时候不该信。</div>
+    </div>
+    <div class="dim" style="--_c:var(--c-use)">
+      <div class="num">③ Use well</div><div class="ico">🤝</div>
+      <h3>善使用</h3><div class="en">Use well</div>
+      <div class="say">AI 时代，知道何时用、怎么用、何时不该靠它。</div>
+      <div class="eg">既会用 AI 帮自己，也警惕<b>"认知负债"</b>——不让依赖 AI 把自己变懒、变笨。</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- MIND STAKES -->
+<section class="band"><div class="wrap">
+  <div class="kicker">四把心智桩</div>
+  <div class="h2">防止把 AI 神化的四个锚</div>
+  <p class="sub">通俗版的三维主张。无论学到哪一课，这四句话都反复夯实。</p>
+  <div class="stakes">
+    <div class="stake"><div class="e">🧲</div><b>不是魔法</b><p>它只是从大量例子里学规律</p></div>
+    <div class="stake"><div class="e">🍎</div><b>垃圾进垃圾出</b><p>数据差，AI 就差</p></div>
+    <div class="stake"><div class="e">🎭</div><b>它不懂，在猜</b><p>靠模式匹配，并不真"理解"</p></div>
+    <div class="stake"><div class="e">⚖️</div><b>会犯错，要怀疑</b><p>它会出错，要保持批判</p></div>
+  </div>
+</div></section>
+
+<!-- CREDIBILITY -->
+<section><div class="wrap">
+  <div class="kicker">不是我们拍脑袋</div>
+  <div class="h2">与世界顶尖框架一致</div>
+  <div class="creds">
+    <div class="cred"><b>🏛️ MIT · Day of AI</b><p>把 AI 素养定义为"理解、质疑、负责任地使用 AI"——与三维主张几乎一一对应。</p></div>
+    <div class="cred"><b>🌲 Stanford · CRAFT</b><p>强调"AI 素养与批判性思维，而非编程"，把懂 AI 定位为合格公民的素养。</p></div>
+    <div class="cred"><b>📚 AI4K12 · 学理</b><p>五大理念 + Ng 等四要素：素养是"知道/判断/伦理"，不是编程。</p></div>
+  </div>
+</div></section>
+
+<!-- CTA -->
+<section class="band"><div class="wrap cta">
+  <div class="h2">让每个孩子，玩着学懂 AI</div>
+  <p class="sub">公益 · 免费 · 开放。拟由浙江大学人工智能学院主导背书。</p>
+  <a class="primary" href="https://ai4k12.yongle.school/index.html">🚀 去体验 AI 探险号</a>
+  <a class="ghost" href="https://ai4k12.yongle.school/overview.html">📋 了解整个项目</a>
+</div></section>
+
+<footer>
+  AI 素养主张 · 懂原理 · 会判断 · 善使用　|　ai4k12.yongle.school　·　公益 · 免费 · 开放
+</footer>
+
+</body>
+</html>

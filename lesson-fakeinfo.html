@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>探9 · 识别 AI 假信息，当小侦探</title>
+<style>
+  :root{
+    --font:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --space-900:#0a0620;--space-700:#1b1145;
+    --paper:#fffdf9;--paper-2:#f2f5fb;--line:#e6e9f2;
+    --ink:#1e1b3a;--ink-2:#4b4869;--ink-dim:#8b90a6;
+    --violet:#8b5cf6;--violet-l:#a78bfa;--violet-d:#6d28d9;--cyan:#22d3ee;
+    --correct:#58cc02;--correct-d:#46a302;--gentle:#fbbf24;--gentle-d:#d99a12;--gold:#ffd66d;--gold-d:#eab308;
+    --c-u:#38bdf8;--c-j:#fb7185;--c-w:#2dd4bf;
+    --r-xl:28px;--r-lg:20px;--r-md:14px;--r-sm:10px;--r-pill:999px;
+    --sh-soft:0 12px 28px rgba(60,50,110,.16);--ease-bounce:cubic-bezier(.34,1.56,.64,1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper-2);-webkit-font-smoothing:antialiased;line-height:1.6;-webkit-tap-highlight-color:transparent}
+  .noselect{user-select:none;-webkit-user-select:none}
+  .wrap{max-width:620px;margin:0 auto;padding:16px}
+
+  .bar{display:flex;align-items:center;gap:10px;padding:6px 2px 12px}
+  .bar .back{width:38px;height:38px;border-radius:var(--r-md);border:none;background:#fff;box-shadow:var(--sh-soft);font-size:18px;cursor:pointer}
+  .chap{font-size:12px;font-weight:800;color:#fff;background:var(--c-j);padding:5px 12px;border-radius:var(--r-pill)}
+  .dims{margin-left:auto;display:flex;gap:5px}
+  .dims .d{font-size:11px;font-weight:700;padding:3px 9px;border-radius:var(--r-pill);background:#fff;box-shadow:var(--sh-soft);opacity:.4;transition:.3s}
+  .dims .d.lit{opacity:1;color:#fff}
+  .dims .d.u.lit{background:var(--c-u)}.dims .d.j.lit{background:var(--c-j)}
+
+  h1{font-size:22px;margin:2px 2px 14px}
+
+  .apo{display:flex;gap:10px;align-items:flex-start;margin-bottom:16px}
+  .apo .bot{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:26px;
+    background:radial-gradient(circle at 35% 30%,var(--violet-l),var(--violet-d));box-shadow:0 0 20px rgba(139,92,246,.5);animation:float 3s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .apo .say{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;border-top-left-radius:4px;padding:12px 15px;box-shadow:var(--sh-soft);font-size:14.5px;min-height:22px}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;box-shadow:var(--sh-soft);margin-bottom:16px}
+  .card h3{margin:0 0 4px;font-size:15px}
+  .card .hint{font-size:12.5px;color:var(--ink-dim);margin:0 0 12px}
+
+  /* evidence scene (fake photo) */
+  .scene{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-md);padding:20px;text-align:center;position:relative;overflow:hidden}
+  .scene .pic{font-size:66px;line-height:1.1;position:relative;display:inline-block}
+  .scene .cap{font-size:13.5px;color:var(--ink-2);margin-top:8px;font-style:italic}
+  .scene .stamp{position:absolute;top:10px;right:10px;font-size:10.5px;font-weight:800;color:var(--ink-dim);border:1px dashed var(--line);border-radius:6px;padding:2px 7px}
+  .clues{list-style:none;margin:12px 0 0;padding:0;display:none}
+  .clues.show{display:block;animation:pop .3s var(--ease-bounce)}
+  .clues li{background:#fff6e0;border:1px solid #f3e3b0;border-radius:var(--r-sm);padding:8px 12px;margin-bottom:7px;font-size:13px;display:flex;gap:8px;align-items:flex-start}
+  .clues li .mag{flex:none}
+
+  /* message card */
+  .msg{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;box-shadow:var(--sh-soft)}
+  .msg .from{font-size:11.5px;color:var(--ink-dim);margin-bottom:6px}
+  .msg .head{font-size:16px;font-weight:800;color:var(--ink)}
+  .msg .body{font-size:13.5px;color:var(--ink-2);margin-top:5px}
+  .msg .push{margin-top:8px;font-size:12px;color:var(--gentle-d);font-weight:700}
+
+  .row{display:flex;gap:10px;margin-top:14px}
+  .btn{flex:1;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:15px;padding:13px;border-radius:var(--r-pill);color:#fff;
+    background:linear-gradient(90deg,var(--violet),var(--cyan));box-shadow:0 7px 16px rgba(34,211,238,.3);transition:transform .1s}
+  .btn:active{transform:translateY(2px)}
+  .btn[disabled]{opacity:.4;cursor:not-allowed;box-shadow:none}
+
+  /* true/false + choice buttons */
+  .tf{display:flex;gap:10px}
+  .tf .t{flex:1;border:2px solid var(--line);border-radius:var(--r-md);padding:13px;background:var(--paper-2);cursor:pointer;font-family:inherit;font-weight:800;font-size:15px;transition:.12s}
+  .tf .t.sel{border-color:var(--violet);background:#f3efff}
+  .tf .t.right{border-color:var(--correct);background:#eafce0}
+  .tf .t.soft{border-color:var(--gentle);background:#fff6e0}
+  .opt{display:block;width:100%;text-align:left;cursor:pointer;border:2px solid var(--line);border-radius:var(--r-md);
+    padding:13px 15px;background:var(--paper-2);margin-bottom:9px;font-size:14.5px;font-family:inherit;transition:.12s}
+  .opt.right{border-color:var(--correct);background:#eafce0}
+  .opt.soft{border-color:var(--gentle);background:#fff6e0}
+
+  .verdict{margin-top:14px;border-radius:var(--r-md);padding:14px;display:none;align-items:center;gap:12px}
+  .verdict.show{display:flex;animation:pop .3s var(--ease-bounce)}
+  @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+  .verdict .big{font-size:38px}
+  .verdict.good{background:#eafce0;border:1px solid #bfe9a0}
+  .verdict.warm{background:#fff6e0;border:1px solid #f3e3b0}
+  .verdict b{font-size:15px}
+  .verdict p{margin:3px 0 0;font-size:13px;color:var(--ink-2)}
+
+  /* labSort: tap-to-order */
+  .slots{display:flex;gap:8px;margin-bottom:14px}
+  .slot{flex:1;height:52px;border:2px dashed var(--line);border-radius:var(--r-md);display:grid;place-items:center;color:var(--ink-dim);font-size:12px;font-weight:700;background:var(--paper-2);transition:.15s}
+  .slot .no{position:absolute}
+  .slot.filled{border-style:solid;border-color:var(--violet-l);background:#f3efff;color:var(--violet-d);cursor:pointer;padding:0 8px;font-size:12.5px;line-height:1.25}
+  .pool{display:grid;gap:9px}
+  .step-card{border:2px solid var(--line);border-radius:var(--r-md);padding:12px 14px;background:#fff;cursor:pointer;font-size:14px;font-weight:600;display:flex;align-items:center;gap:11px;transition:.12s;font-family:inherit;text-align:left;width:100%}
+  .step-card .badge{width:26px;height:26px;border-radius:50%;background:var(--paper-2);border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--ink-dim);flex:none}
+  .step-card.used{opacity:.42;pointer-events:none}
+  .step-card.used .badge{background:var(--violet);border-color:var(--violet);color:#fff}
+  .sortmsg{font-size:13px;margin-top:12px;min-height:18px;font-weight:700}
+  .sortmsg.ok{color:var(--correct-d)}.sortmsg.warm{color:var(--gentle-d)}
+
+  #done{display:none;position:fixed;inset:0;background:radial-gradient(120% 120% at 50% 0%,var(--space-700),var(--space-900));color:#e8e4ff;z-index:30;place-items:center;text-align:center;padding:24px}
+  #done.show{display:grid;animation:fade .4s}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  #done .medal{font-size:70px;animation:float 3s ease-in-out infinite}
+  #done h2{margin:8px 0;font-size:26px;color:#fff}
+  #done .rewards{display:flex;gap:12px;justify-content:center;margin:14px 0}
+  #done .rw{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:var(--r-md);padding:10px 16px;font-weight:800}
+  #done .rw .g{color:var(--gold)}
+  #done .stake{background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.4);border-radius:var(--r-md);padding:12px 16px;margin:10px auto;max-width:390px;font-size:14px;color:#ffe9b8}
+  #done .term{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:var(--r-md);padding:11px 15px;margin:10px auto;max-width:390px;font-size:13px;color:#d7d2f0;text-align:left}
+  #done .term b{color:#fff}
+  #done .lits{display:flex;gap:8px;justify-content:center;margin:14px 0}
+  #done .lits span{background:rgba(255,255,255,.12);border-radius:var(--r-pill);padding:6px 13px;font-size:13px}
+  #done a,#done button{display:inline-block;margin:6px;text-decoration:none;font-weight:800;font-size:15px;padding:12px 22px;border-radius:var(--r-pill);cursor:pointer;border:none;font-family:inherit}
+  #done .primary{background:linear-gradient(90deg,var(--violet),var(--cyan));color:#fff}
+  #done .ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)}
+
+  .devnote{font-size:11.5px;color:var(--ink-dim);text-align:center;padding:10px 0 26px}
+</style>
+</head>
+<body>
+<div style="background:#241c2f;color:#e8e4ff;font-size:13px;padding:10px 16px;text-align:center;position:sticky;top:0;z-index:99">
+这是旧版页面，已升级为更完整的学习模式 → <a href="lesson-fakeinfo-v2.html" style="color:#8fc0ff;font-weight:800">去新版体验</a> ・ <a href="home.html" style="color:#cdc7e0">回首页</a>
+</div>
+<div class="wrap">
+  <div class="bar noselect">
+    <button class="back" onclick="location.href='https://ai4k12.yongle.school/topic-bank.html'">←</button>
+    <span class="chap">会判断 · 探索</span>
+    <div class="dims"><span class="d u" id="dimU">🔍懂原理</span><span class="d j" id="dimJ">⚖️会判断</span></div>
+  </div>
+  <h1>识别 AI 假信息，当小侦探 🕵️</h1>
+
+  <div class="apo">
+    <div class="bot">🤖</div>
+    <div class="say noselect" id="apo">…</div>
+  </div>
+
+  <!-- STEP 1: spot the fake image -->
+  <div class="card" id="s1">
+    <h3>① 这张照片，是真的吗？</h3>
+    <p class="hint">现在 AI 能画出以假乱真的「照片」。先判断，再用放大镜找破绽。</p>
+    <div class="scene noselect">
+      <span class="stamp">网传图片</span>
+      <div class="pic">🐈‍⬛🎹</div>
+      <div class="cap">「邻居家的猫成了钢琴家，弹得超好听！」</div>
+      <ul class="clues" id="clues">
+        <li><span class="mag">🔎</span>放大爪子——它有 <b>六根手指</b>，真猫没有。</li>
+        <li><span class="mag">🔎</span>钢琴的黑键 <b>忽多忽少</b>，排列不对劲。</li>
+        <li><span class="mag">🔎</span>背景糊成一团，光影方向也 <b>对不上</b>。</li>
+      </ul>
+    </div>
+    <div class="tf noselect" id="tf1" style="margin-top:14px">
+      <button class="t" data-v="real">真的照片</button>
+      <button class="t" data-v="ai">AI 合成的</button>
+    </div>
+    <div class="verdict" id="v1"><div class="big">🔎</div><div><b id="v1t"></b><p id="v1p"></p></div></div>
+  </div>
+
+  <!-- STEP 2: suspicious message -->
+  <div class="card" id="s2" style="display:none">
+    <h3>② 收到这条消息，你会怎么做？</h3>
+    <p class="hint">看清楚它想让你干什么。</p>
+    <div class="msg">
+      <div class="from">👤 来自：陌生群 · 转发消息</div>
+      <div class="head">【震惊】喝可乐能长高 10 厘米！</div>
+      <div class="body">科学家最新发现，每天喝可乐的孩子都长高了！太神奇了……</div>
+      <div class="push">⚠️ 速看速转，删前必看！！</div>
+    </div>
+    <div id="opts2" style="margin-top:14px"></div>
+    <div class="verdict" id="v2"><div class="big">🕵️</div><div><b id="v2t"></b><p id="v2p"></p></div></div>
+  </div>
+
+  <!-- STEP 3: labSort lateral reading -->
+  <div class="card" id="reflect" style="display:none">
+    <h3>③ 侦探三步：怎么查一条消息的真假？</h3>
+    <p class="hint">按正确顺序，点选下面三步（点错可再点一次取消）。</p>
+    <div class="slots noselect">
+      <div class="slot" data-i="0">第 1 步</div>
+      <div class="slot" data-i="1">第 2 步</div>
+      <div class="slot" data-i="2">第 3 步</div>
+    </div>
+    <div class="pool noselect" id="pool"></div>
+    <div class="sortmsg" id="sortmsg"></div>
+    <div class="row"><button class="btn" id="checkBtn" disabled>核查完成，看结果</button></div>
+  </div>
+
+  <div class="devnote">探9 · 会判断×探索 · 差异化尖刀 ⭐ · 横向核查（CRAFT 高中课下放）· 小博由 mimo 实时生成</div>
+</div>
+
+<div id="done" class="noselect">
+  <div>
+    <div class="medal">🎖️</div>
+    <h2>结案！你是合格小侦探</h2>
+    <div class="rewards"><div class="rw">⭐ XP <span>+15</span></div><div class="rw">🪙 金币 <span class="g">+8</span></div></div>
+    <div class="stake">🕵️ <b>别只信一处，横着查一查</b>：AI 会造以假乱真的图和消息，重要的事，去另外两处对一对。</div>
+    <div class="term">📖 <b>横向核查</b>：别只盯着一处看，打开另外两三处对一对说法一样吗。<br><span style="opacity:.75">（进阶说法：lateral reading——横向比对多个独立来源，而不是纵向深读单一来源）</span></div>
+    <div class="lits"><span>🔍 懂原理 +1</span><span>⚖️ 会判断 +1</span></div>
+    <a class="primary" href="https://ai4k12.yongle.school/topic-bank.html">🗺️ 回选题地图</a>
+    <button class="ghost" onclick="location.reload()">↺ 再玩一遍</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function apo(text){
+    var el=$('apo');
+    if(reduce){el.textContent=text;return;}
+    el.textContent='';var i=0;clearInterval(el._t);
+    el._t=setInterval(function(){el.textContent=text.slice(0,++i);if(i>=text.length)clearInterval(el._t);},26);
+  }
+  function askApo(scene, fallback){
+    apo(fallback);
+    try{
+      fetch('/api/apo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scene:scene})})
+        .then(function(r){return r.json();}).then(function(d){ if(d&&d.reply) apo(d.reply); }).catch(function(){});
+    }catch(e){}
+  }
+  askApo('这节课叫"识别 AI 假信息，当小侦探"。欢迎小朋友，告诉他现在 AI 能画假照片、编假新闻，我们来学当侦探查真假，先看第一张可疑照片',
+         '嗨，小侦探！现在 AI 能画「假照片」、编「假新闻」。咱们来破案——先看看这张网传照片，是真的吗？');
+
+  var s1done=false,s2done=false,sorted=false;
+
+  // ---- STEP 1 ----
+  document.querySelectorAll('#tf1 .t').forEach(function(b){
+    b.onclick=function(){
+      if(s1done)return;s1done=true;
+      var ai=b.dataset.v==='ai';
+      document.querySelectorAll('#tf1 .t').forEach(function(x){x.style.pointerEvents='none';x.querySelector;});
+      // 正确答案是 AI 合成
+      document.querySelector('#tf1 .t[data-v="ai"]').classList.add('right');
+      if(!ai)b.classList.add('soft');
+      $('clues').classList.add('show');
+      $('dimU').classList.add('lit');
+      var v=$('v1');v.className='verdict show '+(ai?'good':'warm');
+      $('v1t').textContent=ai?'对！这是 AI 合成的。':'再看看破绽——它其实是 AI 合成的。';
+      $('v1p').textContent='真图不会有六根手指、乱排的琴键。AI 造图很像真的，但常留破绽。';
+      askApo(ai?'小朋友正确判断出这是 AI 合成的假照片，表扬他眼睛尖，并点出"AI 造图很像真的但常有破绽，比如手指数量不对"'
+               :'小朋友以为这是真照片，其实是 AI 合成的。温柔告诉他别灰心，带他看破绽：六根手指、琴键乱排——AI 造的图常有这种小漏洞',
+             ai?'眼睛真尖！你发现了吗——数数它的手指、看看琴键。AI 造的图很像真的，但常常留下破绽。'
+               :'别急，一起看破绽：数数它的手指、看看琴键。发现了吗？AI 造的图很像真的，但常有小漏洞～');
+      setTimeout(function(){$('s2').style.display='block';$('s2').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});},900);
+    };
+  });
+
+  // ---- STEP 2 ----
+  var OPTS2=[
+    {t:'太吓人了，肯定是真的，赶紧转给同学',k:'soft',fb:'越吓人、越催你转的，越要小心哦～'},
+    {t:'先停一下——这条消息看着就可疑',k:'right',fb:'对！没说是谁发现的、又催你快转，都是危险信号。'},
+    {t:'反正是别人发的，转了也没关系',k:'soft',fb:'转出去你也成了传假消息的一环，先查清楚更好～'}
+  ];
+  var box2=$('opts2');
+  OPTS2.forEach(function(o,i){
+    var b=document.createElement('button');b.className='opt';b.textContent=String.fromCharCode(65+i)+'. '+o.t;
+    b.onclick=function(){
+      if(s2done)return;s2done=true;
+      document.querySelectorAll('#opts2 .opt').forEach(function(x){x.style.pointerEvents='none';});
+      b.classList.add(o.k==='right'?'right':'soft');
+      $('dimJ').classList.add('lit');
+      var v=$('v2');v.className='verdict show '+(o.k==='right'?'good':'warm');
+      $('v2t').textContent=o.k==='right'?'好侦探的直觉！':'再想想～';
+      $('v2p').innerHTML='危险信号：<b>太耸动</b>、<b>催你快转/删前必看</b>、<b>没说是谁发现的（没来源）</b>。';
+      askApo('可疑消息题，小朋友选了："'+o.t+'"（'+(o.k==='right'?'答对了':'需引导')+'）。请点出这条消息的三个危险信号：标题太耸动、催人快转"删前必看"、没有说是谁发现的（没来源），并引出"那到底怎么查真假呢"',
+             o.fb+' 那……到底怎么查它是真是假呢？咱们学侦探三步！');
+      setTimeout(function(){$('reflect').style.display='block';$('reflect').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});},1000);
+    };
+    box2.appendChild(b);
+  });
+
+  // ---- STEP 3: labSort (tap-to-order, lateral reading) ----
+  // 正确顺序：先别急着信 → 查来源是谁 → 到另外两处对一对
+  var STEPS=[
+    {id:'A',t:'先别急着信，也先别转出去',order:0},
+    {id:'B',t:'查一查：它最早从哪来、是谁说的',order:1},
+    {id:'C',t:'再打开另外两个地方，对一对说法一样吗',order:2}
+  ];
+  // 打乱展示顺序（固定顺序，不用随机以保证可复现）
+  var SHOW=[STEPS[2],STEPS[0],STEPS[1]];
+  var placed=[null,null,null]; // slot -> step
+  var pool=$('pool');
+  SHOW.forEach(function(s){
+    var b=document.createElement('button');b.className='step-card';b.dataset.id=s.id;
+    b.innerHTML='<span class="badge">?</span><span>'+s.t+'</span>';
+    b.onclick=function(){ if(sorted)return; placeStep(s,b); };
+    pool.appendChild(b);
+  });
+  function nextSlot(){for(var i=0;i<3;i++){if(!placed[i])return i;}return -1;}
+  function placeStep(s,btn){
+    var i=nextSlot();if(i<0)return;
+    placed[i]=s;btn.classList.add('used');btn.querySelector('.badge').textContent=(i+1);
+    var slot=document.querySelector('.slot[data-i="'+i+'"]');
+    slot.className='slot filled';slot.innerHTML='<b>'+(i+1)+'.</b> '+s.t;
+    slot.onclick=function(){ if(sorted)return; removeStep(i); };
+    $('checkBtn').disabled=nextSlot()!==-1;
+    $('sortmsg').textContent='';
+  }
+  function removeStep(i){
+    var s=placed[i];if(!s)return;placed[i]=null;
+    var slot=document.querySelector('.slot[data-i="'+i+'"]');
+    slot.className='slot';slot.textContent='第 '+(i+1)+' 步';slot.onclick=null;
+    var btn=document.querySelector('.step-card[data-id="'+s.id+'"]');
+    btn.classList.remove('used');btn.querySelector('.badge').textContent='?';
+    // 若中间空出，压缩后面的排位，保持从左到右填充
+    var seq=placed.filter(Boolean);placed=[null,null,null];
+    document.querySelectorAll('.slot').forEach(function(sl){sl.className='slot';sl.textContent='第 '+(parseInt(sl.dataset.i)+1)+' 步';sl.onclick=null;});
+    document.querySelectorAll('.step-card').forEach(function(b){b.classList.remove('used');b.querySelector('.badge').textContent='?';});
+    seq.forEach(function(st){var bb=document.querySelector('.step-card[data-id="'+st.id+'"]');placeStep(st,bb);});
+    $('checkBtn').disabled=nextSlot()!==-1;
+  }
+  $('checkBtn').onclick=function(){
+    if(sorted)return;
+    var right=placed.every(function(s,i){return s&&s.order===i;});
+    if(right){
+      sorted=true;$('checkBtn').style.display='none';
+      $('sortmsg').className='sortmsg ok';$('sortmsg').textContent='✓ 完全正确！这就是侦探的「横向核查」。';
+      askApo('小朋友把横向核查三步排对了：①先别急着信 ②查它从哪来是谁说的 ③到另外两处对一对。表扬他，并用一句话总结心智桩"别只信一处，横着查一查"',
+             '结案！你把三步排对了——别急着信、查来源、再到另外两处对一对。记住：别只信一处，横着查一查！');
+      setTimeout(finish,1500);
+    }else{
+      $('sortmsg').className='sortmsg warm';$('sortmsg').textContent='顺序还差一点～ 想想：查真假，第一件事该做什么？';
+      askApo('小朋友把横向核查三步排错了顺序。温柔提示他：第一步应该是"先别急着信、别转"，然后才是查来源、再对比其它地方',
+             '差一点点～ 侦探的第一件事，是先别急着信、也别转；然后才查它从哪来，再到别处对一对。再试试？');
+    }
+  };
+
+  function finish(){
+    if(!(s1done&&s2done&&sorted))return;
+    try{
+      var h=JSON.parse(localStorage.getItem('ai4k12_home')||'{}');
+      h.xp=(h.xp||0)+15;h.done=h.done||[];
+      if(h.done.indexOf('探9')<0)h.done.push('探9');
+      localStorage.setItem('ai4k12_home',JSON.stringify(h));
+    }catch(e){}
+    $('done').classList.add('show');
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目总纲 · 从命名到白皮书 · 小博的AI素养课</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{
+    --font:"PingFang SC","MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --bg:#fafaff;--card:#ffffff;--subtle:#f0eff4;--line:#d9d8df;
+    --ink:#241c2f;--ink-2:#5b5464;--ink-dim:#928d99;
+    --brand:#3b5bdb;--brand-d:#2846b0;--accent:#ff5f1f;--accent-d:#e24c10;--deep:#241c2f;
+    --purple:#9b6cf0;--amber:#f5a623;--blue:#4d7cf0;--green:#4cc06a;--magenta:#c556ac;--sky:#36c4ff;
+    --r-xl:26px;--r-lg:20px;--r-md:14px;--r-sm:9px;--r-pill:999px;
+    --sh:0 12px 34px rgba(36,28,47,.12);--sh-sm:0 3px 12px rgba(36,28,47,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.6}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 22px}
+  code{background:var(--subtle);color:var(--ink-2);padding:1px 6px;border-radius:5px;font-size:.85em}
+  a{color:var(--brand-d)}
+  .hero{background:var(--deep);color:#eae8ef;padding:52px 0 44px}
+  .hero .wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+  .apo-podium{display:inline-grid;place-items:center;padding:10px 14px 6px;border-radius:24px;
+    background:radial-gradient(120% 92% at 50% 20%,#ffffff,#ece9f2);
+    box-shadow:0 16px 34px rgba(0,0,0,.30),inset 0 0 0 1px rgba(255,255,255,.65)}
+  .eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--brand)}
+  .hero h1{font-size:clamp(24px,5vw,36px);margin:12px 0 10px;color:#fff;letter-spacing:-.02em}
+  .hero p{color:#b9b4c6;max-width:560px;margin:0;font-size:15px}
+  .nav{position:sticky;top:0;z-index:20;background:rgba(250,250,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;gap:3px;align-items:center;height:52px;overflow-x:auto}
+  .nav a{text-decoration:none;color:var(--ink-2);font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:var(--r-pill);white-space:nowrap}
+  .nav a:hover{color:var(--brand-d);background:var(--subtle)}
+  section{padding:42px 0;border-bottom:1px solid var(--line)}
+  .num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;font-weight:900;font-size:15px;margin-right:10px;vertical-align:2px}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--brand-d);text-transform:uppercase}
+  h2{font-size:23px;margin:6px 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--ink-2);max-width:800px;margin:0 0 20px;font-size:14.5px}
+  .status{font-size:11.5px;font-weight:800;border-radius:var(--r-pill);padding:3px 11px;margin-left:8px;vertical-align:3px}
+  .st-done{background:#eafaf0;color:#2f8a4c;border:1px solid #bfe6c9}
+  .st-todo{background:#fff5ef;color:var(--brand-d);border:1px solid #ffd9c5}
+  .st-part{background:#eef3ff;color:var(--blue);border:1px solid #cbd9ff}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .cardb{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 17px;box-shadow:var(--sh-sm)}
+  .cardb h4{margin:0 0 6px;font-size:14.5px;display:flex;align-items:center;gap:8px}
+  .cardb h4 .d{width:10px;height:10px;border-radius:50%;flex:none}
+  .cardb p{margin:0;font-size:12.5px;color:var(--ink-2)}
+  .cardb ul{margin:6px 0 0;padding-left:17px;font-size:12.5px;color:var(--ink-2)}.cardb li{margin:4px 0}
+
+  /* home IA stack */
+  .stack{display:flex;flex-direction:column;gap:8px}
+  .slab{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:11px 15px;box-shadow:var(--sh-sm)}
+  .slab .tag{font-size:10.5px;font-weight:800;color:#fff;border-radius:var(--r-pill);padding:2px 9px;flex:none}
+  .slab b{font-size:13.5px}.slab small{color:var(--ink-dim);font-size:12px}
+  .slab .meta{margin-left:auto;font-size:11.5px;color:var(--ink-dim);text-align:right}
+
+  /* journey */
+  .flow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+  .fstep{flex:1;min-width:120px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:12px;box-shadow:var(--sh-sm);position:relative}
+  .fstep .n{font-size:10.5px;font-weight:800;color:var(--ink-dim)}
+  .fstep b{font-size:13px;display:block;margin-top:2px}
+  .fstep p{margin:4px 0 0;font-size:11.5px;color:var(--ink-2)}
+  .fstep.aha{border-color:var(--brand);background:#fff5ef}
+  .fstep.aha b{color:var(--brand-d)}
+  .persona{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+
+  /* course framework template */
+  .tmpl{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--sh-sm)}
+  .tmpl .row{display:flex;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line);font-size:13px}
+  .tmpl .row:last-child{border-bottom:none}
+  .tmpl .row .f{width:120px;flex:none;font-weight:800;color:var(--ink-2);font-size:12.5px}
+  .tmpl .row .v{color:var(--ink-2);font-size:12.5px}
+  .tmpl .row.src{background:#fff5ef}
+  .tmpl .row.src .f{color:var(--brand-d)}
+
+  /* citation chips */
+  .srcs{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .srcchip{font-size:11.5px;font-weight:700;border-radius:var(--r-pill);padding:4px 11px;border:1px solid var(--line);background:#fff;color:var(--ink-2)}
+  .srcchip b{color:var(--ink)}
+  .citebox{background:var(--card);border:1px dashed var(--line);border-radius:var(--r-md);padding:13px 16px;font-size:12.5px;color:var(--ink-2);margin-top:12px}
+  .citebox .lbl{font-size:10.5px;font-weight:800;color:var(--brand-d);text-transform:uppercase;letter-spacing:.06em}
+
+  /* whitepaper toc */
+  .toc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .toc .ti{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;box-shadow:var(--sh-sm);font-size:13px}
+  .toc .ti b{display:block;font-size:13.5px}
+  .toc .ti small{color:var(--ink-dim);font-size:11.5px}
+
+  /* roadmap */
+  .road{display:flex;flex-direction:column;gap:8px}
+  .ritem{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:11px 15px;box-shadow:var(--sh-sm);font-size:13.5px}
+  .ritem .n{width:24px;height:24px;border-radius:50%;background:var(--deep);color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center;flex:none}
+  .ritem .s{margin-left:auto;font-size:11px;font-weight:800;border-radius:var(--r-pill);padding:2px 9px}
+
+  .redline{background:#fff5ef;border:1px solid #ffd9c5;border-radius:var(--r-md);padding:13px 16px;font-size:13px;margin-top:14px;color:var(--ink-2)}
+  .redline b{color:var(--brand-d)}
+  footer{padding:30px 0 60px;color:var(--ink-dim);font-size:12px}
+  @media(max-width:800px){.grid2,.grid3,.persona,.toc{grid-template-columns:1fr}.tmpl .row{flex-direction:column;gap:3px}.tmpl .row .f{width:auto}}
+</style>
+</head>
+<body>
+
+<div class="hero"><div class="wrap">
+  <span class="apo-podium"><span data-apo="present" data-size="116"></span></span>
+  <div>
+    <div class="eyebrow">项目规划 · 总纲</div>
+    <h1>从命名到白皮书：小博的AI素养课 · 项目总纲</h1>
+    <p>一次把「叫什么、主页长什么样、体验守什么、用户怎么走、课程地图、每门课的框架、借鉴谁、上架发什么」全部定义清楚，作为开发与白皮书的统一依据。</p>
+  </div>
+</div></div>
+
+<div class="nav"><div class="wrap">
+  <a href="home.html" style="font-weight:800">← 首页</a>
+  <a href="#name">0 命名</a>
+  <a href="#home">1 主页</a>
+  <a href="#ux">2 体验</a>
+  <a href="#journey">3 旅程</a>
+  <a href="#map">4 课程地图</a>
+  <a href="#framework">5 课程架构</a>
+  <a href="#cite">6 借鉴出处</a>
+  <a href="#paper">7 白皮书</a>
+  <a href="#road">落地顺序</a>
+</div></div>
+
+<!-- 0 naming -->
+<section id="name"><div class="wrap">
+  <div class="kicker">角色</div>
+  <h2><span class="num">0</span>命名：小博<span class="status st-done">已定 · 已全站生效</span></h2>
+  <p class="sub">吉祥物由「阿波」更名为 <b>小博</b>（Xiǎo Bó）——「博」呼应它的博士帽与「博学」，亲切好记、6–18 岁通用、保持中立不涉校名。一只戴博士帽的猫头鹰向导，5 种全身姿态 + 6 种表情，走 <a href="mascot-system.html">吉祥物设计系统</a>；名字已在主页、课程、AI 导师人设中统一。</p>
+</div></section>
+
+<!-- 1 home -->
+<section id="home"><div class="wrap">
+  <div class="kicker">入口</div>
+  <h2><span class="num">1</span>主页 · 信息架构<span class="status st-part">待按此重建</span></h2>
+  <p class="sub">原则：<b>无登录即玩、首屏 3 秒进入价值、一屏一件事</b>。自上而下的模块顺序：</p>
+  <div class="stack">
+    <div class="slab"><span class="tag" style="background:var(--deep)">顶栏</span><b>小博标 + 导航 + 进度/开始</b><span class="meta">常驻</span></div>
+    <div class="slab"><span class="tag" style="background:var(--brand)">首屏 Hero</span><div><b>小博挥手 + 一句话价值主张</b><br><small>主 CTA「开始探索」· 次「测测我的 AI 相处力」</small></div><span class="meta">wave</span></div>
+    <div class="slab"><span class="tag" style="background:var(--amber)">学段入口</span><div><b>四学段卡片（选你的年龄）</b><br><small>启蒙 / 探索 / 进阶 / 思辨 → 进课程地图</small></div><span class="meta">→ learn</span></div>
+    <div class="slab"><span class="tag" style="background:var(--green)">继续学习</span><div><b>进度 / 继续闯关 / 今日目标</b><br><small>读本地进度，回访者一键继续</small></div><span class="meta">本地态</span></div>
+    <div class="slab"><span class="tag" style="background:var(--purple)">为什么学</span><div><b>素养三维：懂原理 · 会判断 · 善使用</b><br><small>一句话讲清「不是编程，是素养」</small></div></div>
+    <div class="slab"><span class="tag" style="background:var(--blue)">课程亮点</span><div><b>差异化尖刀</b><br><small>让 AI 当场偏心 / 胡说 / 造假的可玩片段</small></div></div>
+    <div class="slab"><span class="tag" style="background:var(--magenta)">共建众创</span><div><b>上传/共创选题</b><br><small>公益共建，教师家长可贡献</small></div></div>
+    <div class="slab"><span class="tag" style="background:var(--ink-dim)">关于 · 公益</span><div><b>定位 · 国际对标 · 来源致谢 · 联系</b></div><span class="meta">→ 白皮书</span></div>
+  </div>
+</div></section>
+
+<!-- 2 UX -->
+<section id="ux"><div class="wrap">
+  <div class="kicker">体验准则</div>
+  <h2><span class="num">2</span>用户体验 · 七条原则<span class="status st-done">已成文</span></h2>
+  <p class="sub">这七条是所有页面/课程的底线，也是白皮书「设计理念」章的底稿。</p>
+  <div class="grid2">
+    <div class="cardb"><h4><span class="d" style="background:var(--brand)"></span>动手才算数</h4><p>核心是可拨弄模型，不是看视频。自己点、拖、试，亲手发现。</p></div>
+    <div class="cardb"><h4><span class="d" style="background:var(--green)"></span>不吓唬</h4><p>错误用暖琥珀、永不刺眼红；小博只鼓励不否定。儿童安全优先。</p></div>
+    <div class="cardb"><h4><span class="d" style="background:var(--blue)"></span>无登录 · 离线优先</h4><p>打开即玩，进度存本地；数据最小化，不采集儿童信息。</p></div>
+    <div class="cardb"><h4><span class="d" style="background:var(--purple)"></span>素养可见</h4><p>懂原理 / 会判断 / 善使用 实时点亮，成长看得见。</p></div>
+    <div class="cardb"><h4><span class="d" style="background:var(--amber)"></span>直觉先于术语</h4><p>先玩会、再给词；术语「双段」——小白话 + 进阶说法。</p></div>
+    <div class="cardb"><h4><span class="d" style="background:var(--magenta)"></span>一致的外壳</h4><p>统一顶栏 / 小博 / 多邻国式按钮；两种模式一套视觉。</p></div>
+    <div class="cardb" style="grid-column:1/-1"><h4><span class="d" style="background:var(--sky)"></span>无障碍与包容</h4><p>尊重 reduce-motion、支持小博语音朗读（识字少）、大点击区、色盲友好——覆盖 6 岁到 18 岁的能力差异。</p></div>
+  </div>
+</div></section>
+
+<!-- 3 journey -->
+<section id="journey"><div class="wrap">
+  <div class="kicker">路径</div>
+  <h2><span class="num">3</span>用户旅程 · 主路径 + 三视角<span class="status st-done">已成文</span></h2>
+  <p class="sub">一个陌生访客，如何一步步变成「懂判用」的小公民：</p>
+  <div class="flow">
+    <div class="fstep"><span class="n">01</span><b>到达</b><p>首页 3 秒读懂价值</p></div>
+    <div class="fstep"><span class="n">02</span><b>测评</b><p>免注册「AI 相处力」自测</p></div>
+    <div class="fstep"><span class="n">03</span><b>选学段</b><p>按年龄进课程地图</p></div>
+    <div class="fstep aha"><span class="n">04</span><b>闯关一节</b><p>引→玩→判→记→奖<br>亲手让 AI 偏心/胡说（aha）</p></div>
+    <div class="fstep"><span class="n">05</span><b>点亮</b><p>素养 +1 / 得徽章</p></div>
+    <div class="fstep"><span class="n">06</span><b>继续 · 分享</b><p>连续闯关 / 成长画像</p></div>
+  </div>
+  <div class="persona">
+    <div class="cardb"><h4><span class="d" style="background:var(--green)"></span>学生</h4><p>玩 → 懂 → 判 → 用；徽章与连续天数激励，愿意一节接一节。</p></div>
+    <div class="cardb"><h4><span class="d" style="background:var(--blue)"></span>家长</h4><p>看孩子学什么、放心（不编程、不刷屏、儿童安全）、拿到素养报告。</p></div>
+    <div class="cardb"><h4><span class="d" style="background:var(--purple)"></span>教师</h4><p>一节即一课/一份 PPT，进校可用；来源可查、对标权威。</p></div>
+  </div>
+  <div class="redline"><b>关键时刻（Aha）</b>：让孩子<b>亲手</b>把 AI 训偏心、逗它胡说、识破 AI 假图的那一下——这是全旅程的记忆锚，也是区别于「看视频科普」的根本。</div>
+</div></section>
+
+<!-- 4 map -->
+<section id="map"><div class="wrap">
+  <div class="kicker">导航</div>
+  <h2><span class="num">4</span>课程地图<span class="status st-done">已有实例 learn.html</span></h2>
+  <p class="sub">定义 = <b>四学段 × 五幕探险站 × 小节闯关路径</b>。多邻国式蜿蜒路径，节点三态（已通关 / 可开始 / 即将开放）+ 门控 + 进度 + 小博陪伴。已实现为 <a href="learn.html">learn.html</a>，后续接管为浏览模式主入口。</p>
+  <div class="grid3">
+    <div class="cardb"><h4>纵：四学段</h4><p>启蒙 6–9 / 探索 9–12 / 进阶 12–15 / 思辨 15–18，切换即换整段地图。</p></div>
+    <div class="cardb"><h4>横：五幕站</h4><p>序 · 懂原理 · 会判断 · 善使用 · 社会未来，每站一个大问题。</p></div>
+    <div class="cardb"><h4>点：小节</h4><p>路径上的可玩节点，一节 = 一个可拨弄模型（3–6 分钟）。</p></div>
+  </div>
+</div></section>
+
+<!-- 5 course framework -->
+<section id="framework"><div class="wrap">
+  <div class="kicker">每门课的框架</div>
+  <h2><span class="num">5</span>课程架构页 · 一节课的标准模板<span class="status st-todo">待建页面</span></h2>
+  <p class="sub">「每个课程的框架」= 一张固定字段的模板，任何选题都按它填。它既是学生看到的一节，也是教师 PPT、家长报告的同一份源（一压千面）。<b>其中「借鉴出处」是固定的一栏。</b></p>
+  <div class="tmpl">
+    <div class="row"><span class="f">封面</span><span class="v">名称 · 学段 · 时长 · 心智桩 · 素养维标</span></div>
+    <div class="row"><span class="f">学习目标</span><span class="v">一句话，孩子读得懂</span></div>
+    <div class="row"><span class="f">小博开场</span><span class="v">钩子台词（mimo 实时，可回退脚本）</span></div>
+    <div class="row"><span class="f">可拨弄模型</span><span class="v">beats[]，只用白名单组件 labTrainer/labReveal/labSlider…</span></div>
+    <div class="row"><span class="f">素养判定</span><span class="v">labChoice / labSort，温柔反馈</span></div>
+    <div class="row"><span class="f">心智桩 + 术语</span><span class="v">一句话记忆锚 + 术语双段（小白话 / 进阶）</span></div>
+    <div class="row"><span class="f">奖励</span><span class="v">XP · 金币 · 素养 +1</span></div>
+    <div class="row src"><span class="f">★ 借鉴出处</span><span class="v">本节参考的框架与具体课程 + 用法（见第 6 节）</span></div>
+    <div class="row"><span class="f">一压千面</span><span class="v">同一 JSON → 学生课 / 教师 PPT / 家长报告</span></div>
+  </div>
+  <div class="redline">承接已有的原子化 JSON schema（<a href="design/content-production.md">content-production.md</a>）与 <a href="course-structure.html">课程结构</a>，本节把「借鉴出处」正式升级为模板必填字段。</div>
+</div></section>
+
+<!-- 6 citation -->
+<section id="cite"><div class="wrap">
+  <div class="kicker">诚实 · 致谢</div>
+  <h2><span class="num">6</span>借鉴出处备注 · 引用系统<span class="status st-todo">待落地</span></h2>
+  <p class="sub">凡借鉴了外部课程，都在课程里标注——这是学术诚实，也是白皮书「国际对标」的实据。三个层次：</p>
+  <div class="grid3">
+    <div class="cardb"><h4>① 节内角标</h4><p>每节课页脚固定「本节借鉴」：来源框架 + 具体课程 + 我们怎么改编/下放。</p></div>
+    <div class="cardb"><h4>② 来源标签体系</h4><p>统一标签，可筛可查：</p>
+      <div class="srcs">
+        <span class="srcchip"><b>DoAI</b> MIT</span><span class="srcchip"><b>CRAFT</b> Stanford</span><span class="srcchip"><b>AI4K12</b></span>
+        <span class="srcchip"><b>ExpAI</b> DeepMind×RPi</span><span class="srcchip"><b>CommonSense</b></span><span class="srcchip"><b>自研</b></span>
+      </div>
+    </div>
+    <div class="cardb"><h4>③ 致谢总页</h4><p>一页「课程来源与致谢」：列全部框架、许可（如 CC）、以及我们的原创部分。</p></div>
+  </div>
+  <div class="citebox">
+    <div class="lbl">节内角标 · 样例（探9 假信息小侦探）</div>
+    本节「横向核查三步」借鉴 <b>Stanford CRAFT</b>《How to fact-check AI search results》(lateral reading)，并<b>下放</b>为小学高年级的可玩版；「识破 AI 假图」参考 <b>Common Sense</b> 媒介素养课。原创：小侦探叙事、破绽线索、labSort 交互。
+  </div>
+</div></section>
+
+<!-- 7 whitepaper -->
+<section id="paper"><div class="wrap">
+  <div class="kicker">上架同发</div>
+  <h2><span class="num">7</span>产品白皮书<span class="status st-todo">上架时发布</span></h2>
+  <p class="sub">上架同时发布一篇产品白皮书（兼可改写为文章 / 教育类论文）。已有的调研、选题库、蓝图即底稿。拟目录：</p>
+  <div class="toc">
+    <div class="ti"><b>一 · 引言：为什么</b><small>生成式 AI 时代，K12 缺的是素养不是编程</small></div>
+    <div class="ti"><b>二 · 定位与人群</b><small>公益、四学段、素养三维、非编程</small></div>
+    <div class="ti"><b>三 · 理论依据</b><small>AI4K12 五大理念 · 国际对标 · 皮亚杰 · 我们的深度调研</small></div>
+    <div class="ti"><b>四 · 课程体系</b><small>五幕 × 四学段矩阵 · 66 选题 · 差异化尖刀</small></div>
+    <div class="ti"><b>五 · 产品与技术</b><small>可拨弄模型 · 小博 AI 导师 · 离线优先 · 一压千面</small></div>
+    <div class="ti"><b>六 · 公益与共建</b><small>免费、数据最小化、众创、进校</small></div>
+    <div class="ti"><b>七 · 评估与展望</b><small>素养自测、成长画像、路线图</small></div>
+    <div class="ti"><b>八 · 致谢与引用</b><small>国际框架致谢 + 参考文献（承第 6 节）</small></div>
+  </div>
+  <div class="redline"><b>形态</b>：中文白皮书（网页 + PDF）+ 英文摘要（abstract）；可作为发布文章、或投递教育科技会议/期刊的雏形。</div>
+</div></section>
+
+<!-- roadmap -->
+<section id="road"><div class="wrap">
+  <div class="kicker">执行</div>
+  <h2>落地顺序</h2>
+  <div class="road">
+    <div class="ritem"><span class="n">0</span>吉祥物改名「小博」+ 全站生效 + 导师人设 <span class="s st-done" style="background:#eafaf0;color:#2f8a4c">已完成</span></div>
+    <div class="ritem"><span class="n">1</span>按新 IA 重建主页（小博 wave hero + 四学段入口 + 继续学习）<span class="s st-todo" style="background:#fff5ef;color:var(--brand-d)">下一步</span></div>
+    <div class="ritem"><span class="n">2</span>课程架构页（一节课模板 + 借鉴出处必填栏）<span class="s st-todo" style="background:#fff5ef;color:var(--brand-d)">待做</span></div>
+    <div class="ritem"><span class="n">3</span>引用系统：节内角标 + 「来源与致谢」总页<span class="s st-todo" style="background:#fff5ef;color:var(--brand-d)">待做</span></div>
+    <div class="ritem"><span class="n">4</span>把三节现有课接入小博表情 + 两栏学习模式外壳<span class="s st-part" style="background:#eef3ff;color:var(--blue)">进行中规划</span></div>
+    <div class="ritem"><span class="n">5</span>产品白皮书（上架同发）<span class="s st-todo" style="background:#fff5ef;color:var(--brand-d)">上架前</span></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  关联：<a href="mascot-system.html">吉祥物系统</a> · <a href="course-layout.html">课程布局</a> · <a href="course-structure.html">课程结构</a> · <a href="learn.html">课程地图</a> · <a href="topic-bank.html">选题总库</a> · <a href="blueprint.html">课程蓝图</a>
+</div></footer>
+
+<script src="assets/mascot/apo-mascot.js"></script>
+</body>
+</html>

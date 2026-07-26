@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图标体系 · 小博的AI素养课</title>
+<style>
+  :root{
+    --font:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --bg:#fafaff;--card:#ffffff;--subtle:#f0eff4;--line:#d9d8df;
+    --ink:#241c2f;--ink-2:#4f4859;--ink-dim:#87828f;
+    --brand:#ff5f1f;--brand-d:#e24c10;--deep:#241c2f;--blue:#4c6af1;--green:#62c857;--purple:#9046ff;--amber:#ffb73e;
+    --r-lg:18px;--r-md:12px;--r-pill:999px;--sh-sm:0 3px 12px rgba(36,28,47,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.6}
+  a{color:var(--brand-d)}
+  code{background:var(--subtle);color:var(--ink-2);padding:1px 6px;border-radius:5px;font-size:.85em}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+  .hero{background:var(--deep);color:#eae8ef;padding:50px 0}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--brand)}
+  .hero h1{font-size:clamp(25px,5vw,38px);margin:12px 0 8px;color:#fff;letter-spacing:-.02em}
+  .hero p{color:#b9b4c6;max-width:640px;margin:0;font-size:15px}
+  section{padding:44px 0;border-bottom:1px solid var(--line)}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--brand-d);text-transform:uppercase}
+  h2{font-size:23px;margin:8px 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--ink-2);max-width:780px;margin:0 0 22px;font-size:14.5px}
+  h3{font-size:12px;margin:26px 0 12px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.1em;font-weight:800}
+
+  .ico{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+  .princ{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .pc{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px;box-shadow:var(--sh-sm)}
+  .pc b{font-size:14px}.pc p{margin:6px 0 0;font-size:12.5px;color:var(--ink-2)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:12px}
+  .cell{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 8px 12px;text-align:center;box-shadow:var(--sh-sm)}
+  .cell .box{display:grid;place-items:center;height:34px;color:var(--ink)}
+  .cell .box .ico{width:28px;height:28px}
+  .cell b{display:block;margin-top:9px;font-size:12.5px}
+  .cell small{color:var(--ink-dim);font-size:10.5px}
+
+  /* usage */
+  .usebar{display:flex;justify-content:space-around;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:12px;box-shadow:var(--sh-sm);max-width:360px}
+  .usebar .it{text-align:center;font-size:10.5px;color:var(--ink-dim);font-weight:700}
+  .usebar .it .ico{width:24px;height:24px;margin:0 auto 3px}
+  .usebar .it.on{color:var(--brand-d)}
+  .colors{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+  .colors .ico{width:30px;height:30px}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--brand);color:#fff;font-weight:800;font-size:15px;padding:11px 20px;border-radius:var(--r-pill);border:none;box-shadow:0 8px 18px rgba(255,95,31,.28)}
+  .btn .ico{width:20px;height:20px;stroke-width:2.4}
+  .chapdot{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff}
+  .chapdot .ico{width:20px;height:20px}
+  footer{padding:34px 0 48px;text-align:center;color:var(--ink-dim);font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- ICON DEFS -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- 导航 -->
+  <symbol id="i-explore" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4 L13.2 13.2 L8.4 15.6 L10.8 10.8 Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 L3.5 6 V20 L9 18 L15 20 L20.5 18 V4 L15 6 Z"/><path d="M9 4 V18"/><path d="M15 6 V20"/></symbol>
+  <symbol id="i-badge" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M8.4 12.6 L7 21 L12 18 L17 21 L15.6 12.6"/></symbol>
+  <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 20 C5.5 16 8.5 14 12 14 C15.5 14 18.5 16 18.5 20"/></symbol>
+  <!-- 品牌 -->
+  <symbol id="i-apo" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="5"/><rect x="8.5" y="10" width="2" height="4" rx="1" fill="currentColor" stroke="none"/><rect x="13.5" y="10" width="2" height="4" rx="1" fill="currentColor" stroke="none"/></symbol>
+  <!-- 动作 -->
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5 L18.5 12 L8 18.5 Z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12 C20 15.3 16.4 18 12 18 C10.9 18 9.8 17.8 8.8 17.5 L4 19 L5.4 15.2 C4.5 14.3 4 13.2 4 12 C4 8.7 7.6 6 12 6 C16.4 6 20 8.7 20 12 Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 L10 17.5 L19 7"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M19.5 12 A7.5 7.5 0 1 1 16.8 6.4"/><path d="M17.5 3 V7 H13.5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8 10.5 V8 A4 4 0 0 1 16 8 V10.5"/></symbol>
+  <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M9 5 L16 12 L9 19"/></symbol>
+  <symbol id="i-arrow-l" viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15 L20 20"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5 V5 M12 19 V21.5 M2.5 12 H5 M19 12 H21.5 M5.2 5.2 L7 7 M17 17 L18.8 18.8 M18.8 5.2 L17 7 M7 17 L5.2 18.8"/></symbol>
+  <!-- 状态/奖励 -->
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5 L14.7 9 L20.5 9.8 L16.3 14 L17.3 20 L12 17.1 L6.7 20 L7.7 14 L3.5 9.8 L9.3 9 Z"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.5 V15.5 M9.7 10 H13.2 A1.8 1.8 0 0 1 13.2 13.5 H9.7"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 16.5 C7 15.3 5.8 13.3 5.8 11 A6.2 6.2 0 0 1 18.2 11 C18.2 13.3 17 15.3 15 16.5"/><path d="M9.5 19 H14.5"/><path d="M10.2 21.5 H13.8"/></symbol>
+  <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3 C12.6 8 13 9.4 18 10 C13 10.6 12.6 12 12 17 C11.4 12 11 10.6 6 10 C11 9.4 11.4 8 12 3 Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5 H7 L12 5.5 V18.5 L7 14.5 H4 Z"/><path d="M15.5 9 A4 4 0 0 1 15.5 15"/></symbol>
+  <!-- 章节主题 -->
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12 C4.5 7.5 8 5.5 12 5.5 C16 5.5 19.5 7.5 21.5 12 C19.5 16.5 16 18.5 12 18.5 C8 18.5 4.5 16.5 2.5 12 Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6 C10 4.6 6.5 4.6 4.5 5 V18 C6.5 17.6 10 17.6 12 19 C14 17.6 17.5 17.6 19.5 18 V5 C17.5 4.6 14 4.6 12 6 Z"/><path d="M12 6 V19"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4 V20"/><path d="M6.5 20 H17.5"/><path d="M4 8 H20"/><path d="M4 8 L2.2 12.8 A2.4 2.4 0 0 0 5.8 12.8 Z"/><path d="M20 8 L18.2 12.8 A2.4 2.4 0 0 0 21.8 12.8 Z"/><circle cx="12" cy="5" r="1.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-question" viewBox="0 0 24 24"><path d="M9 9 A3 3 0 1 1 12 12.5 V14"/><circle cx="12" cy="17.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="9"/></symbol>
+  <symbol id="i-robot" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8 V5"/><circle cx="12" cy="4" r="1.3" fill="currentColor" stroke="none"/><circle cx="9.5" cy="13" r="1.2" fill="currentColor" stroke="none"/><circle cx="14.5" cy="13" r="1.2" fill="currentColor" stroke="none"/><path d="M2.5 12 V15 M21.5 12 V15"/></symbol>
+</svg>
+
+<header class="hero"><div class="wrap">
+  <span class="eyebrow">Icon System</span>
+  <h1>图标体系</h1>
+  <p>一套统一的自绘图标，替换零散 emoji，带自身品牌感——圆润呼应小博的屏幕脸，用 <code>currentColor</code> 可染任意品牌色。</p>
+</div></header>
+
+<section><div class="wrap">
+  <div class="kicker">Principles</div><h2>设计原则</h2>
+  <div class="princ">
+    <div class="pc"><b>24 网格 · 2px 描边</b><p>统一 24×24 视图、2px 描边、圆头圆角，线条为主。</p></div>
+    <div class="pc"><b>圆润 · 呼应小博</b><p>圆角、圆头，跟小博的圆角方屏幕脸同一家族。</p></div>
+    <div class="pc"><b>currentColor 可染色</b><p>图标继承文字色，一套图标染墨紫/橙/任意撞色。</p></div>
+    <div class="pc"><b>少 emoji · 有品牌感</b><p>产品里用这套图标，不用系统 emoji，风格才统一。</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker">Library</div><h2>图标库</h2>
+  <h3>导航 & 品牌</h3><div class="grid" id="g-nav"></div>
+  <h3>动作 & 界面</h3><div class="grid" id="g-act"></div>
+  <h3>状态 & 奖励</h3><div class="grid" id="g-state"></div>
+  <h3>章节主题（六大站）</h3><div class="grid" id="g-chap"></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker">Usage</div><h2>用法示例</h2>
+  <h3>底部导航（染墨紫/橙）</h3>
+  <div class="usebar">
+    <div class="it on"><svg class="ico"><use href="#i-explore"/></svg>探险</div>
+    <div class="it"><svg class="ico"><use href="#i-map"/></svg>地图</div>
+    <div class="it"><svg class="ico"><use href="#i-badge"/></svg>徽章</div>
+    <div class="it"><svg class="ico"><use href="#i-profile"/></svg>我的</div>
+  </div>
+  <h3>同一图标染不同品牌色</h3>
+  <div class="colors">
+    <span style="color:var(--ink)"><svg class="ico"><use href="#i-star"/></svg></span>
+    <span style="color:var(--brand)"><svg class="ico"><use href="#i-star"/></svg></span>
+    <span style="color:var(--blue)"><svg class="ico"><use href="#i-star"/></svg></span>
+    <span style="color:var(--green)"><svg class="ico"><use href="#i-star"/></svg></span>
+    <span style="color:var(--purple)"><svg class="ico"><use href="#i-star"/></svg></span>
+  </div>
+  <h3>按钮内 & 章节圆点</h3>
+  <div class="colors" style="margin-top:8px">
+    <button class="btn"><svg class="ico"><use href="#i-play"/></svg>开始探险</button>
+    <button class="btn" style="background:var(--deep);box-shadow:none"><svg class="ico"><use href="#i-chat"/></svg>问小博</button>
+    <span class="chapdot" style="background:#182a83"><svg class="ico"><use href="#i-eye"/></svg></span>
+    <span class="chapdot" style="background:#1c5517"><svg class="ico"><use href="#i-chat"/></svg></span>
+    <span class="chapdot" style="background:#830c22"><svg class="ico"><use href="#i-scale"/></svg></span>
+  </div>
+</div></section>
+
+<footer>图标体系 · 小博的AI素养课设计系统 · <a href="https://ai4k12.yongle.school/design-system.html">设计系统</a> · <a href="https://ai4k12.yongle.school/home.html">首页</a></footer>
+
+<script>
+(function(){
+  function cells(id,arr){
+    document.getElementById(id).innerHTML=arr.map(function(x){
+      return '<div class="cell"><div class="box"><svg class="ico"><use href="#i-'+x[0]+'"/></svg></div><b>'+x[1]+'</b><small>i-'+x[0]+'</small></div>';
+    }).join('');
+  }
+  cells('g-nav',[['explore','探险'],['map','地图'],['badge','徽章'],['profile','我的'],['apo','小博']]);
+  cells('g-act',[['play','开始/继续'],['chat','问小博'],['check','完成/对'],['retry','重试'],['lock','未解锁'],['arrow-r','前进'],['arrow-l','返回'],['search','搜索'],['gear','设置'],['speaker','语音']]);
+  cells('g-state',[['star','XP/星'],['coin','金币'],['bulb','想法/提示'],['sparkle','庆祝/新']]);
+  cells('g-chap',[['question','序·什么是AI'],['eye','看·感知'],['book','学·学习'],['chat','说·语言'],['robot','做·Agent'],['scale','信·伦理']]);
+})();
+</script>
+</body>
+</html>

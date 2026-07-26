@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>深色面色带对比 · 选一个更现代的墨绿</title>
+<style>
+  :root{
+    --font:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --bg:#f7f4ef;--card:#fff;--line:#ece5da;--ink:#241d16;--ink-2:#5f5346;--ink-dim:#a99e8f;
+    --brand:#ef6f3c;--brand-d:#d8552a;--butter:#efce7b;--blueberry:#52a5ce;--bubblegum:#ff7bac;
+    --r-lg:18px;--r-md:12px;--r-pill:999px;--sh:0 8px 30px rgba(50,40,25,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.6}
+  a{color:var(--brand-d)}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+  header{padding:44px 0 8px}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--brand-d)}
+  h1{font-size:clamp(24px,5vw,32px);margin:12px 0 8px;letter-spacing:-.02em;color:#204a38}
+  .sub{color:var(--ink-2);max-width:720px;margin:0;font-size:14.5px}
+  section{padding:22px 0}
+
+  .cand{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:stretch;margin-bottom:18px}
+  .band{border-radius:var(--r-lg);padding:16px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;box-shadow:var(--sh);min-height:150px}
+  .band b{font-size:15px}.band code{font-size:12px;opacity:.8;background:none;color:#fff;letter-spacing:.04em}
+  .band .cur{align-self:flex-start;font-size:10px;font-weight:800;letter-spacing:.08em;background:rgba(255,255,255,.2);padding:2px 8px;border-radius:999px;margin-bottom:auto}
+
+  .mini{border-radius:var(--r-lg);padding:22px 24px;color:#fff;box-shadow:var(--sh);display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .mini .medal{width:64px;height:64px;flex:none;border-radius:50%;background:radial-gradient(circle at 38% 32%,#f6dc94,#dbaa3e);display:grid;place-items:center;font-weight:800;color:#7a5a14;font-size:24px;box-shadow:0 8px 20px rgba(0,0,0,.28),inset 0 0 0 1px rgba(255,255,255,.35)}
+  .mini .txt{flex:1;min-width:150px}
+  .mini .txt b{font-size:16px;display:block}
+  .mini .txt small{opacity:.72;font-size:12.5px}
+  .mini .btn{background:var(--brand);color:#fff;font-weight:700;padding:10px 20px;border-radius:var(--r-pill);text-decoration:none;box-shadow:0 8px 20px rgba(239,111,60,.34);font-size:13.5px}
+  .mini .orbs{display:flex;gap:8px;width:100%;margin-top:4px}
+  .mini .orb{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;box-shadow:0 0 0 3px rgba(247,244,239,.14)}
+
+  .note{background:#fdf2ea;border:1px solid #f0d9c4;border-radius:var(--r-md);padding:16px 18px;font-size:13.5px;margin-top:16px}
+  .note b{color:var(--brand-d)}
+  footer{padding:32px 0 46px;text-align:center;color:var(--ink-dim);font-size:13px}
+  @media(max-width:640px){.cand{grid-template-columns:1fr}.band{min-height:90px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="eyebrow">Deep Surface · Compare</span>
+  <h1>深色沉浸面 · 色带对比</h1>
+  <p class="sub">左边是色带，右边是同一套"奖励小样"在该深色上的真实效果——重点看哪个让金徽章、橙按钮、章节色球跳得最<b>干净现代</b>，而不是闷。</p>
+</div></header>
+
+<section><div class="wrap" id="list"></div>
+
+  <div class="wrap"><div class="note"><b>我的初判：</b>当前的 <code>#204A38</code> 偏"黄绿闷"，容易土。往<b>更深、更冷、更纯</b>走会更现代——我看好 <b>③ 近黑森林</b>（沉稳高级、橙最跳）或 <b>④ 深青绿</b>（偏冷、干净）。若想更大胆，<b>⑥ 暖炭黑</b>直接不用绿，小博橙会最抢眼、最现代，但会丢掉"自然/森林"的联想。你挑一个，我就把它替换进设计系统的深色面，全站生效。</div></div>
+</section>
+
+<footer>深色面色带对比 · <a href="https://ai4k12.yongle.school/color-applied.html">色彩应用</a> · <a href="https://ai4k12.yongle.school/color-system.html">色彩体系</a></footer>
+
+<script>
+(function(){
+  var CANDS=[
+    {n:'① 当前 · Forest',hex:'#204A38',cur:1},
+    {n:'② 深墨绿 · Pine',hex:'#17392C'},
+    {n:'③ 近黑森林 · Spruce',hex:'#10241C'},
+    {n:'④ 深青绿 · Teal（偏冷）',hex:'#0E3A37'},
+    {n:'⑤ 祖母绿 · Emerald（更纯）',hex:'#0B3D2E'},
+    {n:'⑥ 暖炭黑 · Charcoal（不用绿）',hex:'#1A1714'}
+  ];
+  var box=document.getElementById('list');
+  box.innerHTML=CANDS.map(function(c){
+    return '<div class="cand">'+
+      '<div class="band" style="background:'+c.hex+'">'+(c.cur?'<span class="cur">当前</span>':'')+'<b>'+c.n+'</b><code>'+c.hex+'</code></div>'+
+      '<div class="mini" style="background:'+c.hex+'">'+
+        '<div class="medal">辨</div>'+
+        '<div class="txt"><b>解锁：明辨徽章</b><small>你学会了看穿 AI 的偏心 —— 会判断 +1</small>'+
+          '<div class="orbs"><span class="orb" style="background:#efce7b;color:#6d4a12">序</span><span class="orb" style="background:#52a5ce">看</span><span class="orb" style="background:#ff7bac;color:#6d1f42">做</span></div>'+
+        '</div>'+
+        '<a class="btn" href="#">继续探险</a>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

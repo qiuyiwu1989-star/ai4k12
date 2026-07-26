@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课程地图 · 小博的AI素养课</title>
+<link rel="icon" type="image/png" href="assets/mascot/apo-logo-64.png">
+<style>
+  :root{
+    --font:"PingFang SC","MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --n-900:#241c2f;--n-700:#4f4859;--n-500:#87828f;--n-400:#a8a5af;--n-300:#d9d8df;--n-100:#f0eff4;--n-50:#fafaff;
+    --blue-50:#eef2fd;--blue-100:#dce3fb;--blue-600:#3b5bdb;--blue-700:#2846b0;--blue-800:#003d7f;
+    --orange:#ff5f1f;--purple:#7c53e6;--green:#2fa76a;--amber:#f5a623;--lock:#c9c6d2;--lock-d:#aba7b6;
+    /* 素养三维语义色（与 blueprint.html / content-matrix.html 保持一致，不再各页各套一套）*/
+    --dim-u:#4d7cf0;--dim-j:#ec5a6e;--dim-w:#4cc06a;
+    --brand:var(--blue-600);--brand-2:var(--blue-700);
+    --ink:var(--n-900);--ink-2:var(--n-700);--ink-dim:var(--n-500);
+    --bg:var(--n-50);--card:#fff;--subtle:var(--n-100);--line:var(--n-300);
+    --r-md:12px;--r-lg:16px;--r-xl:20px;--r-2xl:26px;--r-pill:999px;
+    --sh-sm:0 1px 2px rgba(36,28,47,.06),0 2px 10px rgba(36,28,47,.05);--sh-md:0 12px 30px -12px rgba(36,28,47,.2);
+    --ease-b:cubic-bezier(.34,1.56,.64,1);--ease-o:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.6;-webkit-tap-highlight-color:transparent;transition:background .3s}
+  body{background:var(--bg);background:radial-gradient(1100px 420px at 50% -100px,color-mix(in srgb,var(--stagesc,var(--brand)) 6%,var(--bg)) 0%,var(--bg) 65%)}
+  a{color:inherit;text-decoration:none}.ico{fill:currentColor}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+
+  /* 顶栏（统一） */
+  .top{position:sticky;top:0;z-index:40;background:rgba(250,250,255,.86);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
+  .top .in{max-width:1240px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:8px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px;margin-right:6px}
+  .brand .lg{width:36px;height:36px;display:grid;place-items:center}.brand .lg img{width:100%;height:100%;object-fit:contain}
+  .top nav{display:flex;gap:2px}.top nav a{font-size:13.5px;font-weight:700;color:var(--ink-2);padding:8px 13px;border-radius:var(--r-pill)}
+  .top nav a:hover,.top nav a.on{color:var(--brand);background:var(--blue-50)}
+  .top .sp{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .pill{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);padding:6px 12px}
+  .pill .ico{width:14px;height:14px}.pill.streak{color:var(--orange)}.pill.xp{color:var(--amber)}.pill.lv{color:var(--purple)}
+  .login{font-weight:800;font-size:13px;color:var(--brand);background:var(--blue-50);border-radius:var(--r-pill);padding:8px 14px}
+  .acctchip{display:none;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px 11px 3px 3px;font-weight:800;font-size:12.5px;color:var(--ink-2)}
+  .acctchip .av{width:26px;height:26px;border-radius:50%;background:var(--subtle);display:grid;place-items:center;overflow:hidden}
+
+  /* 页头 + 学段筛选（浅色 pill，替换原来的深色条——跟全站其它页面的浅色系统一致）*/
+  .pagehead{padding:26px 0 4px}
+  .pagehead h1{font-size:26px;margin:0 0 4px;font-weight:900;letter-spacing:-.02em}
+  .pagehead p{margin:0;font-size:13.5px;color:var(--ink-2)}
+  .stagepills{display:flex;gap:8px;flex-wrap:wrap;padding:16px 0 22px;overflow-x:auto}
+  .sbtn{flex:none;border:1.5px solid var(--line);cursor:pointer;font-family:inherit;font-weight:800;font-size:13.5px;color:var(--ink-2);background:var(--card);border-radius:var(--r-pill);padding:9px 17px;display:flex;align-items:center;gap:8px;transition:.15s;white-space:nowrap}
+  .sbtn .n{width:20px;height:20px;border-radius:50%;background:var(--subtle);display:grid;place-items:center;font-size:10.5px;font-weight:900;color:var(--ink-2)}
+  .sbtn.on{color:var(--sc);border-color:var(--sc);background:color-mix(in srgb,var(--sc) 9%,#fff)}.sbtn.on .n{background:var(--sc);color:#fff}
+
+  /* shell：左 站点导航 | 中 课程网格 | 右 陪伴栏 */
+  .shell{max-width:1240px;margin:0 auto;padding:0 24px 90px;display:grid;grid-template-columns:250px 1fr 280px;gap:22px;align-items:start}
+
+  /* 左：站点导航卡 */
+  .stnav{position:sticky;top:88px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--sh-sm);overflow:hidden}
+  .stnav .head{padding:16px 16px 14px;border-left:4px solid var(--sc);background:color-mix(in srgb,var(--sc) 6%,#fff)}
+  .stnav .head b{font-size:15px;display:block}.stnav .head small{font-size:12px;color:var(--ink-dim);display:block;margin-top:2px}
+  .stnav .prog{height:6px;border-radius:var(--r-pill);background:var(--subtle);overflow:hidden;margin-top:10px}
+  .stnav .prog i{display:block;height:100%;background:var(--sc);border-radius:var(--r-pill);transition:width .5s}
+  .stnav .list{padding:12px 12px 14px;position:relative}
+  /* 竖向时间线风格：干净描边圆点节点 + 连接线，只有已完成/当前才填色 */
+  .stitem{display:flex;align-items:flex-start;gap:12px;padding:7px 8px;border-radius:12px;cursor:pointer;position:relative;transition:background .15s}
+  .stitem:hover{background:var(--subtle)}
+  /* 连接相邻节点的细竖线（节点圆心 x≈24px）*/
+  .stitem:not(:last-child)::before{content:'';position:absolute;left:23px;top:37px;bottom:-3px;width:2px;background:var(--line);z-index:0}
+  .stitem.done::before{background:color-mix(in srgb,var(--green) 40%,var(--line))}
+  .stitem .sdot{width:32px;height:32px;border-radius:50%;background:var(--card);border:2px solid var(--line);color:var(--ink-faint);display:grid;place-items:center;flex:none;position:relative;z-index:1;transition:.2s}
+  .stitem .sdot .ico{width:15px;height:15px}
+  .stitem:hover .sdot{border-color:color-mix(in srgb,var(--sc) 55%,var(--line));color:var(--sc)}
+  .stitem.done .sdot{background:var(--green);border-color:var(--green);color:#fff}
+  .stitem.active .sdot{background:var(--sc);border-color:var(--sc);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--sc) 15%,transparent)}
+  .stitem .stbody{flex:1;min-width:0;padding-top:2px}
+  .stitem .stname{font-size:13px;font-weight:700;color:var(--ink-2);display:flex;align-items:center;gap:6px;line-height:1.3}
+  .stitem.active .stname{color:var(--sc)}
+  .stitem .here{font-size:9.5px;font-weight:800;color:var(--sc);background:color-mix(in srgb,var(--sc) 13%,transparent);border-radius:var(--r-pill);padding:1px 8px;flex:none;white-space:nowrap}
+  /* 每站完成度：细进度条 + X/N */
+  .stitem .stmini{display:flex;align-items:center;gap:8px;margin-top:6px}
+  .stitem .stbar{flex:1;height:3px;border-radius:var(--r-pill);background:var(--subtle);overflow:hidden}
+  .stitem .stbar i{display:block;height:100%;background:color-mix(in srgb,var(--sc) 75%,var(--line));border-radius:var(--r-pill);transition:width .5s}
+  .stitem.done .stbar i{background:var(--green)}
+  .stitem .stmini small{font-size:10px;font-weight:700;color:var(--ink-dim);flex:none;font-variant-numeric:tabular-nums}
+  /* 当前站：极淡底强调，不再用重色块/粗左条 */
+  .stitem.active{background:color-mix(in srgb,var(--sc) 7%,transparent)}
+
+  /* 中：课程网格 */
+  .sechead{margin:2px 0 13px;font-size:12px;font-weight:800;letter-spacing:.07em;color:var(--ink-dim);text-transform:uppercase;display:flex;align-items:center;gap:9px}
+  .sechead .dot{width:7px;height:7px;border-radius:50%;background:var(--sc);box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 18%,transparent)}
+  .stgroup{margin-bottom:30px;scroll-margin-top:88px}
+  .lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .lcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;box-shadow:var(--sh-sm);cursor:pointer;transition:transform .16s var(--ease-o),box-shadow .16s,border-color .16s;display:flex;flex-direction:column;min-height:168px}
+  .lcard:hover{transform:translateY(-4px);box-shadow:var(--sh-md);border-color:color-mix(in srgb,var(--sc) 35%,var(--line))}
+  .lcard.locked{cursor:not-allowed}
+  .lcard.locked:hover{transform:none;box-shadow:var(--sh-sm);border-color:var(--line)}
+  .lcard .top2{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  /* tile 现在是配图槽：真图(assets/course-img/card-<id>.png)存在则覆盖显示，没传时onerror移除自己、露出下面的自绘图标。见 design/image-pipeline.md */
+  .lcard .tile{width:56px;height:56px;border-radius:15px;display:grid;place-items:center;flex:none;position:relative;overflow:hidden;background:color-mix(in srgb,var(--sc) 14%,#fff);color:var(--sc);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc) 14%,transparent)}
+  .lcard .tile .ico{width:26px;height:26px}
+  .lcard .tile .cardimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .lcard.done .tile{background:var(--green);color:#fff;box-shadow:none}
+  .lcard.locked .tile{background:var(--subtle);color:var(--lock-d);box-shadow:none}
+  /* 未开放的课，配图也压暗灰化，保持"锁定"观感（否则鲜艳插图与灰态冲突）*/
+  .lcard.locked .tile .cardimg{filter:grayscale(.85) opacity(.5)}
+  .lcard .badge{font-size:10.5px;font-weight:800;padding:4px 9px;border-radius:var(--r-pill);white-space:nowrap}
+  .lcard .badge.cur{color:#fff;background:var(--sc)}
+  .lcard .badge.done{color:#1f7d4e;background:#e7f6ee}
+  .lcard .badge.lock{color:var(--ink-dim);background:var(--subtle)}
+  .lcard .no{font-size:11px;color:var(--ink-dim);font-weight:700;margin-top:11px}
+  .lcard .ttl{font-size:14.5px;font-weight:700;line-height:1.4;margin-top:3px;color:var(--ink)}
+  .lcard.locked .ttl{color:var(--ink-dim)}
+  .lcard .star{display:inline-flex;vertical-align:middle;margin-left:4px;color:var(--amber)}
+  .lcard .star .ico{width:12px;height:12px}
+  .lcard .go{margin-top:auto;padding-top:11px;font-size:12.5px;font-weight:800;color:var(--sc);display:flex;align-items:center;gap:5px}
+  .lcard.done .go{color:var(--green)}.lcard.locked .go{color:var(--ink-dim)}
+  .lcard .go .ico{width:13px;height:13px;transition:transform .15s}
+  .lcard:hover .go .ico{transform:translateX(3px)}
+  /* 当前一节：放大强调 + 淡色渐变底，呼应参考稿的"当前任务大卡" */
+  .lcard.current{grid-column:span 3;flex-direction:row;align-items:center;gap:20px;border-color:var(--sc);
+    background:linear-gradient(120deg,color-mix(in srgb,var(--sc) 7%,#fff),#fff 62%);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--sc) 16%,transparent),var(--sh-md);min-height:0;padding:20px 22px}
+  .lcard.current:hover{transform:translateY(-2px)}
+  .lcard.current .tile{width:76px;height:76px;border-radius:19px;background:var(--sc);color:#fff;box-shadow:0 10px 20px -8px color-mix(in srgb,var(--sc) 60%,transparent)}
+  .lcard.current .tile .ico{width:36px;height:36px}
+  .lcard.current .body{flex:1;min-width:0}
+  .lcard.current .no{margin-top:0}
+  .lcard.current .ttl{font-size:18px;margin-top:4px;letter-spacing:-.01em}
+  .lcard.current .go{padding-top:8px}
+  @media(max-width:720px){.lcard.current{grid-column:span 1;flex-direction:column;align-items:stretch}}
+
+  .empty{background:var(--card);border:2px dashed var(--line);border-radius:var(--r-xl);padding:38px;text-align:center;color:var(--ink-dim)}
+  .empty [data-apo]{margin-bottom:6px}
+  .empty b{color:var(--ink-2);font-size:15px;display:block;margin-top:4px}
+
+  /* 右：陪伴栏（收敛——只留小博的话 + 精简进度/徽章入口，避免和"我的学习"重复）*/
+  .rail{position:sticky;top:88px;display:flex;flex-direction:column;gap:14px}
+  .rc{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);padding:17px;box-shadow:var(--sh-sm)}
+  .rc h4{margin:0 0 13px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-dim)}
+  .apocard{display:flex;gap:11px;align-items:flex-start}
+  .apocard .cf{width:42px;height:42px;flex:none;display:grid;place-items:center;background:var(--blue-50);border-radius:50%}
+  .apocard .say{background:linear-gradient(135deg,var(--blue-50),#f4f1fd);border:1px solid var(--blue-100);border-radius:14px;border-top-left-radius:4px;padding:11px 13px;font-size:13px;line-height:1.55}
+  .miniprog{display:flex;align-items:center;gap:11px}
+  .miniprog .ring{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:900;font-size:11.5px;color:var(--brand-2);background:conic-gradient(var(--brand) var(--pct),var(--subtle) 0)}
+  .miniprog .ring i{width:31px;height:31px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+  .miniprog b{font-size:13px;display:block}.miniprog small{font-size:11.5px;color:var(--ink-dim)}
+  .badgemini{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .badgemini .stk{display:flex}.badgemini .stk span{width:28px;height:28px;border-radius:50%;background:var(--subtle);border:2px solid var(--card);display:grid;place-items:center;margin-left:-8px;font-size:13px}
+  .badgemini .stk span:first-child{margin-left:0}
+  .badgemini a{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--brand);white-space:nowrap}
+
+  footer{background:var(--n-900);color:#c9c4d2}
+  footer .in{max-width:1240px;margin:0 auto;padding:20px 24px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#9a94a8}
+  footer a{color:#c9c4d2}footer a:hover{color:#fff}footer .r{margin-left:auto;display:flex;gap:14px}
+
+  .hbtn{display:none;border:none;background:var(--subtle);width:36px;height:36px;border-radius:11px;cursor:pointer;align-items:center;justify-content:center}
+  .hbtn .ico{width:18px;height:18px}
+  .mobmenu{display:none;background:var(--card);border-bottom:1px solid var(--line)}
+  .mobmenu.open{display:block}
+  .mobmenu .in{max-width:1240px;margin:0 auto;padding:8px 24px 16px;display:flex;flex-direction:column;gap:2px}
+  .mobmenu a{font-size:14.5px;font-weight:700;color:var(--ink-2);padding:11px 6px;border-radius:var(--r-md)}
+  .mobmenu a:hover{color:var(--brand);background:var(--blue-50)}
+  @media(max-width:980px){.shell{grid-template-columns:1fr}.stnav{position:static}.rail{position:static;flex-direction:row;flex-wrap:wrap}.rc{flex:1;min-width:220px}.top nav{display:none}.hbtn{display:inline-flex}}
+  @media(max-width:640px){.lgrid{grid-template-columns:1fr 1fr}.lcard.current{grid-column:span 2}}
+  @media(max-width:460px){.lgrid{grid-template-columns:1fr}.lcard.current{grid-column:span 1}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12.9 4.8a1.7 1.7 0 0 1 2.4 0l5.9 5.9a1.8 1.8 0 0 1 0 2.6l-5.9 5.9a1.7 1.7 0 1 1-2.4-2.4l3-3H4.6a1.75 1.75 0 0 1 0-3.5h11.3l-3-3a1.7 1.7 0 0 1 0-2.5Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20.3 6.2a1.8 1.8 0 0 1 0 2.5l-9 9.1a1.8 1.8 0 0 1-2.6 0l-4.9-5a1.8 1.8 0 1 1 2.6-2.5l3.6 3.7 7.7-7.8a1.8 1.8 0 0 1 2.6 0Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.4c.6 0 1.2.4 1.5 1l1.9 3.9 4.3.6c1.4.2 1.9 1.9.9 2.9l-3.1 3 .7 4.3c.2 1.4-1.2 2.4-2.5 1.8L12 18l-3.9 2c-1.3.6-2.7-.4-2.5-1.8l.7-4.3-3.1-3c-1-1-.5-2.7.9-2.9l4.3-.6 1.9-3.9c.3-.6.9-1 1.5-1Z"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><path d="M9.2 3H6l3 5.6a6.9 6.9 0 0 1 6 0L18 3h-3.2l-1.4 2.6a6.9 6.9 0 0 0-2.8 0L9.2 3Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M12 8.2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm.9 3.1.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2.7-1.5Z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.5 2.5c1.5 3 .3 4.4-.5 5.5-1 1.3-1.5 2.6-.5 4 .4-1.2 1.2-1.6 1.9-2.1.3 1 .1 2-.5 2.8 2.6-.6 4.1-2.7 4.1-5.2 0-1.8-.9-3.3-2-4.4.3 1-.1 1.9-.8 2.4-.2-1.4-.7-2.2-1.7-3Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M12 9.5c2 1 5 3.3 5 6.7a5 5 0 0 1-10 0c0-1.1.4-2 1-2.8.2 1 .9 1.7 1.8 1.9-.4-1.7.2-2.9 1-4 .3.9.7 1.5 1.2 2.2.6-1.3.5-2.7 0-4Z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M11 5.6C9.2 4.7 6.4 4.6 4.4 5.1A1.4 1.4 0 0 0 3.4 6.4v10.4c0 .9.8 1.6 1.7 1.4 1.6-.3 3.6-.2 4.9.5V5.6Zm2 0v13.1c1.3-.7 3.3-.8 4.9-.5.9.2 1.7-.5 1.7-1.4V6.4a1.4 1.4 0 0 0-1-1.3C16.6 4.6 13.8 4.7 12 5.6Z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 5.5C7.6 5.5 4 8.4 2.5 11.5a1.2 1.2 0 0 0 0 1C4 15.6 7.6 18.5 12 18.5s8-2.9 9.5-6a1.2 1.2 0 0 0 0-1C20 8.4 16.4 5.5 12 5.5Zm0 3.3a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Z"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 20.3c-.4 0-.8-.1-1.1-.4l-6.1-5.7C2.6 12.2 2.4 8.9 4.4 6.9a4.5 4.5 0 0 1 6.3 0l1.3 1.3 1.3-1.3a4.5 4.5 0 0 1 6.3 6.3l-6.4 6a1.6 1.6 0 0 1-1.1.4Z"/></symbol>
+  <symbol id="i-question" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19Zm.1 4.3c-1.5 0-2.4.8-2.8 1.8-.3.6.2 1.3.9 1.3.5 0 .8-.3 1-.7.2-.4.5-.7 1-.7.7 0 1.1.5 1.1 1.1 0 .6-.3.9-.9 1.4-.8.6-1.4 1.2-1.4 2.3v.2a1 1 0 0 0 2 0c0-.5.3-.8.9-1.3.8-.6 1.6-1.3 1.6-2.6 0-1.7-1.3-2.8-3.4-2.8Zm.1 8.4a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z"/></symbol>
+  <symbol id="i-robot" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M11 3.1a1 1 0 1 1 2 0V5h2.5A3.5 3.5 0 0 1 19 8.5v6A3.5 3.5 0 0 1 15.5 18h-7A3.5 3.5 0 0 1 5 14.5v-6A3.5 3.5 0 0 1 8.5 5H11V3.1ZM9.3 10.4a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Zm5.4 0a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Z"/><path d="M3.4 10.4a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1Zm17.2 0a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1ZM12 1.7a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3Z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M11.3 3.2 5.3 5.6A1.8 1.8 0 0 0 4.2 7.3v4.4c0 4.2 2.9 7.6 7.2 9.1.4.1.8.1 1.2 0 4.3-1.5 7.2-4.9 7.2-9.1V7.3a1.8 1.8 0 0 0-1.1-1.7l-6-2.4a1.8 1.8 0 0 0-1.4 0Zm4 6.1a1.2 1.2 0 0 1 0 1.7l-4 4a1.2 1.2 0 0 1-1.7 0l-1.9-1.9a1.2 1.2 0 0 1 1.7-1.7l1 1 3.2-3.1a1.2 1.2 0 0 1 1.7 0Z"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4.4v15.2M6.5 19.6h11M4 8h16"/><path d="M4 8 2 12.6a2.2 2.2 0 0 0 4 0Z"/><path d="M20 8l-2 4.6a2.2 2.2 0 0 0 4 0Z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.2c.4 0 .8.3.9.7l1.4 4 4 1.4c.9.3.9 1.5 0 1.8l-4 1.4-1.4 4c-.3.9-1.5.9-1.8 0l-1.4-4-4-1.4c-.9-.3-.9-1.5 0-1.8l4-1.4 1.4-4c.1-.4.5-.7.9-.7Z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.5 3a7.5 7.5 0 1 0 4.6 13.4l4.7 4.8a1 1 0 0 0 1.5-1.4l-4.7-4.7A7.5 7.5 0 0 0 10.5 3Zm-5.5 7.5a5.5 5.5 0 1 1 11 0 5.5 5.5 0 0 1-11 0Z"/></symbol>
+  <symbol id="i-footprint" viewBox="0 0 24 24"><path d="M9.5 3.5c1.6 0 2.6 1.6 2.6 4 0 1.6-.5 2.7-1 3.7-.5 1-1 1.9-1 3.3 0 2.4 1 3.5 1 5a2.1 2.1 0 0 1-4.2 0c0-1.7.6-2.5 1-3.8.3-1.1.1-2-.3-3.2-.5-1.4-.9-2.5-.9-4.2 0-2.7 1.2-4.8 2.8-4.8Z"/><path d="M16 9.5c1.4 0 2.3 1.4 2.3 3.5 0 1.4-.4 2.3-.9 3.2-.4.9-.9 1.7-.9 2.9 0 2.1.9 3 .9 4.4a1.85 1.85 0 0 1-3.7 0c0-1.5.5-2.2.9-3.3.3-1 .1-1.8-.3-2.8-.4-1.2-.8-2.2-.8-3.7 0-2.4 1-4.2 2.5-4.2Z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.4 6.4a1.5 1.5 0 0 1 2.1 0L12 9.9l3.5-3.5a1.5 1.5 0 1 1 2.1 2.1L14.1 12l3.5 3.5a1.5 1.5 0 1 1-2.1 2.1L12 14.1l-3.5 3.5a1.5 1.5 0 1 1-2.1-2.1l3.5-3.5-3.5-3.5a1.5 1.5 0 0 1 0-2.1Z"/></symbol>
+</defs></svg>
+
+<header class="top"><div class="in">
+  <a class="brand" href="home.html"><span class="lg"><img src="assets/mascot/apo-logo.webp" alt="小博"></span>小博的AI素养课</a>
+  <nav><a class="on" href="learn.html">课程地图</a><a href="survey.html">AI 相处力测评</a><a href="explore-hub.html">探索中心</a><a href="about.html">关于</a></nav>
+  <div class="sp">
+    <span class="pill streak"><svg class="ico"><use href="#i-flame"/></svg><span id="pStreak">0</span></span>
+    <span class="pill xp"><svg class="ico"><use href="#i-star"/></svg><span id="pXp">0</span></span>
+    <span class="pill lv"><svg class="ico"><use href="#i-medal"/></svg>Lv.<span id="pLv">1</span></span>
+    <a class="login" id="login" href="account.html">登录</a>
+    <a class="acctchip" id="acctchip" href="account.html"><span class="av"><span data-apo-face="happy" data-size="26"></span></span><span id="acctName">我的</span></a>
+    <button class="hbtn" id="hbtn" aria-label="菜单"><svg class="ico" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
+  </div>
+</div></header>
+<div class="mobmenu" id="mobmenu"><div class="in">
+  <a href="home.html">首页</a><a href="learn.html">课程地图</a><a href="survey.html">AI 相处力测评</a><a href="explore-hub.html">探索中心</a><a href="about.html">关于</a><a href="account.html">登录 / 我的</a>
+</div></div>
+
+<div class="wrap">
+  <div class="pagehead"><h1>课程地图</h1><p>选择你感兴趣的阶段与课程，开启你的 AI 学习之旅</p></div>
+  <div class="stagepills" id="switcher"></div>
+</div>
+
+<div class="shell">
+  <aside class="stnav" id="stnav"></aside>
+  <div><div id="map"></div></div>
+  <aside class="rail">
+    <div class="rc"><h4>小博的话</h4><div class="apocard"><span class="cf"><span data-apo-face="happy" data-size="40"></span></span><div class="say" id="apoTip">…</div></div></div>
+    <div class="rc">
+      <h4>今日进度</h4>
+      <div class="miniprog"><span class="ring" id="goalRing" style="--pct:0deg"><i id="goalN">0/1</i></span><div><b id="goalTxt">开始你的第一节吧</b><small>玩 1 节课·今日目标</small></div></div>
+      <div class="badgemini"><span id="badgeStk" class="stk"></span><a href="badges.html">徽章 →</a></div>
+    </div>
+  </aside>
+</div>
+
+<footer><div class="in">
+  <span>© 2026 小博的AI素养课</span>
+  <div class="r"><a href="home.html">首页</a><a href="learn.html">课程地图</a><a href="explore-hub.html">探索中心</a><a href="about.html">关于</a><a href="account.html">登录 / 我的</a></div>
+</div></footer>
+
+<script src="assets/mascot/apo-mascot.js"></script>
+<script src="assets/auth.js"></script>
+<script src="assets/badges.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var st={nick:'',xp:0,done:[]};
+  try{st=Object.assign(st,JSON.parse(localStorage.getItem('ai4k12_home')||'{}'));}catch(e){}
+  var DONE=st.done||[];
+  if(window.Auth&&Auth.isIn()){var u=Auth.user();$('login').style.display='none';$('acctchip').style.display='inline-flex';$('acctName').textContent=(u&&u.length>10)?'我的':u;}
+
+  var LINK={'探1':'lesson-whatisai-v2.html','探2':'lesson-pixels-v2.html','探3':'lesson-classifier-v2.html','探4':'lesson-loop-v2.html','探5':'lesson-accuracy-v2.html','探6':'lesson-bias-v2.html','探7':'lesson-nextword-v2.html','探8':'lesson-hallucination-v2.html','探9':'lesson-fakeinfo-v2.html','探10':'lesson-generate-v2.html','探11':'lesson-data-footprint-v2.html','探12':'lesson-capability-v2.html','探13':'lesson-recommend-v2.html','探14':'lesson-ai-helper-v2.html',
+    '启1':'lesson-aroundme-v2.html','启2':'lesson-madevsborn-v2.html','启3':'lesson-seeit-v2.html','启4':'lesson-hearit-v2.html','启5':'lesson-teachit-v2.html','启6':'lesson-oops-v2.html','启7':'lesson-sortit-v2.html','启8':'lesson-notreal-v2.html','启9':'lesson-editedphoto-v2.html','启10':'lesson-keepsafe-v2.html',
+    '进1':'lesson-pixelnum-v2.html','进2':'lesson-neuron-v2.html','进3':'lesson-boundary-v2.html','进4':'lesson-tabletrain-v2.html','进5':'lesson-overfit-v2.html','进6':'lesson-hirebias-v2.html','进7':'lesson-llmwhat-v2.html','进8':'lesson-attention-v2.html','进9':'lesson-train3steps-v2.html','进10':'lesson-aidraw2-v2.html','进11':'lesson-deepfake-v2.html','进12':'lesson-lateralcheck-v2.html','进13':'lesson-algoaudit-v2.html','进14':'lesson-facerecog-v2.html','进15':'lesson-datatrain-v2.html','进16':'lesson-knncluster-v2.html','进17':'lesson-searchai-v2.html','进18':'lesson-agenttools-v2.html','进19':'lesson-promptcraft-v2.html',
+    '思1':'lesson-jobreplace-v2.html','思2':'lesson-aicopyright-v2.html','思3':'lesson-academicintegrity-v2.html','思4':'lesson-disinfo-v2.html','思5':'lesson-deepfakeconsent-v2.html','思6':'lesson-surveillance-v2.html','思7':'lesson-globalbias-v2.html','思8':'lesson-biasfix-v2.html','思9':'lesson-accountability-v2.html','思10':'lesson-cogdebt-v2.html','思11':'lesson-aicareer-v2.html','思12':'lesson-responsibleuse-v2.html','思13':'lesson-aicollab-v2.html','思14':'lesson-aicarbon-v2.html','思15':'lesson-agialign-v2.html','思16':'lesson-scalinglaw-v2.html','思17':'lesson-autonweapon-v2.html','思18':'lesson-datajustice-v2.html','思19':'lesson-aichinese-v2.html','思20':'lesson-aihistory-v2.html','思21':'lesson-aiart-v2.html','思22':'lesson-aiscience-v2.html','思23':'lesson-airesponsible-v2.html'};
+  /* 图标与课程内容语义对应（避免"训练分类器配星星"这类不相干的图标堆砌）；
+     i-hand 实际画的是心形（历史遗留命名），只在"关怀/帮手"类课程里使用，其余一律换用贴题图标 */
+  var STICO={'探1':'i-spark','探2':'i-eye','探3':'i-robot','探4':'i-search','探5':'i-check','探6':'i-scale','探7':'i-question','探8':'i-x','探9':'i-search','探10':'i-spark','探11':'i-footprint','探12':'i-shield','探13':'i-robot','探14':'i-hand',
+    '启1':'i-search','启2':'i-robot','启3':'i-eye','启4':'i-question','启5':'i-star','启6':'i-x','启7':'i-shield','启8':'i-spark','启9':'i-search','启10':'i-shield',
+    '进1':'i-eye','进2':'i-robot','进3':'i-search','进4':'i-shield','进5':'i-x','进6':'i-scale','进7':'i-book','进8':'i-eye','进9':'i-star','进10':'i-spark','进11':'i-x','进12':'i-search','进13':'i-scale','进14':'i-eye','进15':'i-footprint','进16':'i-search','进17':'i-question','进18':'i-robot','进19':'i-spark',
+    '思1':'i-robot','思2':'i-shield','思3':'i-check','思4':'i-x','思5':'i-hand','思6':'i-eye','思7':'i-scale','思8':'i-shield','思9':'i-question','思10':'i-x','思11':'i-star','思12':'i-check','思13':'i-robot','思14':'i-flame','思15':'i-search','思16':'i-book','思17':'i-shield','思18':'i-scale','思19':'i-book','思20':'i-footprint','思21':'i-spark','思22':'i-search','思23':'i-medal'};
+
+  var STAGES=[
+    {k:'启蒙',n:'1',age:'6–9 岁',sc:'var(--green)',edge:'#218a58',open:true,tagline:'AI 就在身边，不害怕',
+     stations:[
+      {n:'一',t:'懂原理萌芽',sc:'var(--dim-u)',nodes:[
+        {id:'启1',t:'身边的 AI'},{id:'启2',t:'人做的 vs 天生的'},{id:'启3',t:'AI 会"看"'},{id:'启4',t:'AI 会"听"'},
+        {id:'启5',t:'AI 是教出来的',star:1},{id:'启7',t:'AI 会分类'}
+      ]},
+      {n:'二',t:'会判断萌芽',sc:'var(--dim-j)',nodes:[
+        {id:'启6',t:'AI 也会认错'},{id:'启8',t:'它不是真人',star:1},{id:'启9',t:'照片会被"改"'},{id:'启10',t:'跟 AI 说话要小心'}
+      ]}
+     ]},
+    {k:'探索',n:'2',age:'9–12 岁 · 主力',sc:'var(--amber)',edge:'#c67f12',open:true,tagline:'玩着看懂 AI 怎么工作',
+     stations:[
+      {n:'序',t:'AI 是谁',sc:'var(--brand)',nodes:[{id:'探1',t:'AI 到底是什么'}]},
+      {n:'一',t:'懂原理 · 它怎么工作',sc:'var(--dim-u)',nodes:[
+        {id:'探2',t:'AI 会看：从像素到认出'},{id:'探3',t:'训练一个分类器',star:1},{id:'探4',t:'训练=猜→对答案→调整',star:1},
+        {id:'探5',t:'看准确率：新图对不对'},{id:'探7',t:'AI 会说：它在猜词'},{id:'探10',t:'AI 会画：给提示它生成'}
+      ]},
+      {n:'二',t:'会判断 · 它靠得住吗',sc:'var(--dim-j)',nodes:[
+        {id:'探6',t:'AI 会偏心（垃圾进垃圾出）',star:1},{id:'探8',t:'它在猜，会一本正经胡说',star:1},{id:'探9',t:'识别 AI 假信息（小侦探）',star:1},
+        {id:'探11',t:'我的数据去哪了'},{id:'探12',t:'AI 能做什么、不能做什么'},{id:'探13',t:'推荐怎么猜你喜欢',star:1}
+      ]},
+      {n:'三',t:'善使用 · 怎么用得好',sc:'var(--dim-w)',nodes:[{id:'探14',t:'AI 是帮手不是主人'}]}
+     ]},
+    {k:'进阶',n:'3',age:'12–15 岁',sc:'var(--brand)',edge:'var(--brand-2)',open:true,tagline:'打开黑箱，到底怎么算的',
+     stations:[
+      {n:'一',t:'架构探秘 · 它到底怎么算',sc:'var(--dim-u)',nodes:[
+        {id:'进1',t:'像素就是数字'},{id:'进2',t:'神经网络在算什么',star:1},
+        {id:'进3',t:'决策边界与分类'},{id:'进4',t:'表格数据训练+评估'},{id:'进5',t:'训练会「过拟合」'},
+        {id:'进6',t:'数据不平衡→分类器偏见',star:1},{id:'进7',t:'大语言模型是什么',star:1},{id:'进8',t:'注意力直觉',star:1},
+        {id:'进9',t:'训练三部曲',star:1},{id:'进10',t:'AI 怎么「画画」',star:1}
+      ]},
+      {n:'二',t:'深化「信」站 · 高阶信息判断',sc:'var(--dim-j)',nodes:[
+        {id:'进11',t:'深度伪造是怎么做出来的',star:1},{id:'进12',t:'横向核查：事实核查方法',star:1},
+        {id:'进13',t:'社媒算法审计（信息茧房）',star:1},{id:'进14',t:'人脸识别与我被认出来了'},{id:'进15',t:'我的数据被拿去训练吗'}
+      ]},
+      {n:'三',t:'经典机器学习站 · 换个思路做AI',sc:'var(--dim-u)',nodes:[
+        {id:'进16',t:'经典机器学习：KNN/聚类'},{id:'进17',t:'搜索与推理：AI怎么想下一步'}
+      ]},
+      {n:'四',t:'选修·动手 · 给 AI 装工具',sc:'var(--dim-w)',nodes:[
+        {id:'进18',t:'搭一个能调工具的小 Agent'},{id:'进19',t:'提示工程入门：把话说清楚'}
+      ]}
+     ]},
+    {k:'思辨',n:'4',age:'15–18 岁',sc:'var(--purple)',edge:'#5d34c4',open:true,tagline:'会判断、会用、有立场',
+     stations:[
+      {n:'一',t:'AI与社会站',sc:'var(--dim-j)',nodes:[
+        {id:'思1',t:'AI会取代哪些工作',star:1},{id:'思2',t:'创作与版权',star:1},{id:'思3',t:'ChatGPT算抄袭吗',star:1},
+        {id:'思4',t:'AI假信息与民主',star:1},{id:'思5',t:'深度伪造与同意',star:1},{id:'思6',t:'监控社会'}
+      ]},
+      {n:'二',t:'AI与公平伦理站',sc:'var(--dim-j)',nodes:[
+        {id:'思7',t:'算法偏见与全球南方',star:1},{id:'思8',t:'缓解偏见的补救'},{id:'思9',t:'谁负责问责与透明',star:1}
+      ]},
+      {n:'三',t:'AI与我站',sc:'var(--dim-w)',nodes:[
+        {id:'思10',t:'认知负债',star:1},{id:'思11',t:'AI时代的生涯选择'},{id:'思12',t:'负责任地使用AI',star:1},{id:'思13',t:'提示工程进阶协作'}
+      ]},
+      {n:'四',t:'AI前沿思辨站',sc:'var(--dim-u)',nodes:[
+        {id:'思14',t:'AI的环境与能源成本',star:1},{id:'思15',t:'AGI与对齐'},{id:'思16',t:'苦涩的教训与规模定律'},
+        {id:'思17',t:'AI与战争·自主武器'},{id:'思18',t:'数据正义'}
+      ]},
+      {n:'五',t:'跨学科融入站',sc:'var(--dim-j)',nodes:[
+        {id:'思19',t:'AI+语文',star:1},{id:'思20',t:'AI+历史',star:1},{id:'思21',t:'AI+艺术',star:1},{id:'思22',t:'AI+科学',star:1}
+      ]},
+      {n:'六',t:'综合实践站',sc:'var(--dim-w)',nodes:[
+        {id:'思23',t:'全流程做一个负责任的AI应用'}
+      ]}
+     ]}
+  ];
+
+  var cur=1;
+  var sw=$('switcher');
+  STAGES.forEach(function(s,i){
+    var b=document.createElement('button');b.className='sbtn'+(i===cur?' on':'');b.style.setProperty('--sc',s.sc);
+    b.innerHTML='<span class="n">'+s.n+'</span>'+s.k+' <span style="font-weight:600;opacity:.7">'+s.age.split(' ')[0]+'</span>';
+    b.onclick=function(){cur=i;render();document.querySelectorAll('.sbtn').forEach(function(x,j){x.classList.toggle('on',j===i);});window.scrollTo({top:0,behavior:'smooth'});};
+    sw.appendChild(b);
+  });
+
+  function ic(id){return STICO[id]||'i-star';}
+  // 站点图标：按站名主题映射、一站一个不重样（图标符号均已在本页 <defs> 内；不用 i-hand，它画的是心形）
+  function stIcon(t){
+    if(/是谁|序/.test(t))return 'i-spark';
+    if(/经典|机器学习/.test(t))return 'i-search';
+    if(/架构|原理/.test(t))return 'i-eye';
+    if(/公平|伦理/.test(t))return 'i-shield';
+    if(/判断|信/.test(t))return 'i-scale';
+    if(/善使用|动手|与我/.test(t))return 'i-check';
+    if(/社会/.test(t))return 'i-robot';
+    if(/前沿/.test(t))return 'i-flame';
+    if(/跨学科/.test(t))return 'i-book';
+    if(/综合|实践/.test(t))return 'i-medal';
+    return 'i-star';
+  }
+  function nodeState(id){ if(DONE.indexOf(id)>=0)return 'done'; if(LINK[id])return 'play'; return 'soon'; }
+
+  function render(){
+    var s=STAGES[cur];
+    document.documentElement.style.setProperty('--stagesc',s.sc);
+    var all=[],doneN=0;
+    s.stations.forEach(function(st2){st2.nodes.forEach(function(nd){all.push(nd.id);if(DONE.indexOf(nd.id)>=0)doneN++;});});
+
+    var map=$('map'),stnav=$('stnav');
+    if(!s.open||!s.stations.length){
+      stnav.innerHTML='';
+      map.innerHTML='<div class="empty"><span data-apo="idle" data-size="72"></span><b>'+s.k+'学段即将开放</b>小博正在把这一段的探险站一个个搭起来～</div>';
+      Apo&&Apo.mount(map); setCurrentNone(); return;
+    }
+
+    // 先算出"下一节该玩的"，决定左侧导航高亮到哪一站
+    var firstOpen=null,firstOpenStation=-1;
+    s.stations.forEach(function(st2,sIdx){st2.nodes.forEach(function(nd){if(!firstOpen&&nodeState(nd.id)==='play'){firstOpen=nd.id;firstOpenStation=sIdx;}});});
+
+    // 左侧：站点导航
+    var navHtml='<div class="head" style="--sc:'+s.sc+'"><b>'+s.k+'阶段（'+s.age.split(' ')[0]+'）</b><small>共 '+all.length+' 小节</small>'+
+      '<div class="prog"><i style="width:'+(all.length?Math.round(doneN/all.length*100):0)+'%;background:'+s.sc+'"></i></div></div><div class="list">';
+    s.stations.forEach(function(st2,sIdx){
+      var stDoneN=st2.nodes.filter(function(nd){return nodeState(nd.id)==='done';}).length;
+      var stTotal=st2.nodes.length;
+      var stDone=stDoneN===stTotal&&stTotal>0;
+      var isActive=sIdx===firstOpenStation;
+      var stpct=stTotal?Math.round(stDoneN/stTotal*100):0;
+      navHtml+='<div class="stitem'+(isActive?' active':'')+(stDone?' done':'')+'" style="--sc:'+s.sc+'" data-anchor="stg-'+sIdx+'">'+
+        '<span class="sdot"><svg class="ico" viewBox="0 0 24 24"><use href="#'+stIcon(st2.t)+'"/></svg></span>'+
+        '<div class="stbody"><div class="stname">'+st2.t+(isActive?'<span class="here">你在这</span>':'')+'</div>'+
+        '<div class="stmini"><span class="stbar"><i style="width:'+stpct+'%"></i></span><small>'+stDoneN+'/'+stTotal+'</small></div></div>'+
+      '</div>';
+    });
+    navHtml+='</div>';
+    stnav.innerHTML=navHtml;
+    stnav.querySelectorAll('.stitem').forEach(function(it){
+      it.onclick=function(){var el=document.getElementById(it.dataset.anchor);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});};
+    });
+
+    // 中间：课程网格（按站分组，每组一个小节标签+网格；当前该玩的一节用大卡强调）
+    var html='';
+    s.stations.forEach(function(st2,sIdx){
+      html+='<div class="stgroup" id="stg-'+sIdx+'" style="--sc:'+st2.sc+'"><div class="sechead"><span class="dot"></span>'+st2.t+'</div><div class="lgrid">';
+      st2.nodes.forEach(function(nd,ndx){
+        var stt=nodeState(nd.id);
+        var isCurrent=stt==='play'&&firstOpen===nd.id;
+        var cls='lcard'+(stt==='soon'?' locked':'')+(stt==='done'?' done':'')+(isCurrent?' current':'');
+        var badge=stt==='done'?'<span class="badge done">已完成</span>':(stt==='soon'?'<span class="badge lock">未开放</span>':(isCurrent?'<span class="badge cur">当前</span>':''));
+        var goTxt=stt==='done'?'再玩一遍':(stt==='soon'?'未解锁':'开始');
+        var onclick=(LINK[nd.id]&&stt!=='soon')?' onclick="location.href=\''+LINK[nd.id]+'\'"':'';
+        html+='<div class="'+cls+'" style="--sc:'+st2.sc+'"'+onclick+'>'+
+          '<div class="top2"><span class="tile"><svg class="ico" viewBox="0 0 24 24"><use href="#'+ic(nd.id)+'"/></svg><img class="cardimg" src="assets/course-img/card-'+nd.id+'.png" alt="" loading="lazy" onerror="this.remove()"></span>'+badge+'</div>'+
+          '<div class="body"><div class="no">第'+nd.id.match(/\d+/)[0]+'课'+(nd.star?'<span class="star"><svg class="ico" viewBox="0 0 24 24"><use href="#i-star"/></svg></span>':'')+'</div>'+
+          '<div class="ttl">'+nd.t+'</div>'+
+          '<div class="go">'+goTxt+(stt!=='soon'?'<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>':'')+'</div></div>'+
+        '</div>';
+      });
+      html+='</div></div>';
+    });
+    map.innerHTML=html;
+
+    if(firstOpen){setTip('继续闯关吧！下一站「'+labelOf(firstOpen)+'」在等你～');}
+    else if(doneN>0){setTip('这一段能玩的你都通关啦，真棒！新的小节马上就来。');}
+    else{setTip('欢迎来到'+s.k+'学段！点开第一节，就出发～');}
+    setGoal(doneN); renderBadges(s.k);
+  }
+  function labelOf(id){var r='';STAGES[cur].stations.forEach(function(s2){s2.nodes.forEach(function(n){if(n.id===id)r=n.t;});});return r;}
+  function setCurrentNone(){setTip('这个学段还在建设中，先去探索学段玩玩吧！');setGoal(0);renderBadges(STAGES[cur].k);}
+
+  function setTip(txt){$('apoTip').textContent=txt;
+    try{fetch('/api/apo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scene:'学生在课程地图页，'+txt})})
+      .then(function(r){return r.json();}).then(function(d){if(d&&d.reply)$('apoTip').textContent=d.reply;}).catch(function(){});}catch(e){}
+  }
+  function setGoal(doneN){var reached=Math.min(doneN,1);$('goalN').textContent=reached+'/1';$('goalRing').style.setProperty('--pct',(reached*360)+'deg');$('goalTxt').textContent=reached?'今日目标已达成！':'开始你的第一节吧';}
+  function renderBadges(stageKey){
+    if(!window.Badges)return;
+    var list=Badges.compute(st,{stage:stageKey}).filter(function(b){return b.on;}).slice(0,3);
+    $('badgeStk').innerHTML=list.length?list.map(function(b){return '<span title="'+b.t+'"><svg class="ico" style="width:14px;height:14px;fill:var(--brand)"><use href="#'+b.ic+'"/></svg></span>';}).join(''):'<small style="font-size:11.5px;color:var(--ink-dim);font-weight:600">还没有徽章</small>';
+  }
+
+  var xp=st.xp||0;$('pXp').textContent=xp;$('pLv').textContent=Math.floor(xp/50)+1;$('pStreak').textContent=st.streak||0;
+  var hbtn=$('hbtn'),mobmenu=$('mobmenu');
+  if(hbtn&&mobmenu){hbtn.onclick=function(){mobmenu.classList.toggle('open');};}
+  render();
+})();
+</script>
+</body>
+</html>

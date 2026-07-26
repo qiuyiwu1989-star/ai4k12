@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 / 注册 · 小博的AI素养课</title>
+<link rel="icon" type="image/png" href="assets/mascot/apo-logo-64.png">
+<style>
+  :root{
+    --font:"PingFang SC","MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --blue-50:#eef2fd;--blue-100:#dce3fb;--brand:#3b5bdb;--brand-2:#2846b0;--orange:#ff5f1f;
+    --amber:#f5a623;--purple:#7c53e6;--green:#2fa76a;
+    --ink:#241c2f;--ink-2:#4f4859;--ink-dim:#87828f;--bg:#fafaff;--card:#fff;--subtle:#f0eff4;--line:#d9d8df;--mute:#a8a5af;
+    --success:#2fa76a;--success-soft:#e7f6ee;--danger:#f0645a;--danger-soft:#fdecef;
+    --r-md:12px;--r-lg:16px;--r-xl:20px;--r-pill:999px;--sh:0 12px 34px rgba(36,28,47,.1);--sh-sm:0 1px 2px rgba(36,28,47,.06),0 2px 8px rgba(36,28,47,.05);
+    --ease-b:cubic-bezier(.34,1.56,.64,1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);min-height:100dvh;line-height:1.6}
+  a{color:var(--brand-2);text-decoration:none}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+
+  /* ---- 登录/注册（未登录态）：居中窄卡片，原样保留 ---- */
+  .authwrap{min-height:100dvh;display:grid;place-items:center;padding:24px;background:
+    radial-gradient(70% 60% at 15% 0%, #eaf0fd 0%, transparent 60%),
+    radial-gradient(60% 50% at 100% 100%, #fff1e9 0%, transparent 55%), var(--bg)}
+  .card{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--sh);padding:28px}
+  .brand{display:flex;align-items:center;gap:11px;font-weight:900;font-size:18px;margin-bottom:4px}
+  .brand .lg{width:44px;height:44px;display:grid;place-items:center}
+  .brand .lg img{width:100%;height:100%;object-fit:contain}
+  .lead{color:var(--ink-2);font-size:13.5px;margin:0 0 20px}
+  .tabs{display:flex;gap:6px;background:var(--subtle);border-radius:var(--r-pill);padding:4px;margin-bottom:20px}
+  .tab{flex:1;border:none;background:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:14px;color:var(--ink-2);padding:9px;border-radius:var(--r-pill);transition:.15s}
+  .tab.on{background:#fff;color:var(--brand);box-shadow:var(--sh-sm)}
+  label{display:block;font-size:12.5px;font-weight:800;color:var(--ink-2);margin:0 0 7px}
+  .inp{width:100%;border:2px solid var(--line);border-radius:14px;padding:13px 14px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink);margin-bottom:16px;transition:border-color .15s,box-shadow .15s}
+  .inp::placeholder{color:var(--mute)}
+  .inp:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--blue-100)}
+  .btn{width:100%;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:16px;padding:15px;border-radius:16px;color:#fff;background:var(--brand);box-shadow:0 11px 22px -9px rgba(59,91,219,.6);transition:transform .12s var(--ease-b),filter .15s}
+  .btn:hover{filter:brightness(1.06)}.btn:active{transform:translateY(2px) scale(.98)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .msg{font-size:13px;font-weight:700;border-radius:var(--r-md);padding:10px 13px;margin-bottom:14px;display:none}
+  .msg.err{display:block;background:var(--danger-soft);color:#c23a56}
+  .msg.ok{display:block;background:var(--success-soft);color:#1f7d4e}
+  .hint{font-size:12px;color:var(--ink-dim);margin-top:14px;text-align:center}
+  .foot{margin-top:18px;text-align:center;font-size:12.5px}
+  .btn.ghost{background:var(--blue-50);color:var(--brand);box-shadow:none}
+  /* 素养三维（未登录态不使用，登录态仪表盘复用同一套类名） */
+  @property --p{syntax:'<number>';inherits:false;initial-value:0}
+  .lits{display:flex;gap:10px;justify-content:center;margin-bottom:6px}
+  .lit{text-align:center;flex:1}
+  .lit .ring{width:56px;height:56px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p,0)*1%),var(--subtle) 0);transition:--p .7s cubic-bezier(.16,1,.3,1)}
+  .lit .ring i{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:900;font-size:14px;color:var(--c)}
+  .lit small{font-size:11px;color:var(--ink-dim);font-weight:700;display:block}
+  /* 徽章墙（登录态仪表盘复用） */
+  .badges{display:flex;gap:11px;justify-content:center;flex-wrap:wrap}
+  .bdg{text-align:center;width:84px}
+  .bdg .disc{width:68px;height:68px;margin:0 auto;display:grid;place-items:center;color:var(--mute);font-size:18px;position:relative;transition:transform .15s var(--ease-b)}
+  .bdg .disc .ico{width:26px;height:26px;fill:currentColor}
+  .bdg .disc img{width:100%;height:100%;object-fit:contain}
+  .bdg.on:hover .disc{transform:translateY(-2px)}
+  .bdg.off .disc{border-radius:50%;border:1.5px dashed var(--line)}
+  .bdg.off .disc img{filter:grayscale(.9) opacity(.72)}
+  .bdg.off .disc::after{content:'';position:absolute;right:-4px;bottom:-4px;width:19px;height:19px;border-radius:50%;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh-sm);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2387828f' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:center;background-size:10px}
+  .bdg b{font-size:10.5px;color:var(--ink-2);font-weight:700;display:block;margin-top:6px;line-height:1.3}
+  .bdg.off b{color:var(--ink-dim);font-weight:600}
+  .bdg small{font-size:9.5px;color:var(--ink-dim);display:block;margin-top:1px;line-height:1.3}
+  .sec-lbl{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--ink-dim);text-transform:uppercase;text-align:center;margin:0 0 12px}
+
+  /* ---- 顶栏（与 learn.html 一致，只在已登录仪表盘态显示）---- */
+  .top{display:none;position:sticky;top:0;z-index:40;background:rgba(250,250,255,.86);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
+  .top.show{display:block}
+  .top .in{max-width:1240px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:8px}
+  .tbrand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px;margin-right:6px}
+  .tbrand .lg{width:36px;height:36px;display:grid;place-items:center}.tbrand .lg img{width:100%;height:100%;object-fit:contain}
+  .top nav{display:flex;gap:2px}.top nav a{font-size:13.5px;font-weight:700;color:var(--ink-2);padding:8px 13px;border-radius:var(--r-pill)}
+  .top nav a:hover,.top nav a.on{color:var(--brand);background:var(--blue-50)}
+  .top .sp{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .pill{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);padding:6px 12px}
+  .pill .ico{width:14px;height:14px}.pill.streak{color:var(--orange)}.pill.xp{color:var(--amber)}.pill.lv{color:var(--purple)}
+  .acctchip{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px 11px 3px 3px;font-weight:800;font-size:12.5px;color:var(--ink-2)}
+  .acctchip .av{width:26px;height:26px;border-radius:50%;background:var(--subtle);display:grid;place-items:center;overflow:hidden}
+  .hbtn{display:none;border:none;background:var(--subtle);width:36px;height:36px;border-radius:11px;cursor:pointer;align-items:center;justify-content:center}
+  .hbtn .ico{width:18px;height:18px}
+  .mobmenu{display:none;background:var(--card);border-bottom:1px solid var(--line)}
+  .mobmenu.open{display:block}
+  .mobmenu .in{max-width:1240px;margin:0 auto;padding:8px 24px 16px;display:flex;flex-direction:column;gap:2px}
+  .mobmenu a{font-size:14.5px;font-weight:700;color:var(--ink-2);padding:11px 6px;border-radius:var(--r-md)}
+  .mobmenu a:hover{color:var(--brand);background:var(--blue-50)}
+  @media(max-width:980px){.top nav{display:none}.hbtn{display:inline-flex}}
+
+  /* ---- 已登录：全宽个人看板 ---- */
+  .dashwrap{display:none;padding:26px 0 60px}
+  .dashwrap.show{display:block}
+
+  .hero{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--sh-sm);padding:22px 26px;display:flex;gap:26px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+  .heroL{display:flex;gap:16px;align-items:center;flex:1;min-width:260px}
+  .heroL .face{width:64px;height:64px;flex:none;display:grid;place-items:center;background:var(--blue-50);border-radius:50%}
+  .heroL h1{margin:0 0 4px;font-size:20px;font-weight:900}
+  .heroL p{margin:0 0 10px;font-size:13px;color:var(--ink-2)}
+  .lvbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .lvpill{font-weight:900;font-size:12px;color:var(--purple);background:var(--blue-50);border-radius:var(--r-pill);padding:5px 11px;flex:none}
+  .xpbar{width:140px;height:8px;border-radius:var(--r-pill);background:var(--subtle);overflow:hidden}
+  .xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--amber));border-radius:var(--r-pill);transition:width .5s}
+  .xptxt{font-size:11.5px;font-weight:700;color:var(--ink-dim);white-space:nowrap}
+  .heroR{display:flex;gap:12px;flex-wrap:wrap}
+  .hstat{background:color-mix(in srgb,var(--c) 8%,var(--card));border:1px solid color-mix(in srgb,var(--c) 16%,var(--line));border-radius:var(--r-lg);padding:12px 18px;text-align:center;min-width:92px}
+  .hstat .ico{width:20px;height:20px;color:var(--c);margin-bottom:4px}
+  .hstat b{display:block;font-size:20px;font-weight:900;color:var(--ink)}
+  .hstat small{font-size:11px;color:var(--ink-dim);font-weight:700}
+
+  .dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .dcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--sh-sm);padding:20px;display:flex;flex-direction:column}
+  .dcard h3{margin:0 0 14px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-dim);font-weight:800}
+
+  .resume{display:flex;gap:12px;align-items:center;background:var(--blue-50);border-radius:var(--r-lg);padding:14px;margin-bottom:14px}
+  .resume .tile{width:44px;height:44px;border-radius:13px;background:var(--brand);color:#fff;display:grid;place-items:center;flex:none}
+  .resume .tile .ico{width:22px;height:22px}
+  .resume .body{flex:1;min-width:0}
+  .resume .body b{display:block;font-size:14px;margin-bottom:6px;line-height:1.35}
+  .resume .bar{height:6px;border-radius:var(--r-pill);background:#fff;overflow:hidden}
+  .resume .bar i{display:block;height:100%;border-radius:var(--r-pill)}
+  .gobtn{margin:0 0 18px;display:block;text-align:center;text-decoration:none}
+
+  .stagerow{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+  .stagerow:first-of-type{border-top:none}
+  .stagerow .dot{width:10px;height:10px;border-radius:50%;flex:none}
+  .stagerow .name{font-size:13px;font-weight:800;width:44px;flex:none}
+  .stagerow .bar{flex:1;height:6px;border-radius:var(--r-pill);background:var(--subtle);overflow:hidden}
+  .stagerow .bar i{display:block;height:100%;border-radius:var(--r-pill)}
+  .stagerow .cnt{font-size:11px;color:var(--ink-dim);font-weight:700;flex:none;white-space:nowrap}
+  .stagerow .goico{width:12px;height:12px;color:var(--ink-dim);flex:none}
+
+  .recentbadge{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+  .recentbadge:first-child{border-top:none}
+  .recentbadge .disc{width:52px;height:52px;color:var(--brand);display:grid;place-items:center;flex:none}
+  .recentbadge .disc .ico{width:24px;height:24px}
+  .recentbadge .disc img{width:100%;height:100%;object-fit:contain}
+  .recentbadge b{font-size:13px;display:block;line-height:1.3}
+  .recentbadge small{font-size:11px;color:var(--success);font-weight:700}
+  .morelink{display:block;text-align:right;margin:6px 0 16px;font-size:12px;font-weight:800;color:var(--brand)}
+  .divider{border:none;border-top:1px solid var(--line);margin:4px 0 14px}
+
+  .acctline{font-size:12px;color:var(--ink-dim);margin:2px 0 14px;text-align:center}
+  .dcard .row{display:flex;gap:10px;margin-top:auto;padding-top:14px}
+  .dcard .row .btn{flex:1}
+
+  @media(max-width:980px){.dgrid{grid-template-columns:1fr}}
+  @media(max-width:700px){.hero{flex-direction:column;align-items:stretch}.heroR{justify-content:space-between}}
+
+  footer{background:var(--ink);color:#c9c4d2}
+  footer .in{max-width:1240px;margin:0 auto;padding:20px 24px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#9a94a8}
+  footer a{color:#c9c4d2}footer a:hover{color:#fff}footer .r{margin-left:auto;display:flex;gap:14px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.5 2.5c1.5 3 .3 4.4-.5 5.5-1 1.3-1.5 2.6-.5 4 .4-1.2 1.2-1.6 1.9-2.1.3 1 .1 2-.5 2.8 2.6-.6 4.1-2.7 4.1-5.2 0-1.8-.9-3.3-2-4.4.3 1-.1 1.9-.8 2.4-.2-1.4-.7-2.2-1.7-3Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M12 9.5c2 1 5 3.3 5 6.7a5 5 0 0 1-10 0c0-1.1.4-2 1-2.8.2 1 .9 1.7 1.8 1.9-.4-1.7.2-2.9 1-4 .3.9.7 1.5 1.2 2.2.6-1.3.5-2.7 0-4Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.4c.6 0 1.2.4 1.5 1l1.9 3.9 4.3.6c1.4.2 1.9 1.9.9 2.9l-3.1 3 .7 4.3c.2 1.4-1.2 2.4-2.5 1.8L12 18l-3.9 2c-1.3.6-2.7-.4-2.5-1.8l.7-4.3-3.1-3c-1-1-.5-2.7.9-2.9l4.3-.6 1.9-3.9c.3-.6.9-1 1.5-1Z"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><path d="M9.2 3H6l3 5.6a6.9 6.9 0 0 1 6 0L18 3h-3.2l-1.4 2.6a6.9 6.9 0 0 0-2.8 0L9.2 3Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M12 8.2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm.9 3.1.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2.7-1.5Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20.3 6.2a1.8 1.8 0 0 1 0 2.5l-9 9.1a1.8 1.8 0 0 1-2.6 0l-4.9-5a1.8 1.8 0 1 1 2.6-2.5l3.6 3.7 7.7-7.8a1.8 1.8 0 0 1 2.6 0Z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12.9 4.8a1.7 1.7 0 0 1 2.4 0l5.9 5.9a1.8 1.8 0 0 1 0 2.6l-5.9 5.9a1.7 1.7 0 1 1-2.4-2.4l3-3H4.6a1.75 1.75 0 0 1 0-3.5h11.3l-3-3a1.7 1.7 0 0 1 0-2.5Z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M11 5.6C9.2 4.7 6.4 4.6 4.4 5.1A1.4 1.4 0 0 0 3.4 6.4v10.4c0 .9.8 1.6 1.7 1.4 1.6-.3 3.6-.2 4.9.5V5.6Zm2 0v13.1c1.3-.7 3.3-.8 4.9-.5.9.2 1.7-.5 1.7-1.4V6.4a1.4 1.4 0 0 0-1-1.3C16.6 4.6 13.8 4.7 12 5.6Z"/></symbol>
+</defs></svg>
+
+<!-- 顶栏：只在已登录仪表盘态显示 -->
+<header class="top" id="topNav"><div class="in">
+  <a class="tbrand" href="home.html"><span class="lg"><img src="assets/mascot/apo-logo.webp" alt="小博"></span>小博的AI素养课</a>
+  <nav><a href="learn.html">课程地图</a><a href="survey.html">AI 相处力测评</a><a href="explore-hub.html">探索中心</a><a href="about.html">关于</a><a class="on" href="account.html">我的学习</a></nav>
+  <div class="sp">
+    <span class="pill streak"><svg class="ico"><use href="#i-flame"/></svg><span id="pStreak">0</span></span>
+    <span class="pill xp"><svg class="ico"><use href="#i-star"/></svg><span id="pXp">0</span></span>
+    <span class="pill lv"><svg class="ico"><use href="#i-medal"/></svg>Lv.<span id="pLv">1</span></span>
+    <a class="acctchip" href="account.html"><span class="av"><span data-apo-face="happy" data-size="26"></span></span><span id="acctName">我的</span></a>
+    <button class="hbtn" id="hbtn" aria-label="菜单"><svg class="ico" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
+  </div>
+</div></header>
+<div class="mobmenu" id="mobmenu"><div class="in">
+  <a href="home.html">首页</a><a href="learn.html">课程地图</a><a href="survey.html">AI 相处力测评</a><a href="explore-hub.html">探索中心</a><a href="about.html">关于</a>
+</div></div>
+
+<!-- 未登录：登录/注册卡片 -->
+<div class="authwrap" id="authwrap">
+<div class="card">
+  <div class="brand"><span class="lg"><img src="assets/mascot/apo-logo.webp" alt="小博"></span>小博的AI素养课</div>
+
+  <div id="authForm">
+    <p class="lead">登录后，你的学习进度就能<b>存起来、换设备也在</b>。</p>
+    <div class="tabs"><button class="tab on" id="tLogin">登录</button><button class="tab" id="tReg">注册</button></div>
+    <div class="msg" id="msg"></div>
+    <label id="lblId">账号</label>
+    <input class="inp" id="id" placeholder="邮箱 / 手机 / 用户名" autocomplete="username">
+    <label>密码</label>
+    <input class="inp" id="pw" type="password" placeholder="至少 4 位" autocomplete="current-password">
+    <button class="btn" id="submit">登 录</button>
+    <p class="hint" id="hint">无需验证码，账号 + 密码即可。</p>
+    <p class="hint">忘记密码？当前阶段暂不支持自助找回，<a href="about.html">联系我们</a>协助人工重置。</p>
+  </div>
+
+  <div class="foot"><a href="home.html">← 回小博的AI素养课</a></div>
+</div>
+</div>
+
+<!-- 已登录：全宽个人看板 -->
+<main class="dashwrap" id="dashWrap">
+  <div class="wrap">
+
+    <section class="hero">
+      <div class="heroL">
+        <span class="face" data-apo-face="cheer" data-size="64"></span>
+        <div>
+          <h1>你好，探险家！<span aria-hidden="true">👋</span></h1>
+          <p id="heroLine">继续加油，你的 AI 素养正在一点点长大～</p>
+          <div class="lvbar">
+            <span class="lvpill">Lv.<span id="dLv">1</span></span>
+            <span class="xpbar"><i id="xpFill" style="width:0%"></i></span>
+            <span class="xptxt" id="dXpTxt">0 / 50 XP</span>
+          </div>
+        </div>
+      </div>
+      <div class="heroR">
+        <div class="hstat" style="--c:var(--orange)"><svg class="ico" viewBox="0 0 24 24"><use href="#i-flame"/></svg><b id="dStreak">0</b><small>连续学习(天)</small></div>
+        <div class="hstat" style="--c:var(--brand)"><svg class="ico" viewBox="0 0 24 24"><use href="#i-medal"/></svg><b id="dBadges">0</b><small>已获徽章(枚)</small></div>
+        <div class="hstat" style="--c:var(--green)"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg><b id="dDone">0</b><small>累计通关(节)</small></div>
+      </div>
+    </section>
+
+    <section class="dgrid">
+      <div class="dcard">
+        <h3>继续学习</h3>
+        <div id="resumeBox"></div>
+        <hr class="divider">
+        <div id="stageList"></div>
+      </div>
+
+      <div class="dcard">
+        <h3>最近获得</h3>
+        <div id="recentBadges"></div>
+        <a class="morelink" href="badges.html">查看全部 →</a>
+        <hr class="divider">
+        <p class="sec-lbl">我的素养三维</p>
+        <div class="lits">
+          <div class="lit"><div class="ring" style="--c:#3b5bdb;--p:0" id="ringYuan"><i id="vYuan">0</i></div><small>懂原理</small></div>
+          <div class="lit"><div class="ring" style="--c:#7c53e6;--p:0" id="ringPan"><i id="vPan">0</i></div><small>会判断</small></div>
+          <div class="lit"><div class="ring" style="--c:#2fa76a;--p:0" id="ringYong"><i id="vYong">0</i></div><small>善使用</small></div>
+        </div>
+      </div>
+
+      <div class="dcard">
+        <h3>能力成长 · 徽章墙</h3>
+        <div class="badges" id="badgeWall"></div>
+        <p class="acctline">账号：<span id="dAcctId"></span> · 进度已与云端同步</p>
+        <div class="row">
+          <a class="btn" href="home.html">回首页</a>
+          <button class="btn ghost" id="logout">退出登录</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer><div class="in">
+  <span>© 2026 小博的AI素养课</span>
+  <div class="r"><a href="home.html">首页</a><a href="learn.html">课程地图</a><a href="explore-hub.html">探索中心</a><a href="about.html">关于</a><a href="account.html">登录 / 我的</a></div>
+</div></footer>
+
+<script src="assets/mascot/apo-mascot.js"></script>
+<script src="assets/auth.js"></script>
+<script src="assets/badges.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var mode='login';
+
+  /* ---- 课程数据：与 learn.html 完全一致的 STAGES / LINK，不重新发明课程列表 ----
+     2026-07-24 同步：此前只到进1-2/思辨未开放，是过期快照——四学段66节课已全部建成上线，这里补全 */
+  var LINK={'探1':'lesson-whatisai-v2.html','探2':'lesson-pixels-v2.html','探3':'lesson-classifier-v2.html','探4':'lesson-loop-v2.html','探5':'lesson-accuracy-v2.html','探6':'lesson-bias-v2.html','探7':'lesson-nextword-v2.html','探8':'lesson-hallucination-v2.html','探9':'lesson-fakeinfo-v2.html','探10':'lesson-generate-v2.html','探11':'lesson-data-footprint-v2.html','探12':'lesson-capability-v2.html','探13':'lesson-recommend-v2.html','探14':'lesson-ai-helper-v2.html',
+    '启1':'lesson-aroundme-v2.html','启2':'lesson-madevsborn-v2.html','启3':'lesson-seeit-v2.html','启4':'lesson-hearit-v2.html','启5':'lesson-teachit-v2.html','启6':'lesson-oops-v2.html','启7':'lesson-sortit-v2.html','启8':'lesson-notreal-v2.html','启9':'lesson-editedphoto-v2.html','启10':'lesson-keepsafe-v2.html',
+    '进1':'lesson-pixelnum-v2.html','进2':'lesson-neuron-v2.html','进3':'lesson-boundary-v2.html','进4':'lesson-tabletrain-v2.html','进5':'lesson-overfit-v2.html','进6':'lesson-hirebias-v2.html','进7':'lesson-llmwhat-v2.html','进8':'lesson-attention-v2.html','进9':'lesson-train3steps-v2.html','进10':'lesson-aidraw2-v2.html','进11':'lesson-deepfake-v2.html','进12':'lesson-lateralcheck-v2.html','进13':'lesson-algoaudit-v2.html','进14':'lesson-facerecog-v2.html','进15':'lesson-datatrain-v2.html','进16':'lesson-knncluster-v2.html','进17':'lesson-searchai-v2.html','进18':'lesson-agenttools-v2.html','进19':'lesson-promptcraft-v2.html',
+    '思1':'lesson-jobreplace-v2.html','思2':'lesson-aicopyright-v2.html','思3':'lesson-academicintegrity-v2.html','思4':'lesson-disinfo-v2.html','思5':'lesson-deepfakeconsent-v2.html','思6':'lesson-surveillance-v2.html','思7':'lesson-globalbias-v2.html','思8':'lesson-biasfix-v2.html','思9':'lesson-accountability-v2.html','思10':'lesson-cogdebt-v2.html','思11':'lesson-aicareer-v2.html','思12':'lesson-responsibleuse-v2.html','思13':'lesson-aicollab-v2.html','思14':'lesson-aicarbon-v2.html','思15':'lesson-agialign-v2.html','思16':'lesson-scalinglaw-v2.html','思17':'lesson-autonweapon-v2.html','思18':'lesson-datajustice-v2.html','思19':'lesson-aichinese-v2.html','思20':'lesson-aihistory-v2.html','思21':'lesson-aiart-v2.html','思22':'lesson-aiscience-v2.html','思23':'lesson-airesponsible-v2.html'};
+
+  var STAGES=[
+    {k:'启蒙',n:'1',age:'6–9 岁',sc:'var(--green)',open:true,
+     stations:[
+      {n:'一',t:'懂原理萌芽',nodes:[
+        {id:'启1',t:'身边的 AI'},{id:'启2',t:'人做的 vs 天生的'},{id:'启3',t:'AI 会"看"'},{id:'启4',t:'AI 会"听"'},
+        {id:'启5',t:'AI 是教出来的',star:1},{id:'启7',t:'AI 会分类'}
+      ]},
+      {n:'二',t:'会判断萌芽',nodes:[
+        {id:'启6',t:'AI 也会认错'},{id:'启8',t:'它不是真人',star:1},{id:'启9',t:'照片会被"改"'},{id:'启10',t:'跟 AI 说话要小心'}
+      ]}
+     ]},
+    {k:'探索',n:'2',age:'9–12 岁',sc:'var(--amber)',open:true,
+     stations:[
+      {n:'序',t:'AI 是谁',nodes:[{id:'探1',t:'AI 到底是什么'}]},
+      {n:'一',t:'懂原理 · 它怎么工作',nodes:[
+        {id:'探2',t:'AI 会看：从像素到认出'},{id:'探3',t:'训练一个分类器',star:1},{id:'探4',t:'训练=猜→对答案→调整',star:1},
+        {id:'探5',t:'看准确率：新图对不对'},{id:'探7',t:'AI 会说：它在猜词'},{id:'探10',t:'AI 会画：给提示它生成'}
+      ]},
+      {n:'二',t:'会判断 · 它靠得住吗',nodes:[
+        {id:'探6',t:'AI 会偏心（垃圾进垃圾出）',star:1},{id:'探8',t:'它在猜，会一本正经胡说',star:1},{id:'探9',t:'识别 AI 假信息（小侦探）',star:1},
+        {id:'探11',t:'我的数据去哪了'},{id:'探12',t:'AI 能做什么、不能做什么'},{id:'探13',t:'推荐怎么猜你喜欢',star:1}
+      ]},
+      {n:'三',t:'善使用 · 怎么用得好',nodes:[{id:'探14',t:'AI 是帮手不是主人'}]}
+     ]},
+    {k:'进阶',n:'3',age:'12–15 岁',sc:'var(--brand)',open:true,
+     stations:[
+      {n:'一',t:'架构探秘 · 它到底怎么算',nodes:[
+        {id:'进1',t:'像素就是数字'},{id:'进2',t:'神经网络在算什么',star:1},
+        {id:'进3',t:'决策边界与分类'},{id:'进4',t:'表格数据训练+评估'},{id:'进5',t:'训练会「过拟合」'},
+        {id:'进6',t:'数据不平衡→分类器偏见',star:1},{id:'进7',t:'大语言模型是什么',star:1},{id:'进8',t:'注意力直觉',star:1},
+        {id:'进9',t:'训练三部曲',star:1},{id:'进10',t:'AI 怎么「画画」',star:1}
+      ]},
+      {n:'二',t:'深化「信」站 · 高阶信息判断',nodes:[
+        {id:'进11',t:'深度伪造是怎么做出来的',star:1},{id:'进12',t:'横向核查：事实核查方法',star:1},
+        {id:'进13',t:'社媒算法审计（信息茧房）',star:1},{id:'进14',t:'人脸识别与我被认出来了'},{id:'进15',t:'我的数据被拿去训练吗'}
+      ]},
+      {n:'三',t:'经典机器学习站 · 换个思路做AI',nodes:[
+        {id:'进16',t:'经典机器学习：KNN/聚类'},{id:'进17',t:'搜索与推理：AI怎么想下一步'}
+      ]},
+      {n:'四',t:'选修·动手 · 给 AI 装工具',nodes:[
+        {id:'进18',t:'搭一个能调工具的小 Agent'},{id:'进19',t:'提示工程入门：把话说清楚'}
+      ]}
+     ]},
+    {k:'思辨',n:'4',age:'15–18 岁',sc:'var(--purple)',open:true,
+     stations:[
+      {n:'一',t:'AI与社会站',nodes:[
+        {id:'思1',t:'AI会取代哪些工作',star:1},{id:'思2',t:'创作与版权',star:1},{id:'思3',t:'ChatGPT算抄袭吗',star:1},
+        {id:'思4',t:'AI假信息与民主',star:1},{id:'思5',t:'深度伪造与同意',star:1},{id:'思6',t:'监控社会'}
+      ]},
+      {n:'二',t:'AI与公平伦理站',nodes:[
+        {id:'思7',t:'算法偏见与全球南方',star:1},{id:'思8',t:'缓解偏见的补救'},{id:'思9',t:'谁负责问责与透明',star:1}
+      ]},
+      {n:'三',t:'AI与我站',nodes:[
+        {id:'思10',t:'认知负债',star:1},{id:'思11',t:'AI时代的生涯选择'},{id:'思12',t:'负责任地使用AI',star:1},{id:'思13',t:'提示工程进阶协作'}
+      ]},
+      {n:'四',t:'AI前沿思辨站',nodes:[
+        {id:'思14',t:'AI的环境与能源成本',star:1},{id:'思15',t:'AGI与对齐'},{id:'思16',t:'苦涩的教训与规模定律'},
+        {id:'思17',t:'AI与战争·自主武器'},{id:'思18',t:'数据正义'}
+      ]},
+      {n:'五',t:'跨学科融入站',nodes:[
+        {id:'思19',t:'AI+语文',star:1},{id:'思20',t:'AI+历史',star:1},{id:'思21',t:'AI+艺术',star:1},{id:'思22',t:'AI+科学',star:1}
+      ]},
+      {n:'六',t:'综合实践站',nodes:[
+        {id:'思23',t:'全流程做一个负责任的AI应用'}
+      ]}
+     ]}
+  ];
+
+  function nodeState(DONE,id){ if(DONE.indexOf(id)>=0)return 'done'; if(LINK[id])return 'play'; return 'soon'; }
+  function stageIds(s){ var all=[]; s.stations.forEach(function(st){st.nodes.forEach(function(nd){all.push(nd.id);});}); return all; }
+  function findNext(DONE){
+    for(var i=0;i<STAGES.length;i++){
+      var s=STAGES[i]; if(!s.open) continue;
+      for(var j=0;j<s.stations.length;j++){
+        var nodes=s.stations[j].nodes;
+        for(var k=0;k<nodes.length;k++){
+          var nd=nodes[k];
+          if(nodeState(DONE,nd.id)==='play') return {stage:s,node:nd};
+        }
+      }
+    }
+    return null;
+  }
+
+  function showMe(){
+    if(!Auth.isIn()){
+      $('topNav').classList.remove('show');
+      $('authwrap').style.display='grid';
+      $('dashWrap').classList.remove('show');
+      return;
+    }
+    $('authwrap').style.display='none';
+    $('topNav').classList.add('show');
+    $('dashWrap').classList.add('show');
+
+    var h={};try{h=JSON.parse(localStorage.getItem('ai4k12_home')||'{}');}catch(e){}
+    var DONE=h.done||[];
+    var xp=h.xp||0, lvl=Math.floor(xp/50)+1, xpIn=xp%50;
+
+    $('dAcctId').textContent=Auth.user();
+
+    // 顶栏 pills
+    $('pXp').textContent=xp; $('pLv').textContent=lvl; $('pStreak').textContent=h.streak||0;
+    var u=Auth.user(); $('acctName').textContent=(u&&u.length>10)?'我的':u;
+
+    // Hero：等级 / 经验条 / 三个荣誉数字
+    $('dLv').textContent=lvl;
+    $('xpFill').style.width=Math.round(xpIn/50*100)+'%';
+    $('dXpTxt').textContent=xpIn+' / 50 XP';
+    $('dStreak').textContent=h.streak||0;
+    $('dDone').textContent=DONE.length;
+    if(h.streak>=3){$('heroLine').textContent='已经连续学习 '+h.streak+' 天啦，坚持得真棒！';}
+    else if(DONE.length>0){$('heroLine').textContent='继续加油，你的 AI 素养正在一点点长大～';}
+    else{$('heroLine').textContent='欢迎回来！挑一节课，开始今天的探险吧～';}
+
+    // 素养三维（环填充按每维真实满值算百分比：懂原理/5、会判断/4、善使用/2，与徽章墙口径一致）
+    var lit=h.lit||{原:0,判:0,用:0};
+    function ringPct(v,max){return Math.round(Math.min((v||0)/max,1)*100);}
+    $('vYuan').textContent=lit.原; $('ringYuan').style.setProperty('--p',ringPct(lit.原,5));
+    $('vPan').textContent=lit.判; $('ringPan').style.setProperty('--p',ringPct(lit.判,4));
+    $('vYong').textContent=lit.用; $('ringYong').style.setProperty('--p',ringPct(lit.用,2));
+
+    // 徽章（用于 hero 数字 / 徽章墙 / 最近获得，同一份 Badges.compute 结果）
+    var stageKey=window.Badges?Badges.bestStage(h):'启蒙';
+    var badgeList=window.Badges?Badges.compute(h,{stage:stageKey}):[];
+    if(window.Badges)Badges.render($('badgeWall'),badgeList);
+    var onBadges=badgeList.filter(function(b){return b.on;});
+    $('dBadges').textContent=onBadges.length;
+
+    var recentHtml='';
+    if(onBadges.length){
+      onBadges.slice(-4).reverse().forEach(function(b){
+        var disc=b.img?'<img src="'+b.img+'" alt="" onerror="Badges._fallback(this,\''+b.ic+'\')">':
+          '<svg class="ico" viewBox="0 0 24 24"><use href="#'+b.ic+'"/></svg>';
+        recentHtml+='<div class="recentbadge"><span class="disc">'+disc+'</span><div><b>'+b.t+'</b><small>已解锁</small></div></div>';
+      });
+    }else{
+      recentHtml='<p style="font-size:12.5px;color:var(--ink-dim);text-align:center;padding:6px 0 2px">还没有解锁徽章，快去闯关吧！</p>';
+    }
+    $('recentBadges').innerHTML=recentHtml;
+
+    // 继续学习：找全课程里第一个"未完成且已开放"的小节
+    var next=findNext(DONE);
+    if(next){
+      var ids=stageIds(next.stage);
+      var dn=ids.filter(function(id){return DONE.indexOf(id)>=0;}).length;
+      var pct=ids.length?Math.round(dn/ids.length*100):0;
+      $('resumeBox').innerHTML=
+        '<div class="resume"><span class="tile"><svg class="ico" viewBox="0 0 24 24"><use href="#i-book"/></svg></span>'+
+        '<div class="body"><b>'+next.node.t+'</b><span class="bar"><i style="width:'+pct+'%;background:'+next.stage.sc+'"></i></span></div></div>'+
+        '<a class="btn gobtn" href="'+LINK[next.node.id]+'">继续学习 →</a>';
+    }else{
+      $('resumeBox').innerHTML=
+        '<div class="resume"><span class="tile"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg></span>'+
+        '<div class="body"><b>已开放的课程你都通关啦，真棒！</b></div></div>'+
+        '<a class="btn gobtn" href="learn.html">回课程地图看看 →</a>';
+    }
+
+    // 四个学段的进度条
+    var rowsHtml='';
+    STAGES.forEach(function(s){
+      var ids=stageIds(s);
+      var dn=ids.filter(function(id){return DONE.indexOf(id)>=0;}).length;
+      var pct=ids.length?Math.round(dn/ids.length*100):0;
+      rowsHtml+='<a class="stagerow" href="learn.html"><span class="dot" style="background:'+s.sc+'"></span><span class="name">'+s.k+'</span>'+
+        '<span class="bar"><i style="width:'+pct+'%;background:'+s.sc+'"></i></span>'+
+        '<span class="cnt">'+(s.open?(dn+'/'+ids.length+' 课'):'未开放')+'</span>'+
+        '<svg class="goico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a>';
+    });
+    $('stageList').innerHTML=rowsHtml;
+  }
+
+  function setMode(m){mode=m;
+    $('tLogin').classList.toggle('on',m==='login');$('tReg').classList.toggle('on',m==='reg');
+    $('submit').textContent=m==='login'?'登 录':'注 册 并 登 录';
+    $('pw').setAttribute('autocomplete',m==='login'?'current-password':'new-password');
+    $('hint').textContent=m==='login'?'无需验证码，账号 + 密码即可。':'账号可用邮箱 / 手机 / 用户名，至少 3 位。';
+    msg('');
+  }
+  function msg(t,ok){var e=$('msg');if(!t){e.className='msg';e.textContent='';return;}e.className='msg '+(ok?'ok':'err');e.textContent=t;}
+  $('tLogin').onclick=function(){setMode('login');};
+  $('tReg').onclick=function(){setMode('reg');};
+  var ERR={BAD_ID:'账号格式不对（邮箱/手机/用户名，3–40 位）',BAD_PW:'密码至少 4 位',EXISTS:'这个账号已注册，直接登录吧',BAD_CRED:'账号或密码不对'};
+  $('submit').onclick=function(){
+    var id=$('id').value.trim(),pw=$('pw').value;
+    if(!id||!pw){msg('账号和密码都要填哦');return;}
+    $('submit').disabled=true;msg('');
+    var p=mode==='login'?Auth.login(id,pw):Auth.register(id,pw);
+    p.then(function(r){
+      if(r.status===200){msg(mode==='login'?'登录成功！':'注册成功，已登录！',true);Auth.sync().then(showMe);setTimeout(showMe,300);}
+      else{msg(ERR[r.json&&r.json.error]||'出错了，稍后再试');}
+    }).catch(function(){msg('网络开小差了，稍后再试');})
+      .then(function(){$('submit').disabled=false;});
+  };
+  $('pw').addEventListener('keydown',function(e){if(e.key==='Enter')$('submit').click();});
+  $('logout').onclick=function(){Auth.logout();showMe();setMode('login');};
+
+  var hbtn=$('hbtn'),mobmenu=$('mobmenu');
+  if(hbtn&&mobmenu){hbtn.onclick=function(){mobmenu.classList.toggle('open');};}
+
+  showMe();
+})();
+</script>
+</body>
+</html>
+</content>

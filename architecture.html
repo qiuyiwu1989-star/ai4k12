@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产品结构与架构 · 小博的AI素养课</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{
+    --font:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --bg:#fafaff;--card:#ffffff;--subtle:#f0eff4;--line:#d9d8df;
+    --ink:#241c2f;--ink-2:#4f4859;--ink-dim:#87828f;
+    --brand:#3b5bdb;--brand-d:#2846b0;--accent:#ff5f1f;--accent-d:#e24c10;--deep:#241c2f;
+    --purple:#9046ff;--amber:#ffb73e;--blue:#4c6af1;--magenta:#a93296;--red:#dd2450;--green:#62c857;--sky:#36c4ff;
+    --r-lg:18px;--r-md:12px;--r-pill:999px;--sh:0 12px 32px rgba(36,28,47,.11);--sh-sm:0 3px 12px rgba(36,28,47,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.6}
+  a{color:var(--brand-d)}
+  code{background:var(--subtle);color:var(--ink-2);padding:1px 6px;border-radius:5px;font-size:.85em}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 22px}
+  .nav{position:sticky;top:0;z-index:20;background:rgba(250,250,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;gap:5px;align-items:center;height:52px;overflow-x:auto}
+  .nav b{font-size:14px;margin-right:auto;white-space:nowrap;font-weight:800}
+  .nav a{text-decoration:none;color:var(--ink-2);font-size:12.5px;font-weight:600;padding:6px 9px;border-radius:var(--r-pill);white-space:nowrap}
+  .nav a:hover{color:var(--brand-d)}
+  .hero{background:var(--deep);color:#eae8ef;padding:52px 0}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--brand)}
+  .hero h1{font-size:clamp(25px,5vw,38px);margin:12px 0 8px;color:#fff;letter-spacing:-.02em}
+  .hero p{color:#b9b4c6;max-width:640px;margin:0;font-size:15px}
+  section{padding:44px 0;border-bottom:1px solid var(--line)}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--brand-d);text-transform:uppercase}
+  h2{font-size:23px;margin:8px 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--ink-2);max-width:780px;margin:0 0 22px;font-size:14.5px}
+  h3{font-size:12px;margin:24px 0 10px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.1em;font-weight:800}
+
+  .planes{display:flex;flex-direction:column;gap:10px}
+  .plane{border-radius:var(--r-lg);padding:16px 18px;box-shadow:var(--sh-sm)}
+  .plane b{font-size:15px}.plane p{margin:5px 0 0;font-size:13px;opacity:.92}
+  .arrow{text-align:center;color:var(--ink-dim);font-size:13px}
+
+  .ia{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;box-shadow:var(--sh-sm)}
+  .node{border-radius:var(--r-md);padding:11px 14px;font-size:13.5px;font-weight:700;color:#fff;display:inline-flex;align-items:center;gap:8px}
+  .node small{font-weight:500;opacity:.85;font-size:11.5px}
+  .lvl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+  .lvl .tag{font-size:11px;color:var(--ink-dim);font-weight:700;min-width:52px}
+  .pill{background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);padding:7px 13px;font-size:12.5px;font-weight:600;text-decoration:none;color:var(--ink-2);display:inline-block}
+  a.pill:hover{border-color:var(--brand);color:var(--brand-d)}
+  .pill.live{border-color:#a9dd9a;color:#2a7524;background:#eef8ea}
+  .pill.soon{color:var(--ink-dim)}
+  .indent{padding-left:16px;border-left:2px dashed var(--line);margin-left:8px}
+
+  .chain{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .chain .b{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 14px;font-size:13px;box-shadow:var(--sh-sm)}
+  .chain .b b{display:block;font-size:13.5px}.chain .b small{color:var(--ink-dim);font-size:11px}
+  .chain .gt{color:var(--ink-dim);font-weight:800}
+
+  .stack{display:grid;gap:12px}
+  .layer{border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;background:var(--card);box-shadow:var(--sh-sm)}
+  .layer .lh{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin-bottom:10px}
+  .layer .lh i{width:12px;height:12px;border-radius:4px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{background:var(--subtle);border-radius:var(--r-pill);padding:6px 12px;font-size:12.5px;font-weight:600}
+  .chip.on{background:#eef8ea;color:#2a7524}
+  .chip.hot{background:#fff3df;color:#9a6b18}
+
+  .ends{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+  .end{border-radius:var(--r-lg);padding:15px;color:#fff;box-shadow:var(--sh-sm)}
+  .end b{font-size:14.5px}.end p{margin:6px 0 0;font-size:12px;opacity:.92}
+  .end .st{display:inline-block;margin-top:9px;font-size:10.5px;font-weight:800;background:rgba(255,255,255,.22);border-radius:999px;padding:2px 9px}
+
+  table{width:100%;border-collapse:collapse;margin:6px 0;font-size:13.5px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--subtle);font-size:12px;color:var(--ink-2)}
+  tr:last-child td{border-bottom:none}
+  .tw{overflow-x:auto}
+  .s-live{color:#2a7524;font-weight:700}.s-soon{color:var(--ink-dim)}
+  footer{padding:34px 0 48px;text-align:center;color:var(--ink-dim);font-size:13px}
+  @media(max-width:640px){.chain{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <b>产品结构与架构</b>
+  <a href="#pano">全景</a><a href="#ia">信息架构</a><a href="#content">内容模型</a><a href="#sys">系统架构</a><a href="#sitemap">网站地图</a><a href="#ends">五端</a><a href="#status">现状</a>
+  <a href="https://ai4k12.yongle.school/overview.html">作战室</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="eyebrow">Product Structure &amp; Architecture</span>
+  <h1>产品结构与架构</h1>
+  <p>落地版：把已经在跑的真实页面与接口（首页 · 小博 AI 导师 · 样课 · 量表 · 众包）串成一张清晰的结构图，再补上待建的部分。</p>
+</div></header>
+
+<section id="pano"><div class="wrap">
+  <div class="kicker">Overview</div><h2>三层全景</h2>
+  <p class="sub">产品自上而下三层：孩子看到的<b>体验层</b>、决定教什么的<b>内容层</b>、跑起来的<b>系统层</b>。</p>
+  <div class="planes">
+    <div class="plane" style="background:var(--brand);color:#fff"><b>① 体验层</b><p>首页探险 · 上课(可拨弄模型) · 问小博 · 素养量表 · 徽章/进度 —— 白为主、色点缀的 Algor 界面</p></div>
+    <div class="arrow">▲ 渲染自</div>
+    <div class="plane" style="background:var(--purple);color:#fff"><b>② 内容层</b><p>章 → 小节 → beat → 可拨弄模型原子；每原子带素养三维 + 学段标签，一份内容多态渲染</p></div>
+    <div class="arrow">▲ 承载于</div>
+    <div class="plane" style="background:var(--deep);color:#fff"><b>③ 系统层</b><p>零框架静态前端 + 离线优先 localStorage · 零依赖 Node 后端 (/api) · mimo LLM/TTS · nginx/HTTPS</p></div>
+  </div>
+</div></section>
+
+<section id="ia"><div class="wrap">
+  <div class="kicker">Information Architecture</div><h2>信息架构（孩子怎么走）</h2>
+  <p class="sub">绿标=已上线可点，灰=待建。底部导航四个 Tab 贯穿。</p>
+  <div class="ia">
+    <div class="lvl"><span class="tag">入口</span><span class="node" style="background:var(--brand)">🏠 首页 Home <small>home.html</small></span></div>
+    <div class="indent">
+      <div class="lvl"><span class="tag">今日探险</span><span class="pill live">继续 → 上课</span><span class="pill live">🤖 问小博（实时 LLM）</span></div>
+      <div class="lvl"><span class="tag">六大站</span>
+        <span class="pill live">学·教AI认苹果 → 样课</span><span class="pill soon">序/看/说/做/信（待建）</span></div>
+      <div class="lvl"><span class="tag">上课</span><span class="node" style="background:var(--purple)">小节 S → beat → 判定 → 完成</span><span class="pill">回写进度/XP</span></div>
+      <div class="lvl"><span class="tag">素养</span><span class="pill live">AI 相处力 → 量表(前/后测)</span></div>
+    </div>
+    <div class="lvl" style="margin-top:14px"><span class="tag">底 Tab</span>
+      <span class="pill live">探险</span><span class="pill soon">地图</span><span class="pill soon">徽章</span><span class="pill live">我的/量表</span></div>
+    <div class="lvl"><span class="tag">对外</span>
+      <span class="pill">素养主张</span><span class="pill">设计系统</span><span class="pill">作战室</span><span class="pill live">众包上传</span></div>
+  </div>
+</div></section>
+
+<section id="content"><div class="wrap">
+  <div class="kicker">Content Model</div><h2>学习内容模型</h2>
+  <p class="sub">最小单元是"可拨弄的模型"原子，逐级组装；每原子打标签，供内容中台"一压千面"。</p>
+  <div class="chain">
+    <div class="b"><b>原子</b><small>可拨弄的模型</small></div><span class="gt">→</span>
+    <div class="b"><b>beat</b><small>原子 + 小博引导</small></div><span class="gt">→</span>
+    <div class="b"><b>小节 S</b><small>讲解+beat+判定</small></div><span class="gt">→</span>
+    <div class="b"><b>章 C</b><small>4–8 节</small></div><span class="gt">→</span>
+    <div class="b"><b>学段螺旋</b><small>小学→高中逐段深</small></div>
+  </div>
+  <h3>每原子的标签（驱动一压千面）</h3>
+  <div class="chips">
+    <span class="chip">素养维：懂原理/会判断/善使用</span><span class="chip">学段深度</span><span class="chip">课标映射</span><span class="chip">白名单互动组件</span>
+  </div>
+  <h3>一份内容 → 多态渲染</h3>
+  <div class="chain">
+    <div class="b"><b>课程 JSON（原子化）</b></div><span class="gt">→</span>
+    <div class="b">学生互动课</div><div class="b">教师 PPT/教案</div><div class="b">家长素养报告</div>
+  </div>
+</div></section>
+
+<section id="sys"><div class="wrap">
+  <div class="kicker">System</div><h2>系统架构（跑起来的东西）</h2>
+  <div class="stack">
+    <div class="layer">
+      <div class="lh"><i style="background:var(--brand)"></i>前端 · 零框架静态 + 离线优先</div>
+      <div class="chips">
+        <span class="chip on">home.html</span><span class="chip on">sample-lesson.html</span><span class="chip on">survey.html</span>
+        <span class="chip on">upload.html</span><span class="chip on">localStorage：进度/XP/量表分</span><span class="chip">小博表情/游戏引擎</span>
+      </div>
+    </div>
+    <div class="arrow">▲ HTTPS · nginx 反代 /api</div>
+    <div class="layer">
+      <div class="lh"><i style="background:var(--deep)"></i>后端 · 零依赖 Node（server.js, systemd ai4k12.service）</div>
+      <div class="chips">
+        <span class="chip on">POST /api/apo → 小博 AI 导师</span><span class="chip on">/api/courses* → 众包课程</span><span class="chip on">/api/health</span>
+        <span class="chip hot">账号/存储 → 待换 KV/Postgres</span>
+      </div>
+    </div>
+    <div class="arrow">▲ 调用外部服务</div>
+    <div class="layer">
+      <div class="lh"><i style="background:var(--purple)"></i>服务 · 资源（/etc/<app>.env）</div>
+      <div class="chips">
+        <span class="chip on">小米 mimo LLM（小博已通）</span><span class="chip hot">mimo TTS（语音，待接）</span>
+        <span class="chip hot">COS 对象存储（证书图/资源，待接）</span>
+      </div>
+    </div>
+  </div>
+  <h3>数据流（一次学习）</h3>
+  <div class="chain">
+    <div class="b">首页问小博</div><span class="gt">→</span><div class="b">/api/apo → mimo</div><span class="gt">→</span>
+    <div class="b">进样课</div><span class="gt">→</span><div class="b">完成→写 localStorage</div><span class="gt">→</span>
+    <div class="b">首页显示进度/XP</div><span class="gt">→</span><div class="b">量表→素养分</div>
+  </div>
+  <p class="sub" style="margin-top:12px">未来接账号后：localStorage → 云同步 → 素养成长档案 → 成长证书；匿名聚合 → 北极星看板。</p>
+</div></section>
+
+<section id="sitemap"><div class="wrap">
+  <div class="kicker">Website Architecture</div><h2>网站架构 · 站点地图</h2>
+  <p class="sub">全站已长到 23 个页面 + 4 个 API。按用途分组，绿标=正式产品/已上线，灰=探索原型或旧脚手架。<code>ai4k12.yongle.school/</code> 为根。</p>
+
+  <div class="stack">
+    <div class="layer">
+      <div class="lh"><i style="background:var(--brand)"></i>产品 · 学生端（正式）</div>
+      <div class="chips">
+        <a class="pill live" href="https://ai4k12.yongle.school/home.html">home 首页 · 主入口</a>
+        <a class="pill live" href="https://ai4k12.yongle.school/sample-lesson.html">sample-lesson 样课</a>
+        <a class="pill live" href="https://ai4k12.yongle.school/survey.html">survey 素养量表</a>
+        <a class="pill live" href="https://ai4k12.yongle.school/upload.html">upload 众包上传</a>
+        <a class="pill" href="https://ai4k12.yongle.school/index.html">index 旧 V1 主应用（待被 home 接管）</a>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="lh"><i style="background:var(--amber)"></i>门户 · 对外</div>
+      <div class="chips">
+        <a class="pill live" href="https://ai4k12.yongle.school/overview.html">overview 作战室</a>
+        <a class="pill live" href="https://ai4k12.yongle.school/manifesto.html">manifesto 素养主张</a>
+        <a class="pill live" href="https://ai4k12.yongle.school/plan.html">plan 产品总纲</a>
+        <a class="pill" href="https://ai4k12.yongle.school/roadshow.html">roadshow 路演</a>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="lh"><i style="background:var(--purple)"></i>设计系统（定稿）</div>
+      <div class="chips">
+        <a class="pill live" href="https://ai4k12.yongle.school/design-system.html">design-system 设计系统 v3</a>
+        <a class="pill live" href="https://ai4k12.yongle.school/color-system.html">color-system 色彩体系</a>
+        <a class="pill live" href="https://ai4k12.yongle.school/icon-system.html">icon-system 图标体系</a>
+        <a class="pill live" href="https://ai4k12.yongle.school/architecture.html">architecture 架构（本页）</a>
+        <a class="pill live" href="https://ai4k12.yongle.school/apo-expressions.html">apo-expressions 小博表情</a>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="lh"><i style="background:var(--sky)"></i>设计探索 · 原型（建议整合 / 归档到 /lab）</div>
+      <div class="chips">
+        <a class="pill" href="https://ai4k12.yongle.school/preview-algor.html">preview-algor</a>
+        <a class="pill" href="https://ai4k12.yongle.school/app-preview.html">app-preview</a>
+        <a class="pill" href="https://ai4k12.yongle.school/color-schemes.html">color-schemes</a>
+        <a class="pill" href="https://ai4k12.yongle.school/color-applied.html">color-applied</a>
+        <a class="pill" href="https://ai4k12.yongle.school/deep-compare.html">deep-compare</a>
+        <a class="pill" href="https://ai4k12.yongle.school/chapter-cards.html">chapter-cards</a>
+        <a class="pill" href="https://ai4k12.yongle.school/apo-logo.html">apo-logo（搁置）</a>
+        <a class="pill" href="https://ai4k12.yongle.school/first-principles.html">first-principles（文档 HTML）</a>
+        <a class="pill" href="https://ai4k12.yongle.school/curriculum.html">curriculum（文档 HTML）</a>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="lh"><i style="background:var(--ink-dim)"></i>研发脚手架 · 旧（归档）</div>
+      <div class="chips">
+        <span class="chip">archive/</span><span class="chip">demos/</span><span class="chip">ui-lab/</span><span class="chip">ux-lab/</span><span class="chip">advanced-preview/</span><span class="chip">_dist_uxlab/</span>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="lh"><i style="background:var(--deep)"></i>API · 后端接口</div>
+      <div class="chips">
+        <span class="chip on">POST /api/apo — 小博 AI 导师</span><span class="chip on">POST /api/courses/publish</span><span class="chip on">GET /api/courses</span><span class="chip on">GET /api/health</span>
+      </div>
+    </div>
+    <div class="layer">
+      <div class="lh"><i style="background:var(--green)"></i>文档 · design/*.md</div>
+      <div class="chips">
+        <a class="pill" href="https://ai4k12.yongle.school/design/product-first-principles-plan.md">第一性原理总计划</a>
+        <a class="pill" href="https://ai4k12.yongle.school/design/product-master-plan.md">产品设计总纲</a>
+        <a class="pill" href="https://ai4k12.yongle.school/design/zju-k12-ai-literacy-program.md">课程体系</a>
+        <a class="pill" href="https://ai4k12.yongle.school/design/build-execution-plan.md">执行方案</a>
+        <span class="chip">+ 课程细纲若干</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>整理建议（站点卫生）</h3>
+  <div class="chain" style="display:block">
+    <p class="sub" style="margin:0">① <b>产品页留根</b>（home/sample-lesson/survey/upload），home 成型后接管 <code>index.html</code>；② <b>探索原型归拢</b>到 <code>/lab/</code> 或归档，避免和正式页混在根目录；③ <b>文档</b>统一在 <code>design/</code>（md）+ 定稿设计页（HTML）；④ 旧脚手架目录只留档不进导航。</p>
+  </div>
+</div></section>
+
+<section id="ends"><div class="wrap">
+  <div class="kicker">Surfaces</div><h2>三层 × 五端</h2>
+  <p class="sub">门户/权威层 + 五类角色端 + 共享中台。当前主攻学生端，其余待建。</p>
+  <div class="ends">
+    <div class="end" style="background:var(--brand)"><b>学生端</b><p>核心学习：首页/上课/问小博/量表</p><span class="st">建设中</span></div>
+    <div class="end" style="background:var(--blue)"><b>教师端</b><p>备课·教案/PPT 导出·班级·师训</p><span class="st">待建</span></div>
+    <div class="end" style="background:var(--green)"><b>家长端</b><p>素养成长档案·亲子共学</p><span class="st">待建</span></div>
+    <div class="end" style="background:var(--purple)"><b>贡献者端</b><p>众包上传（已有 MVP）+ 审核认证</p><span class="st">MVP 已上</span></div>
+    <div class="end" style="background:var(--deep)"><b>治理端</b><p>审核队列·认证·数据看板</p><span class="st">待建</span></div>
+  </div>
+  <p class="sub" style="margin-top:14px">共享中台（所有端复用）：内容中台(课程库·标签)·交互组件引擎·小博系统·账号/徽章/素养画像。</p>
+</div></section>
+
+<section id="status"><div class="wrap">
+  <div class="kicker">Status</div><h2>现状 vs 规划</h2>
+  <div class="tw"><table>
+    <tr><th>模块</th><th>状态</th><th>落在哪</th></tr>
+    <tr><td>首页（探险/进度/XP）</td><td class="s-live">已上线</td><td>home.html + localStorage</td></tr>
+    <tr><td>小博 AI 导师（实时 LLM）</td><td class="s-live">已上线</td><td>/api/apo + mimo</td></tr>
+    <tr><td>一节样课（可拨弄模型）</td><td class="s-live">已上线</td><td>sample-lesson.html</td></tr>
+    <tr><td>素养倾向量表（前/后测）</td><td class="s-live">已上线</td><td>survey.html</td></tr>
+    <tr><td>众包课程系统</td><td class="s-live">MVP 已上</td><td>upload.html + /api/courses</td></tr>
+    <tr><td>设计系统 v3 · Algor</td><td class="s-live">已上线</td><td>design-system.html</td></tr>
+    <tr><td>账号骨干 + 云存储</td><td class="s-soon">待建</td><td>换 KV/Postgres</td></tr>
+    <tr><td>小博语音 TTS</td><td class="s-soon">待接</td><td>mimo TTS</td></tr>
+    <tr><td>成长证书 + 北极星看板</td><td class="s-soon">待建</td><td>WS3 度量</td></tr>
+    <tr><td>教师端 / 家长端 / 治理端</td><td class="s-soon">待建</td><td>五端补全</td></tr>
+    <tr><td>补齐 5 章 + 分学段内容</td><td class="s-soon">待建</td><td>内容层</td></tr>
+    <tr><td>密钥轮换（安全）</td><td class="s-soon">待做</td><td>/etc/<app>.env</td></tr>
+  </table></div>
+</div></section>
+
+<footer>
+  产品结构与架构 · 落地版 · <a href="https://ai4k12.yongle.school/design/product-master-plan.md">总纲文档</a> · <a href="https://ai4k12.yongle.school/design-system.html">设计系统</a> · <a href="https://ai4k12.yongle.school/overview.html">作战室</a>
+</footer>
+</body>
+</html>

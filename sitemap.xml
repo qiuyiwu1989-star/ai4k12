@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ai4k12.yongle.school/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://ai4k12.yongle.school/learn.html</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://ai4k12.yongle.school/explore-hub.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://ai4k12.yongle.school/about.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://ai4k12.yongle.school/survey.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ai4k12.yongle.school/account.html</loc><changefreq>monthly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://ai4k12.yongle.school/contribute.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://ai4k12.yongle.school/privacy.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://ai4k12.yongle.school/whitepaper.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://ai4k12.yongle.school/mascot-system.html</loc><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://ai4k12.yongle.school/lesson-whatisai-v2.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ai4k12.yongle.school/lesson-pixels-v2.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ai4k12.yongle.school/lesson-classifier-v2.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ai4k12.yongle.school/lesson-loop-v2.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ai4k12.yongle.school/lesson-accuracy-v2.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ai4k12.yongle.school/lesson-bias-v2.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ai4k12.yongle.school/lesson-nextword-v2.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ai4k12.yongle.school/lesson-hallucination-v2.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ai4k12.yongle.school/lesson-fakeinfo-v2.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ai4k12.yongle.school/lesson-generate-v2.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ai4k12.yongle.school/lesson-data-footprint-v2.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ai4k12.yongle.school/lesson-capability-v2.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ai4k12.yongle.school/lesson-recommend-v2.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://ai4k12.yongle.school/lesson-ai-helper-v2.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+</urlset>

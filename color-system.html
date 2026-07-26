@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>色彩体系（深化）· 小博的AI素养课设计系统</title>
+<style>
+  :root{
+    --font:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --cream:#f3ece1;--cream-2:#ece2d4;--paper:#fffdf9;--line:#e3d9c9;
+    --ink:#2a2018;--ink-2:#5b4f45;--ink-dim:#9a8d7e;
+    --brand:#ef6f3c;--brand-d:#c94e24;--forest:#25533f;
+    --r-lg:16px;--r-md:12px;--r-sm:8px;--r-pill:999px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--cream);-webkit-font-smoothing:antialiased;line-height:1.6}
+  a{color:var(--brand-d)}
+  code{background:#ece2d0;color:var(--forest);padding:1px 6px;border-radius:5px;font-size:.85em}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+  .nav{position:sticky;top:0;z-index:20;background:rgba(243,236,225,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;gap:5px;align-items:center;height:52px;overflow-x:auto}
+  .nav b{font-size:14px;margin-right:auto;white-space:nowrap;color:var(--forest)}
+  .nav a{text-decoration:none;color:var(--ink-2);font-size:12.5px;font-weight:600;padding:6px 9px;border-radius:var(--r-pill);white-space:nowrap}
+  .nav a:hover{color:var(--brand-d)}
+  .hero{background:var(--forest);color:#eef3ee;padding:50px 0 44px}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#a9c8b3}
+  .hero h1{font-size:clamp(25px,5vw,38px);margin:12px 0 8px;color:#fff}
+  .hero p{color:#cadccd;max-width:640px;margin:0;font-size:15px}
+  section{padding:44px 0;border-bottom:1px solid var(--line)}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--brand-d);text-transform:uppercase}
+  h2{font-size:23px;margin:8px 0 6px;color:var(--forest)}
+  .sub{color:var(--ink-2);max-width:780px;margin:0 0 22px;font-size:14.5px}
+  h3{font-size:12px;margin:24px 0 10px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.1em;font-weight:800}
+
+  /* distribution bar */
+  .distro{display:flex;height:56px;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line)}
+  .distro div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12.5px;font-weight:700;text-align:center;padding:0 6px}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:13px;color:var(--ink-2)}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+  /* scales */
+  .scale{margin-bottom:14px}
+  .scale .lab{font-size:13px;font-weight:700;margin-bottom:5px;display:flex;justify-content:space-between}
+  .scale .lab span{color:var(--ink-dim);font-weight:600;font-size:11.5px}
+  .ramp{display:flex;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+  .ramp .st{flex:1;height:52px;display:flex;flex-direction:column;justify-content:flex-end;padding:5px 7px;font-size:9.5px;font-weight:700;position:relative}
+  .ramp .st.base::after{content:"BASE";position:absolute;top:5px;left:7px;font-size:8px;letter-spacing:.06em;opacity:.85}
+
+  /* pairings */
+  .pairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .pair{border-radius:var(--r-md);padding:14px 15px;border:1.5px solid}
+  .pair b{font-size:14px}.pair p{margin:4px 0 0;font-size:12.5px}
+  .pair code{font-size:10.5px}
+
+  /* combos */
+  .combos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+  .combo{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;background:var(--paper)}
+  .combo .duo{display:flex;height:70px}
+  .combo .duo div{flex:1}
+  .combo .cap{padding:10px 12px}.combo .cap b{font-size:13.5px}.combo .cap p{margin:3px 0 0;font-size:11.5px;color:var(--ink-2)}
+
+  /* contrast */
+  .cxt{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .cxt .col{border:1px solid var(--line);border-radius:var(--r-md);padding:14px;background:var(--paper)}
+  .chiprow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chiprow span{padding:8px 12px;border-radius:var(--r-pill);font-size:12.5px;font-weight:700}
+
+  /* shapes */
+  .shapes{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+  .shapes svg{width:120px;height:120px}
+  .shape-note{flex:1;min-width:240px;font-size:13.5px;color:var(--ink-2)}
+
+  .redline{background:#fbeede;border:1px solid #e8cca2;border-radius:var(--r-md);padding:13px 16px;font-size:13.5px;margin:12px 0}
+  .redline b{color:var(--brand-d)}
+  .dodont{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .dodont .c{border-radius:var(--r-md);padding:15px;border:1px solid var(--line);font-size:13px}
+  .dodont .do{background:#eff5e9;border-color:#c2dcac}.dodont .no{background:#fdf1ec;border-color:#eccaa0}
+  .dodont h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+  .dodont ul{margin:0;padding-left:17px;color:var(--ink-2)}.dodont li{margin:5px 0}
+  footer{padding:34px 0 48px;text-align:center;color:var(--ink-dim);font-size:13px}
+  @media(max-width:640px){.cxt,.dodont{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <b>色彩体系（深化）</b>
+  <a href="#distro">分布</a><a href="#scales">色阶</a><a href="#pair">语义配对</a><a href="#cat">分类色</a>
+  <a href="#combo">组合</a><a href="#contrast">对比</a><a href="#shape">形状语言</a>
+  <a href="https://ai4k12.yongle.school/design-system.html">← 设计系统</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="eyebrow">Color System · Deep Dive</span>
+  <h1>色彩体系（深化）</h1>
+  <p>从"12 个平色"升级为成熟系统：每色一套色阶、语义配对、组合方案、对比规则、形状语言。学习 Algor 的做法——鲜艳但克制、以吉祥物为核心、圆润有人味。</p>
+</div></header>
+
+<!-- DISTRIBUTION -->
+<section id="distro"><div class="wrap">
+  <div class="kicker">Strategy</div><h2>分布：70 / 20 / 10 + 保留色</h2>
+  <p class="sub">任何一屏，大面积是安静暖中性；鲜艳复古色靠"意义"登场，不平均铺开。这是"设计"和"马戏团"的分界。</p>
+  <div class="distro">
+    <div style="flex:70;background:#f3ece1;color:#5b4f45">70% 中性画布（奶油 / 瓷白 / 墨字）</div>
+    <div style="flex:20;background:#25533f">20% 结构（森林绿 / 大地褐）</div>
+    <div style="flex:10;background:#ef6f3c">10% 品牌</div>
+  </div>
+  <div class="legend">
+    <span><i style="background:#f3ece1;border:1px solid #ccc"></i>中性画布：底 + 卡 + 正文</span>
+    <span><i style="background:#25533f"></i>结构：沉浸面 · 标题 · 描边</span>
+    <span><i style="background:#ef6f3c"></i>品牌：小博 + 唯一主行动</span>
+    <span><i style="background:linear-gradient(90deg,#aacc96,#f4beae,#efce7b)"></i>反馈三色：只在判定时</span>
+    <span><i style="background:linear-gradient(90deg,#52a5ce,#ff7bac,#afab23)"></i>分类色：只做导航/编码</span>
+  </div>
+</div></section>
+
+<!-- SCALES -->
+<section id="scales"><div class="wrap">
+  <div class="kicker">Scales</div><h2>色阶（每色 5 阶：浅底 → 基色 → 深字）</h2>
+  <p class="sub">有了色阶，hover / 选中 / 浅底 / 描边 / 文字才有据可依，不再随手调色。浅阶做背景，基色做主体，深阶做文字与描边。</p>
+  <div id="scaleBox"></div>
+</div></section>
+
+<!-- SEMANTIC PAIRINGS -->
+<section id="pair"><div class="wrap">
+  <div class="kicker">Semantic</div><h2>语义配对（底 / 边 / 字 三件套）</h2>
+  <p class="sub">反馈色永远成套出现：浅阶做底、基色做边、深阶做字——保证可读、统一。</p>
+  <div class="pairs">
+    <div class="pair" style="background:#eff5e9;border-color:#aacc96;color:#4e6b3c"><b>正确 Correct</b><p>底 #EFF5E9 · 边 #AACC96 · 字 #4E6B3C</p></div>
+    <div class="pair" style="background:#fdf1ec;border-color:#f4beae;color:#915849"><b>错误 Gentle（不用红）</b><p>底 #FDF1EC · 边 #F4BEAE · 字 #915849</p></div>
+    <div class="pair" style="background:#fcf6e6;border-color:#efce7b;color:#8f7128"><b>奖励 Reward</b><p>底 #FCF6E6 · 边 #EFCE7B · 字 #8F7128</p></div>
+    <div class="pair" style="background:#fceee7;border-color:#ef6f3c;color:#c94e24"><b>品牌 / 强调</b><p>底 #FCEEE7 · 边 #EF6F3C · 字 #C94E24</p></div>
+  </div>
+</div></section>
+
+<!-- CATEGORICAL -->
+<section id="cat"><div class="wrap">
+  <div class="kicker">Categorical</div><h2>分类色（6 站 + 3 维，靠意义登场）</h2>
+  <p class="sub">这些色只在"代表某章/某维"时出现——小色块、圆点、当前章高亮，绝不装饰。每个也有浅底/深字两个搭档。</p>
+  <div id="catBox"></div>
+</div></section>
+
+<!-- COMBINATIONS -->
+<section id="combo"><div class="wrap">
+  <div class="kicker">Combinations</div><h2>批准的双色组合（用于插画/场景/章主题）</h2>
+  <p class="sub">Algor 的鲜艳之所以不乱，靠的是"成对搭配"。给小博配场景、做插画、定章主题时，从这几组里选，别自由撞色。</p>
+  <div class="combos">
+    <div class="combo"><div class="duo"><div style="background:#ef6f3c"></div><div style="background:#25533f"></div></div><div class="cap"><b>暖核（品牌主组合）</b><p>血橙 × 森林绿 · 温暖 + 沉稳</p></div></div>
+    <div class="combo"><div class="duo"><div style="background:#52a5ce"></div><div style="background:#efce7b"></div></div><div class="cap"><b>活泼</b><p>蓝莓 × 黄油 · 冷暖对撞、明快</p></div></div>
+    <div class="combo"><div class="duo"><div style="background:#ff7bac"></div><div style="background:#6d1f42"></div></div><div class="cap"><b>甜</b><p>泡泡糖 × 葡萄紫 · 同色深浅</p></div></div>
+    <div class="combo"><div class="duo"><div style="background:#afab23"></div><div style="background:#aacc96"></div></div><div class="cap"><b>自然</b><p>橄榄 × 茶绿 · 大地系</p></div></div>
+    <div class="combo"><div class="duo"><div style="background:#ef6f3c"></div><div style="background:#efce7b"></div></div><div class="cap"><b>阳光（庆祝）</b><p>血橙 × 黄油金 · 用于奖励/证书</p></div></div>
+    <div class="combo"><div class="duo"><div style="background:#d3b6d3"></div><div style="background:#b8cee8"></div></div><div class="cap"><b>柔梦（低龄）</b><p>丁香 × 冰蓝 · 用于小学低段</p></div></div>
+  </div>
+</div></section>
+
+<!-- CONTRAST -->
+<section id="contrast"><div class="wrap">
+  <div class="kicker">Contrast</div><h2>对比配对（复古色是闷色，最易翻）</h2>
+  <div class="cxt">
+    <div class="col"><h3 style="margin-top:0">深色块 → 配白字</h3>
+      <div class="chiprow">
+        <span style="background:#ef6f3c;color:#fff">血橙</span><span style="background:#25533f;color:#fff">森林</span>
+        <span style="background:#6d1f42;color:#fff">葡萄</span><span style="background:#52a5ce;color:#fff">蓝莓</span>
+        <span style="background:#afab23;color:#fff">橄榄</span><span style="background:#876029;color:#fff">大地</span>
+      </div>
+    </div>
+    <div class="col"><h3 style="margin-top:0">浅色块 → 配深墨/森林字</h3>
+      <div class="chiprow">
+        <span style="background:#efce7b;color:#2a2018">黄油</span><span style="background:#d3b6d3;color:#2a2018">丁香</span>
+        <span style="background:#aacc96;color:#25533f">茶绿</span><span style="background:#f4beae;color:#2a2018">蜜桃</span>
+        <span style="background:#b8cee8;color:#25533f">冰蓝</span><span style="background:#f3ece1;color:#2a2018">奶油</span>
+      </div>
+    </div>
+  </div>
+  <div class="redline"><b>铁律：</b>正文永远墨字 <code>#2A2018</code> 压奶油底，不做彩色正文；链接/行内重音用深血橙 <code>#C94E24</code>；浅色上绝不放浅字。</div>
+</div></section>
+
+<!-- SHAPE LANGUAGE -->
+<section id="shape"><div class="wrap">
+  <div class="kicker">Shapes</div><h2>形状语言（从小博长出来）</h2>
+  <p class="sub">学 Algor：整套图形从吉祥物长出来。小博是"圆角方 + 圆屏脸"，于是全站的形状语言＝<b>圆角方 + 圆润有机团块（blob）</b>。团块作背景点缀、承托小博、分区留白，克制使用。</p>
+  <div class="shapes">
+    <svg viewBox="0 0 120 120"><path d="M60,8 C88,8 112,28 112,60 C112,92 90,112 60,112 C30,112 8,90 8,60 C8,30 30,8 60,8 Z" fill="#ef6f3c"/></svg>
+    <svg viewBox="0 0 120 120"><path d="M62,10 C92,6 116,34 110,64 C104,94 82,116 52,110 C24,104 6,78 12,48 C18,20 34,14 62,10 Z" fill="#52a5ce"/></svg>
+    <svg viewBox="0 0 120 120"><rect x="14" y="14" width="92" height="92" rx="30" fill="#25533f"/></svg>
+    <svg viewBox="0 0 120 120"><path d="M60,12 C86,12 108,30 108,58 C108,88 88,108 58,108 C34,108 12,92 12,64 C12,34 34,12 60,12 Z" fill="#efce7b"/></svg>
+    <div class="shape-note">用法：① 团块只做背景/承托，透明度或纯色，<b>不喧宾夺主</b>；② 圆角统一走令牌（xl 26 / lg 16 / md 12）；③ 团块取<b>批准组合</b>里的色，别乱撞；④ 小博永远在团块之上、暖白衬托。</div>
+  </div>
+</div></section>
+
+<!-- DO / DONT -->
+<section><div class="wrap">
+  <div class="kicker">Rules</div><h2>该 / 不该</h2>
+  <div class="dodont">
+    <div class="c do"><h4>该这样</h4><ul>
+      <li>大面积暖中性，鲜色点睛</li>
+      <li>反馈色成套用（底/边/字）</li>
+      <li>分类色只在"代表某章/某维"时出现</li>
+      <li>撞色只从"批准组合"里选</li>
+      <li>浅底深字、深底白字</li>
+    </ul></div>
+    <div class="c no"><h4>不该这样</h4><ul>
+      <li>整屏铺满鲜艳色（马戏团）</li>
+      <li>拿反馈色/分类色做装饰，稀释信号</li>
+      <li>随手取中间色、不走色阶</li>
+      <li>错误用刺眼红</li>
+      <li>浅色上放浅字、彩色正文</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<footer>
+  色彩体系（深化）· 小博的AI素养课设计系统 · 学习自 Algor Education 的做法<br>
+  <a href="https://ai4k12.yongle.school/design-system.html">设计系统</a> · <a href="https://ai4k12.yongle.school/overview.html">作战室</a>
+</footer>
+
+<script>
+(function(){
+  // 每色 5 阶：浅底50 / 浅100 / 基色500 / 深700 / 深900
+  var SCALES=[
+    {n:'Blood Orange 品牌',r:'品牌 · 行动 · 小博',s:['#FCEEE7','#F9D9C9','#EF6F3C','#C94E24','#8F3413'],b:2},
+    {n:'Forest 结构',r:'沉浸面 · 标题',s:['#E8EEEB','#CBD9D2','#25533F','#1A3D2E','#10261C'],b:2},
+    {n:'Dry Earth 中性暖',r:'描边 · 弱文字',s:['#F1EBE0','#E3D2BC','#876029','#664717','#42300F'],b:2}
+  ];
+  var CATS=[
+    {n:'Blueberry 看 / 懂原理',s:['#E7F1F8','#C9E0EF','#52A5CE','#2E6E92','#1E4A63'],b:2},
+    {n:'Bubblegum 做 / 会判断',s:['#FFEAF2','#FFD0E1','#FF7BAC','#C85383','#8F3554'],b:2},
+    {n:'Olive 说 / 善使用',s:['#F4F3DC','#E7E5B4','#AFAB23','#82801A','#565410'],b:2},
+    {n:'Lilacs 学',s:['#F5EEF5','#EAD8EA','#D3B6D3','#A47EA4','#6E4E6E'],b:2},
+    {n:'Grape 信',s:['#F1E3EA','#E0BFCE','#6D1F42','#521631','#360E20'],b:2},
+    {n:'Butter 序 / 奖励',s:['#FCF6E6','#F8ECC7','#EFCE7B','#C9A34A','#8F7128'],b:2},
+    {n:'Tea Green 正确',s:['#EFF5E9','#DBE9CC','#AACC96','#7BA063','#4E6B3C'],b:2},
+    {n:'Peach 错误(暖)',s:['#FDF1EC','#FADFD4','#F4BEAE','#D08E79','#915849'],b:2}
+  ];
+
+  function txtOn(hex){ // 简易明度判断
+    var c=hex.replace('#','');var r=parseInt(c.substr(0,2),16),g=parseInt(c.substr(2,2),16),bl=parseInt(c.substr(4,2),16);
+    return (0.299*r+0.587*g+0.114*bl)>150?'#2a2018':'#fff';
+  }
+  function ramp(item){
+    var stops=item.s.map(function(h,i){
+      return '<div class="st'+(i===item.b?' base':'')+'" style="background:'+h+';color:'+txtOn(h)+'">'+h+'</div>';
+    }).join('');
+    return '<div class="scale"><div class="lab"><span style="color:var(--ink)">'+item.n+'</span><span>'+(item.r||'')+'</span></div><div class="ramp">'+stops+'</div></div>';
+  }
+  document.getElementById('scaleBox').innerHTML=SCALES.map(ramp).join('');
+  document.getElementById('catBox').innerHTML=CATS.map(ramp).join('');
+})();
+</script>
+</body>
+</html>

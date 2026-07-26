@@ -1,0 +1,24 @@
+# 系统
+.DS_Store
+**/.DS_Store
+
+# 密钥 / 环境（红线：永不进 git）
+*.env
+.env
+.env.*
+**/_private/
+**/_server/
+**/secrets*
+
+# 后端运行时数据（用户/众包数据，数据最小化）
+.data/
+**/.data/
+
+# 依赖
+node_modules/
+**/node_modules/
+
+# 编辑器 / agent
+.claude/
+.codex/
+*.log

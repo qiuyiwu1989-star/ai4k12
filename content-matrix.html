@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内容矩阵 · 五幕 × 四学段 · 小博的AI素养课</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{
+    --font:"PingFang SC","MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --bg:#fafaff;--card:#ffffff;--subtle:#f0eff4;--line:#d9d8df;
+    --ink:#241c2f;--ink-2:#5b5464;--ink-dim:#928d99;
+    --brand:#3b5bdb;--brand-d:#2846b0;--accent:#ff5f1f;--accent-d:#e24c10;--deep:#241c2f;
+    --qm:#f5a623;--ts:#4d7cf0;--jj:#9b6cf0;--sb:#ec5a6e;--w:#4cc06a;
+    --r-lg:18px;--r-md:12px;--r-pill:999px;--sh:0 12px 32px rgba(36,28,47,.10);--sh-sm:0 3px 12px rgba(36,28,47,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"tnum" 1;line-height:1.55}
+  a{color:var(--brand-d)}
+  code{background:var(--subtle);color:var(--ink-2);padding:1px 6px;border-radius:5px;font-size:.85em}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+  .nav{position:sticky;top:0;z-index:20;background:rgba(250,250,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;gap:5px;align-items:center;height:52px;overflow-x:auto}
+  .nav b{font-size:14px;margin-right:auto;white-space:nowrap;font-weight:800}
+  .nav a{text-decoration:none;color:var(--ink-2);font-size:12.5px;font-weight:600;padding:6px 9px;border-radius:var(--r-pill);white-space:nowrap}
+  .nav a:hover{color:var(--brand-d)}
+  .hero{background:var(--deep);color:#eae8ef;padding:52px 0}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--brand)}
+  .backlink{display:inline-block;margin-bottom:12px;font-size:12.5px;font-weight:700;color:#cdc7e0;text-decoration:none;background:rgba(255,255,255,.1);border-radius:999px;padding:6px 13px}
+  .backlink:hover{color:#fff;background:rgba(255,255,255,.18)}
+  .hero h1{font-size:clamp(25px,5vw,38px);margin:12px 0 8px;color:#fff;letter-spacing:-.02em}
+  .hero p{color:#b9b4c6;max-width:680px;margin:0;font-size:15px}
+  section{padding:40px 0;border-bottom:1px solid var(--line)}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--brand-d);text-transform:uppercase}
+  h2{font-size:22px;margin:8px 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--ink-2);max-width:840px;margin:0 0 18px;font-size:14px}
+  .legend{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);align-items:center}
+  .tag{border-radius:999px;padding:3px 10px;font-size:11px;font-weight:700}
+  .t-doai{background:#e3ecfd;color:#2a3f9e}.t-craft{background:#e2f5e6;color:#2a7524}.t-both{background:#efe6fb;color:#6f28d6}.t-self{background:var(--subtle);color:var(--ink-2)}
+  .star{color:var(--accent-d);font-weight:800}
+
+  /* 鸟瞰矩阵 */
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;min-width:760px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top}
+  th:last-child,td:last-child{border-right:none}tr:last-child td{border-bottom:none}
+  th{font-size:11.5px;color:#fff;font-weight:800}
+  td.act{font-weight:800;color:#fff;font-size:12.5px;width:130px}
+  td .q{display:block;font-weight:400;opacity:.85;font-size:10.5px}
+
+  /* 逐幕四学段卡 */
+  .actblock{margin-bottom:8px}
+  .acth{display:flex;align-items:center;gap:10px;margin:26px 0 12px}
+  .acth .badge{color:#fff;border-radius:10px;padding:6px 14px;font-size:15px;font-weight:800;letter-spacing:-.01em}
+  .acth .q{color:var(--ink-dim);font-size:13px}
+  .stages{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .sc{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-sm);overflow:hidden;display:flex;flex-direction:column}
+  .sc .h{padding:10px 13px;color:#fff;font-weight:800;font-size:12.5px;display:flex;justify-content:space-between;align-items:center}
+  .sc .h small{font-weight:600;opacity:.9;font-size:10.5px}
+  .sc ul{margin:0;padding:11px 13px 13px;list-style:none;font-size:12.5px;flex:1}
+  .sc li{padding:6px 0;border-top:1px dashed var(--line);color:var(--ink);display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap}
+  .sc li:first-child{border-top:none}
+  .sc li .st{font-size:12.5px}
+  .sc li .src{font-size:9.5px;font-weight:700;border-radius:6px;padding:1px 6px}
+  .sc li.dim{color:var(--ink-dim)}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .cc{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px;box-shadow:var(--sh-sm)}
+  .cc b{font-size:14px}.cc p{margin:6px 0 0;font-size:12.5px;color:var(--ink-2)}
+  footer{padding:34px 0 48px;text-align:center;color:var(--ink-dim);font-size:13px}
+  @media(max-width:860px){.stages{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.stages{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <b>内容矩阵 · 五幕 × 四学段</b>
+  <a href="#over">鸟瞰</a><a href="#detail">逐幕深化</a><a href="#star">差异化尖刀</a>
+  <a href="https://ai4k12.yongle.school/blueprint.html">蓝图</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <a class="backlink" href="home.html">← 首页</a><br>
+  <span class="eyebrow">Content Matrix</span>
+  <h1>内容矩阵 · 五幕 × 四学段</h1>
+  <p>把 MIT Day of AI + Stanford CRAFT 的选题对标表，全部填进蓝图矩阵——每一格定义出该学段的具体内容。</p>
+</div></header>
+
+<section><div class="wrap">
+  <div class="legend">
+    <b style="color:var(--ink)">图例：</b>
+    <span class="star">⭐</span> 国内空白·差异化尖刀
+    <span class="tag t-doai">DoAI</span> MIT Day of AI
+    <span class="tag t-craft">CRAFT</span> Stanford
+    <span class="tag t-both">两家</span>
+    <span class="tag t-self">自研</span> 直觉降维/我们设计
+  </div>
+</div></section>
+
+<!-- 鸟瞰 -->
+<section id="over"><div class="wrap">
+  <div class="kicker">Overview</div><h2>鸟瞰矩阵</h2>
+  <p class="sub">五幕(内容主轴=素养三维) × 四学段(深度)。同一大概念逐段变深，⭐=差异化尖刀。</p>
+  <div class="tw"><table>
+    <tr><th style="background:var(--deep)">五幕 ↓ ／ 学段 →</th><th style="background:var(--qm)">启蒙 6–9</th><th style="background:var(--ts)">探索 9–12 · 主力</th><th style="background:var(--jj)">进阶 12–15</th><th style="background:var(--sb)">思辨 15–18</th></tr>
+    <tr><td class="act" style="background:var(--deep)">序<span class="q">它是魔法吗</span></td><td>身边的 AI·不是真人</td><td>什么是 AI·破魔法</td><td>AI 简史·1950s 溯源</td><td>"智能"是什么·AGI 之争</td></tr>
+    <tr><td class="act" style="background:var(--ts)">懂原理<span class="q">它怎么活的</span></td><td>会看/会听/会学</td><td>感知·训练·语言·Agent</td><td>神经网络/注意力/Transformer</td><td>Scaling Law·Bitter Lesson</td></tr>
+    <tr><td class="act" style="background:var(--sb)">会判断<span class="q">它靠得住吗</span></td><td>它会认错</td><td>偏心·幻觉·<span class="star">⭐</span>假信息·隐私</td><td><span class="star">⭐</span>算法审计·横向核查</td><td><span class="star">⭐</span>全球南方·AI 与民主</td></tr>
+    <tr><td class="act" style="background:var(--w)">善使用<span class="q">怎么相处</span></td><td>会帮忙·不是人</td><td><span class="star">⭐</span>提示·<span class="star">⭐</span>认知负债·只有人能做</td><td>提示工程·Agent 原理</td><td><span class="star">⭐</span>负责任写作·生涯</td></tr>
+    <tr><td class="act" style="background:var(--jj)">社会/未来<span class="q">变成啥</span></td><td>（轻）方便也要小心</td><td>AI 在生活里</td><td>工作变革·<span class="star">⭐</span>版权·应用科普</td><td>对齐·<span class="star">⭐</span>环境成本·跨学科</td></tr>
+  </table></div>
+</div></section>
+
+<!-- 逐幕深化 -->
+<section id="detail"><div class="wrap">
+  <div class="kicker">Deep Dive</div><h2>逐幕深化（每格的真实选题）</h2>
+  <div id="blocks"></div>
+</div></section>
+
+<!-- 差异化尖刀 -->
+<section id="star"><div class="wrap">
+  <div class="kicker">Moat</div><h2>差异化尖刀汇总（<span class="star">⭐</span> 国内空白）</h2>
+  <p class="sub">这些选题国内基本没人给孩子讲，是护城河，优先自研保质。</p>
+  <div class="cards" id="stars"></div>
+</div></section>
+
+<footer>内容矩阵 · 五幕 × 四学段 · <a href="https://ai4k12.yongle.school/blueprint.html">蓝图</a> · <a href="https://ai4k12.yongle.school/stages.html">全学段全景</a> · <a href="https://ai4k12.yongle.school/design/all-stages-curriculum.md">全文</a></footer>
+
+<script>
+(function(){
+  var SRC={DoAI:'t-doai',CRAFT:'t-craft',两家:'t-both',自研:'t-self'};
+  var STAGES=[{k:'qm',n:'启蒙',age:'6–9',c:'var(--qm)',ink:'#5a4410'},{k:'ts',n:'探索',age:'9–12',c:'var(--ts)'},{k:'jj',n:'进阶',age:'12–15',c:'var(--jj)'},{k:'sb',n:'思辨',age:'15–18',c:'var(--sb)'}];
+  // t=[文本, 来源, ⭐?]
+  var ACTS=[
+    {n:'序 · 它是魔法吗',c:'var(--deep)',
+     qm:[['身边的 AI（音箱/认脸）','DoAI'],['AI 不是真人（没心情）','自研']],
+     ts:[['什么是 AI · 破除魔法','DoAI'],['AI ≠ 机器人','自研'],['它会/不会什么','自研']],
+     jj:[['AI 是新事物吗 · 1950s 溯源','CRAFT'],['AI 简史','CRAFT']],
+     sb:[['"智能"到底是什么·它真懂吗','自研'],['AGI 的定义之争','自研']]},
+    {n:'懂原理 · 它怎么"活"的',c:'var(--ts)',
+     qm:[['AI 会"看"（摄像头即玩）','DoAI'],['AI 会"听"','DoAI'],['AI 会"学"（喂例子越教越会）','DoAI']],
+     ts:[['感知·滑窗找特征/分类器','CRAFT'],['训练=猜→对答案→调整','自研'],['从数据学·调参减误差','自研'],['语言·分词·猜下个词/LLM','两家'],['Agent·工具+规划','自研']],
+     jj:[['神经网络在算什么','自研'],['CNN/决策边界/FaceID 数学','CRAFT'],['注意力 QKV·Transformer','自研'],['训练三部曲（预训练→微调→RLHF）','自研'],['扩散/强化学习/经典 ML','自研']],
+     sb:[['Scaling Law·越大越强能不能一直大',' 自研'],['苦涩的教训 Bitter Lesson','自研']]},
+    {n:'会判断 · 它靠得住吗',c:'var(--sb)',
+     qm:[['AI 也会认错（在学，没关系）','自研']],
+     ts:[['AI 会偏心·垃圾进垃圾出','两家'],['它在猜·会一本正经胡说（幻觉）','自研',1],['识别 AI 假信息','两家',1],['我的数据被拿去训练？','两家']],
+     jj:[['社媒算法审计·TikTok 五步','CRAFT',1],['假信息横向核查 lateral reading','两家',1],['数据集代表性·对抗样本','自研'],['人脑 vs 大模型能效','CRAFT',1]],
+     sb:[['结构性偏见·全球南方','CRAFT',1],['AI 与战争','CRAFT',1],['AI 假信息与民主','自研'],['问责与透明·深度伪造','自研']]},
+    {n:'善使用 · 我怎么跟它相处',c:'var(--w)',
+     qm:[['AI 会帮忙·但它不是人（别太靠）','自研']],
+     ts:[['怎么把话说清楚·提示词入门','自研',1],['认知负债·抄答案会变笨吗','DoAI',1],['用 AI 要自己检查','自研'],['什么是"只有人能做的"','DoAI',1]],
+     jj:[['提示工程','自研'],['Agent 工具调用原理','自研'],['自己搭一个 Agent（可选编程）','CRAFT']],
+     sb:[['负责任地写作·防抄袭','两家',1],['AI 时代的生涯选择','DoAI',1],['与 AI 协作的边界·自主学习','自研']]},
+    {n:'社会/未来 · 它把世界变成啥',c:'var(--jj)',
+     qm:[['（轻）AI 让生活方便·也要小心','自研']],
+     ts:[['AI 在生活里（推荐/助手/自驾）','自研'],['AI 会改变哪些工作（浅）','DoAI']],
+     jj:[['工作变革','DoAI'],['创作与版权·ChatGPT 算抄袭吗','CRAFT',1],['AI 应用科普·防洪/鲸鱼/濒危语言','CRAFT']],
+     sb:[['AGI 与对齐','自研'],['AI 环境成本与可持续','CRAFT',1],['AI 与民主/监控社会','自研'],['跨学科·AI+语文/历史/艺术/科学','CRAFT']]}
+  ];
+
+  function li(t){
+    var src=(t[1]||'自研').trim(), cls=SRC[src]||'t-self';
+    return '<li class="'+(t[2]?'':'')+'"><span class="st">'+(t[2]?'<span class="star">⭐</span> ':'')+t[0]+'</span><span class="src '+cls+'">'+src+'</span></li>';
+  }
+  document.getElementById('blocks').innerHTML=ACTS.map(function(a){
+    var cols=STAGES.map(function(s){
+      var items=(a[s.k]||[]).map(li).join('');
+      return '<div class="sc"><div class="h" style="background:'+s.c+(s.ink?';color:'+s.ink:'')+'">'+s.n+'<small>'+s.age+'</small></div><ul>'+items+'</ul></div>';
+    }).join('');
+    return '<div class="actblock"><div class="acth"><span class="badge" style="background:'+a.c+'">'+a.n+'</span></div><div class="stages">'+cols+'</div></div>';
+  }).join('');
+
+  // 尖刀汇总
+  var stars=[];
+  ACTS.forEach(function(a){STAGES.forEach(function(s){(a[s.k]||[]).forEach(function(t){if(t[2])stars.push({t:t[0],a:a.n.split(' ·')[0],s:s.n,src:(t[1]||'').trim()});});});});
+  document.getElementById('stars').innerHTML=stars.map(function(x){
+    return '<div class="cc"><b>'+x.t+'</b><p>'+x.a+' · '+x.s+'段 · 来源 '+x.src+'</p></div>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

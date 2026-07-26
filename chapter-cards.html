@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>章节卡 · 重设计方案</title>
+<style>
+  :root{
+    --font:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --bg:#fafaff;--card:#ffffff;--subtle:#f0eff4;--line:#d9d8df;
+    --ink:#241c2f;--ink-2:#4f4859;--ink-dim:#87828f;--brand:#ff5f1f;--brand-d:#e24c10;
+    --r:20px;--sh-sm:0 3px 12px rgba(36,28,47,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:var(--brand-d)}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+  header{padding:38px 0 6px}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--brand-d)}
+  h1{font-size:clamp(23px,5vw,30px);margin:10px 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--ink-2);max-width:700px;margin:0;font-size:14px}
+  section{padding:28px 0;border-bottom:1px solid var(--line)}
+  .opt-h{display:flex;align-items:baseline;gap:12px;margin-bottom:16px}
+  .opt-h .n{font-size:18px;font-weight:800;letter-spacing:-.01em}
+  .opt-h .d{font-size:13px;color:var(--ink-dim)}
+  .opt-h .rec{font-size:10.5px;font-weight:800;background:#fff3df;color:#9a6b18;padding:2px 9px;border-radius:999px}
+  .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .ico{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* A 图标版 */
+  .a{border-radius:var(--r);padding:16px;min-height:118px;display:flex;flex-direction:column;cursor:pointer;transition:transform .09s}
+  .a:active{transform:translate(3px,4px)}
+  .a .chip{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;margin-bottom:auto}
+  .a .chip .ico{width:23px;height:23px}
+  .a b{font-size:15px;margin-top:12px}.a small{font-size:11.5px;opacity:.72;display:block}
+
+  /* B 上色头 + 白身 */
+  .b{border-radius:var(--r);overflow:hidden;background:#fff;box-shadow:0 4px 0 rgba(36,28,47,.10),0 8px 22px rgba(36,28,47,.08);cursor:pointer;transition:transform .09s}
+  .b:active{transform:translate(2px,3px)}
+  .b .top{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 15px;color:#fff}
+  .b .top .ico{width:26px;height:26px}
+  .b .top .n{font-size:22px;font-weight:800;opacity:.85}
+  .b .body{padding:12px 15px 15px}.b .body b{font-size:15px}.b .body small{display:block;font-size:11.5px;color:var(--ink-dim);margin-top:2px}
+
+  /* C 大图标水印 */
+  .c{border-radius:var(--r);background:#fff;border:1px solid var(--line);box-shadow:var(--sh-sm);padding:16px;min-height:118px;position:relative;overflow:hidden;cursor:pointer;transition:transform .09s}
+  .c:active{transform:translateY(2px)}
+  .c .chip{width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
+  .c .chip .ico{width:22px;height:22px}
+  .c b{display:block;margin-top:auto;font-size:15px}.c small{font-size:11.5px;color:var(--ink-dim)}
+  .c .wm{position:absolute;right:-14px;bottom:-14px;opacity:.13}
+  .c .wm .ico{width:96px;height:96px;stroke-width:1.6}
+  .c .inner{display:flex;flex-direction:column;height:100%;min-height:86px}
+
+  /* D 路径节点 */
+  .d-row{display:flex;gap:26px;flex-wrap:wrap}
+  .d{text-align:center;cursor:pointer}
+  .d .node{width:78px;height:78px;border-radius:26px;display:grid;place-items:center;color:#fff;margin:0 auto;box-shadow:0 6px 0 rgba(0,0,0,.14);transition:transform .09s}
+  .d:active .node{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+  .d .node .ico{width:32px;height:32px;stroke-width:2.2}
+  .d b{display:block;margin-top:10px;font-size:13.5px}.d small{font-size:11px;color:var(--ink-dim)}
+
+  footer{padding:30px 0 46px;text-align:center;color:var(--ink-dim);font-size:13px}
+  @media(max-width:640px){.row3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12 C4.5 7.5 8 5.5 12 5.5 C16 5.5 19.5 7.5 21.5 12 C19.5 16.5 16 18.5 12 18.5 C8 18.5 4.5 16.5 2.5 12 Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6 C10 4.6 6.5 4.6 4.5 5 V18 C6.5 17.6 10 17.6 12 19 C14 17.6 17.5 17.6 19.5 18 V5 C17.5 4.6 14 4.6 12 6 Z"/><path d="M12 6 V19"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4 V20"/><path d="M6.5 20 H17.5"/><path d="M4 8 H20"/><path d="M4 8 L2.2 12.8 A2.4 2.4 0 0 0 5.8 12.8 Z"/><path d="M20 8 L18.2 12.8 A2.4 2.4 0 0 0 21.8 12.8 Z"/><circle cx="12" cy="5" r="1.2" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<header><div class="wrap">
+  <span class="eyebrow">Chapter Card · Redesign</span>
+  <h1>章节卡 · 4 种重设计</h1>
+  <p class="sub">用上新图标体系。每种都拿"看/学/信"三张做样例。挑一个，我套到首页和设计系统全站。</p>
+</div></header>
+
+<!-- A -->
+<section><div class="wrap">
+  <div class="opt-h"><span class="n">A · 图标版</span><span class="d">现规范升级：把字换成品牌图标，浅底+同色深字+硬投影</span><span class="rec">推荐</span></div>
+  <div class="row3">
+    <div class="a" style="background:#d8e0fc;color:#182a83;border:1.5px solid rgba(24,42,131,.28);box-shadow:4px 6px 0 rgba(24,42,131,.20)"><div class="chip" style="background:#182a83"><svg class="ico"><use href="#i-eye"/></svg></div><b>如何感知</b><small>识别图像声音</small></div>
+    <div class="a" style="background:#e6d8ff;color:#451499;border:1.5px solid rgba(69,20,153,.28);box-shadow:4px 6px 0 rgba(69,20,153,.20)"><div class="chip" style="background:#451499"><svg class="ico"><use href="#i-book"/></svg></div><b>如何学习</b><small>教 AI 认苹果</small></div>
+    <div class="a" style="background:#fbd2da;color:#830c22;border:1.5px solid rgba(131,12,34,.28);box-shadow:4px 6px 0 rgba(131,12,34,.20)"><div class="chip" style="background:#830c22"><svg class="ico"><use href="#i-scale"/></svg></div><b>AI 伦理</b><small>理性相信</small></div>
+  </div>
+</div></section>
+
+<!-- B -->
+<section><div class="wrap">
+  <div class="opt-h"><span class="n">B · 上色头 + 白身</span><span class="d">顶部整块彩色放图标，下半白身放文字，结构更清晰</span></div>
+  <div class="row3">
+    <div class="b"><div class="top" style="background:#4c6af1"><svg class="ico"><use href="#i-eye"/></svg><span class="n">看</span></div><div class="body"><b>如何感知</b><small>识别图像声音</small></div></div>
+    <div class="b"><div class="top" style="background:#9046ff"><svg class="ico"><use href="#i-book"/></svg><span class="n">学</span></div><div class="body"><b>如何学习</b><small>教 AI 认苹果</small></div></div>
+    <div class="b"><div class="top" style="background:#dd2450"><svg class="ico"><use href="#i-scale"/></svg><span class="n">信</span></div><div class="body"><b>AI 伦理</b><small>理性相信</small></div></div>
+  </div>
+</div></section>
+
+<!-- C -->
+<section><div class="wrap">
+  <div class="opt-h"><span class="n">C · 大图标水印</span><span class="d">干净白卡 + 彩色图标芯片 + 角落大图标水印，最"轻"最现代</span></div>
+  <div class="row3">
+    <div class="c"><div class="inner"><div class="chip" style="background:#d8e0fc;color:#182a83"><svg class="ico"><use href="#i-eye"/></svg></div><b>如何感知</b><small>识别图像声音</small></div><span class="wm" style="color:#4c6af1"><svg class="ico"><use href="#i-eye"/></svg></span></div>
+    <div class="c"><div class="inner"><div class="chip" style="background:#e6d8ff;color:#451499"><svg class="ico"><use href="#i-book"/></svg></div><b>如何学习</b><small>教 AI 认苹果</small></div><span class="wm" style="color:#9046ff"><svg class="ico"><use href="#i-book"/></svg></span></div>
+    <div class="c"><div class="inner"><div class="chip" style="background:#fbd2da;color:#830c22"><svg class="ico"><use href="#i-scale"/></svg></div><b>AI 伦理</b><small>理性相信</small></div><span class="wm" style="color:#dd2450"><svg class="ico"><use href="#i-scale"/></svg></span></div>
+  </div>
+</div></section>
+
+<!-- D -->
+<section><div class="wrap">
+  <div class="opt-h"><span class="n">D · 路径节点</span><span class="d">多邻国"闯关路径"式：大圆角节点 + 图标，游戏感最强</span></div>
+  <div class="d-row">
+    <div class="d"><div class="node" style="background:#4c6af1"><svg class="ico"><use href="#i-eye"/></svg></div><b>如何感知</b><small>看</small></div>
+    <div class="d"><div class="node" style="background:#9046ff"><svg class="ico"><use href="#i-book"/></svg></div><b>如何学习</b><small>学</small></div>
+    <div class="d"><div class="node" style="background:#dd2450"><svg class="ico"><use href="#i-scale"/></svg></div><b>AI 伦理</b><small>信</small></div>
+  </div>
+</div></section>
+
+<footer>章节卡重设计 · 挑一个告诉我 · <a href="https://ai4k12.yongle.school/home.html">首页</a> · <a href="https://ai4k12.yongle.school/design-system.html">设计系统</a></footer>
+</body>
+</html>

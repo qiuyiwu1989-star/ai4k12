@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 探险号 · 课程体系设计</title>
+<style>
+  :root{
+    --font:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --space-900:#0a0620;--space-700:#1b1145;
+    --paper:#fffdf9;--paper-2:#f2f5fb;--line:#e6e9f2;
+    --ink:#1e1b3a;--ink-2:#4b4869;--ink-dim:#8b90a6;
+    --violet:#8b5cf6;--violet-l:#a78bfa;--violet-d:#6d28d9;--cyan:#22d3ee;
+    --correct:#58cc02;--gentle:#fbbf24;--gold:#ffd66d;
+    --c-u:#38bdf8;--c-j:#fb7185;--c-w:#2dd4bf;
+    --st0:#fbbf24;--st1:#38bdf8;--st2:#8b5cf6;--st3:#2dd4bf;--st4:#fb7185;--st5:#fb923c;
+    --r-xl:28px;--r-lg:20px;--r-md:14px;--r-pill:999px;--sh-soft:0 12px 28px rgba(60,50,110,.16);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper-2);-webkit-font-smoothing:antialiased;line-height:1.62}
+  a{color:var(--violet-d)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+  .nav{position:sticky;top:0;z-index:20;background:rgba(255,253,249,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;gap:6px;align-items:center;height:52px;overflow-x:auto}
+  .nav b{font-size:14px;margin-right:auto;white-space:nowrap}
+  .nav a{text-decoration:none;color:var(--ink-2);font-size:13px;font-weight:600;padding:6px 10px;border-radius:var(--r-pill);white-space:nowrap}
+  .nav a:hover{background:var(--paper-2)}
+  .hero{position:relative;overflow:hidden;color:#e8e4ff;background:radial-gradient(130% 120% at 50% -10%,var(--space-700),var(--space-900) 62%);padding:50px 0 44px}
+  .hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 15% 20%,#fff8 40%,transparent),radial-gradient(1.5px 1.5px at 70% 55%,#fff6 40%,transparent),radial-gradient(2px 2px at 40% 80%,#c4b5fd88 40%,transparent);animation:tw 4.5s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.5}50%{opacity:1}}
+  .hero .wrap{position:relative}
+  .eyebrow{display:inline-block;font-size:13px;font-weight:700;color:#c4b5fd;background:rgba(139,92,246,.22);border:1px solid rgba(167,139,250,.4);border-radius:var(--r-pill);padding:5px 14px}
+  .hero h1{font-size:clamp(27px,5vw,40px);margin:16px 0 8px;color:#fff}
+  .hero p{color:#cdc7f0;max-width:770px;margin:0;font-size:clamp(15px,2.3vw,17px)}
+  section{padding:38px 0;border-bottom:1px solid var(--line)}
+  .kicker{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--violet);text-transform:uppercase}
+  h2{font-size:22px;margin:6px 0 8px}
+  .sub{color:var(--ink-2);max-width:820px;margin:0 0 18px}
+  h3{font-size:15px;margin:20px 0 9px}
+  /* anchors */
+  .anchors{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .anch{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;box-shadow:var(--sh-soft);border-top:5px solid var(--_c)}
+  .anch b{font-size:15px}.anch .r{font-size:12px;color:var(--ink-dim);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+  .anch p{margin:8px 0 0;font-size:13px;color:var(--ink-2)}
+  /* dims */
+  .dims{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .dim{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-xl);padding:20px;box-shadow:var(--sh-soft);border-top:6px solid var(--_c)}
+  .dim .ico{font-size:32px}.dim h4{margin:6px 0 2px;font-size:19px}.dim .en{font-size:12px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+  .dim .say{margin:12px 0 10px;font-size:14px;font-weight:600}
+  .dim .stakes{font-size:12.5px;color:var(--ink-2);background:var(--paper-2);border-radius:var(--r-md);padding:9px 11px}
+  table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px;background:var(--paper);border-radius:var(--r-md);overflow:hidden;box-shadow:var(--sh-soft)}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--paper-2);font-size:12px;color:var(--ink-2)}
+  tr:last-child td{border-bottom:none}
+  .tablewrap{overflow-x:auto}
+  .star{color:#c9971b;font-weight:800}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:var(--r-pill)}
+  .done{background:#eafce0;color:#3d8b0a}.wip{background:#eef1f8;color:#6b7189}
+  .kit{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+  .kc{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px;box-shadow:var(--sh-soft);border-top:4px solid var(--_c,var(--violet))}
+  .kc b{font-size:14px}.kc p{margin:6px 0 0;font-size:12.5px;color:var(--ink-2)}
+  .redline{background:#fff8e8;border:1px solid #f3e3b0;border-radius:var(--r-md);padding:12px 15px;font-size:13.5px;margin:10px 0}
+  .redline b{color:#a9791b}
+  footer{padding:32px 0 46px;text-align:center;color:var(--ink-dim);font-size:13px}
+  footer a{margin:0 7px}
+  @media(max-width:720px){.anchors,.dims{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <b>📚 课程体系设计</b>
+  <a href="#anchor">三锚</a><a href="#lit">素养三维</a><a href="#spiral">分学段螺旋</a>
+  <a href="#topics">选题路线图</a><a href="#kit">五件套</a>
+  <a href="https://ai4k12.yongle.school/overview.html">← 作战室</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="eyebrow">Curriculum System · v1</span>
+  <h1>AI 探险号 · 课程体系设计</h1>
+  <p>目标不是知识转移，是<b style="color:#fff">心智倾向的持久改变</b>——让孩子多年后遇到任何 AI，本能地想"它不是魔法、它会犯错、我要判断"。素养优先，编程可选。</p>
+</div></header>
+
+<!-- anchors -->
+<section id="anchor"><div class="wrap">
+  <div class="kicker">底座</div><h2>三锚互证</h2>
+  <p class="sub">课程的科学性、可采用性、路线正确性，由三根锚交叉锁定——缺任一根都不完整。</p>
+  <div class="anchors">
+    <div class="anch" style="--_c:var(--st2)"><span class="r">科学骨架</span><br><b>AI4K12 五大理念</b><p>感知 · 表示推理 · 学习 · 自然交互 · 社会影响。保证内容科学、国际前沿。</p></div>
+    <div class="anch" style="--_c:var(--st5)"><span class="r">进校通行证</span><br><b>中国信息科技课标</b><p>对齐《义务教育信息科技课标(2022)》"人工智能与智慧社会"及高中"人工智能初步"。</p></div>
+    <div class="anch" style="--_c:var(--st1)"><span class="r">路线正确性</span><br><b>国际名校素养共识</b><p>MIT Day of AI「理解·质疑·负责任使用 AI」、Stanford CRAFT「素养与批判而非编程」。</p></div>
+  </div>
+</div></section>
+
+<!-- literacy -->
+<section id="lit"><div class="wrap">
+  <div class="kicker">核心主张</div><h2>素养三维：懂原理 · 会判断 · 善使用</h2>
+  <p class="sub">贯穿每一节课、每一个年级的三种底层能力；每个内容原子都打上三维标签。</p>
+  <div class="dims">
+    <div class="dim" style="--_c:var(--c-u)"><div class="ico">🔍</div><h4>懂原理</h4><div class="en">Understand</div>
+      <div class="say">AI 不是魔法，是从大量例子里学规律。</div>
+      <div class="stakes">🧲 不是魔法 · 🍎 垃圾进垃圾出<br><span style="color:var(--ink-dim)">≈ Ng 四要素：知道与理解</span></div></div>
+    <div class="dim" style="--_c:var(--c-j)"><div class="ico">⚖️</div><h4>会判断</h4><div class="en">Judge</div>
+      <div class="say">它在猜、会犯错、会有偏见，要批判。</div>
+      <div class="stakes">🎭 它不懂在猜 · ⚖️ 会犯错要怀疑<br><span style="color:var(--ink-dim)">≈ 评估 + AI 伦理</span></div></div>
+    <div class="dim" style="--_c:var(--c-w)"><div class="ico">🤝</div><h4>善使用</h4><div class="en">Use well</div>
+      <div class="say">知道何时用、怎么用、何时不该靠它。</div>
+      <div class="stakes">警惕"认知负债"，不被 AI 变懒<br><span style="color:var(--ink-dim)">≈ 使用与应用</span></div></div>
+  </div>
+  <div class="redline"><b>刻意取舍：</b>Ng 四要素里的"创造 AI（编程）"<b>有意不放进核心主张</b>——与国际德尔菲研究"多数专家反对让 K-12 学生写自己的 AI"一致。编程仅作高年级可选延伸。</div>
+</div></section>
+
+<!-- spiral -->
+<section id="spiral"><div class="wrap">
+  <div class="kicker">分学段</div><h2>螺旋式课程：同一大概念，逐段变深</h2>
+  <p class="sub">不是把选题切给不同年级，而是同一批大概念在每个学段都出现、一圈比一圈深。三维素养本身有梯度：<b>懂原理压小学 · 会判断压初中 · 善使用压高中</b>。</p>
+  <div class="tablewrap"><table>
+    <tr><th>学段</th><th>年龄</th><th>认知特点</th><th>素养重心</th><th>形态</th><th>状态</th></tr>
+    <tr><td>小学低</td><td>6–9</td><td>需看得见摸得着</td><td>懂原理萌芽 + 不是魔法</td><td>不插电 / 绘本 / 超轻互动</td><td><span class="pill wip">待建</span></td></tr>
+    <tr><td><b>小学高 🚩主力</b></td><td>9–12</td><td>能理解抽象但需实物锚</td><td>懂原理为主，会判断起步</td><td>6 章探险（玩着看懂）</td><td><span class="pill done">已落地</span></td></tr>
+    <tr><td>初中</td><td>12–15</td><td>形式运算起步</td><td>懂原理深化 + 会判断加强</td><td>3B1B 式可视化、打开黑箱</td><td><span class="pill done">14 进阶课</span></td></tr>
+    <tr><td>高中</td><td>15–18</td><td>能思辨</td><td>会判断 + 善使用</td><td>议题辩论、案例、生涯</td><td><span class="pill wip">待加厚</span></td></tr>
+  </table></div>
+  <h3>选题 × 学段：一根从小学到高中的"垂直线"</h3>
+  <div class="tablewrap"><table>
+    <tr><th>大概念</th><th>小学低</th><th>小学高</th><th>初中</th><th>高中</th></tr>
+    <tr><td><b>AI 怎么认出猫</b></td><td>AI 能"看"东西</td><td>滑窗找特征</td><td>卷积/决策边界/FaceID 数学</td><td>人脸识别与监控伦理</td></tr>
+    <tr><td><b>AI 怎么学会的</b></td><td>看很多例子就会</td><td>猜→对答案→调整</td><td>梯度下降、过拟合、代表性</td><td>大模型训练、Scaling Law</td></tr>
+    <tr><td><b>AI 会偏心吗</b></td><td>—</td><td>只看男医生就以为医生都是男的</td><td>偏见模拟游戏、图搜偏见</td><td>结构性偏见、谁负责（辩论）</td></tr>
+    <tr><td><b>该不该信 AI</b></td><td>它会犯错别全信</td><td>看它"一本正经胡说"</td><td>假信息、横向核查</td><td>认知负债、负责任使用</td></tr>
+  </table></div>
+</div></section>
+
+<!-- topics roadmap -->
+<section id="topics"><div class="wrap">
+  <div class="kicker">内容路线图</div><h2>选题库（MIT Day of AI + Stanford CRAFT 对标）</h2>
+  <p class="sub"><span class="star">⭐</span> = 国内 K12 基本空白、生成式 AI 时代、差异化价值高。名校在"会判断"维投入最大，也正是本项目该主攻的差异化尖刀。</p>
+  <div class="tablewrap"><table>
+    <tr><th>维</th><th>代表选题</th><th>建议落位</th></tr>
+    <tr><td style="color:var(--c-u)"><b>懂原理</b></td><td>什么是 AI · AI 怎么"看"/分类 · 什么是大模型 · FaceID 数学 · AI 简史</td><td>主线「看/学/说」+ 进阶架构层</td></tr>
+    <tr><td style="color:var(--c-j)"><b>会判断</b></td><td><span class="star">⭐</span>社媒算法审计 · <span class="star">⭐</span>假信息横向核查 · <span class="star">⭐</span>认知负债 · <span class="star">⭐</span>AI 环境成本 · 算法偏见 · 隐私监控 · AI 与版权</td><td>主线「信」（升级为模拟游戏+辩论）+ 高中思辨</td></tr>
+    <tr><td style="color:var(--c-w)"><b>善使用</b></td><td>AI 与工作 · 负责任写作 · 用 AI 变更好的写作者 · 自己搭聊天机器人</td><td>主线「做」+ 高中生涯 + 学科融入</td></tr>
+    <tr><td>应用科普</td><td>AI 防洪 · AI 与鲸鱼 · AI 救濒危语言 · AI 考古…（CRAFT 学科融入）</td><td>众包课 + 语文/科学/历史教案</td></tr>
+  </table></div>
+  <div class="redline"><b>差异化尖刀：</b>先做「会判断」维的 <span class="star">⭐</span>空白选题（假信息核查 / 认知负债 / 算法审计），国内几乎没人给孩子讲，且已被素养倾向量表纳入测量。</div>
+</div></section>
+
+<!-- kit -->
+<section id="kit"><div class="wrap">
+  <div class="kicker">交付形态</div><h2>五件套（不是一个网站，是一套教学系统）</h2>
+  <div class="kit">
+    <div class="kc" style="--_c:var(--st1)"><b>① 互动课程</b><p>可拨弄模型 + 小博 AI 导师，发动机。</p></div>
+    <div class="kc" style="--_c:var(--st5)"><b>② 教材/教师用书</b><p>互动课一压千面导出 PPT/教案/学案。</p></div>
+    <div class="kc" style="--_c:var(--st2)"><b>③ 师训包</b><p>"老师如何上 AI 课"，进校最大障碍。</p></div>
+    <div class="kc" style="--_c:var(--st4)"><b>④ 素养成长档案</b><p>三维画像 + 前后测倾向，不是考试。</p></div>
+    <div class="kc" style="--_c:var(--st3)"><b>⑤ 众包共建社区</b><p>专家审核认证 → 开放教材库，可持续飞轮。</p></div>
+  </div>
+  <div class="redline"><b>主张：</b>不是捐一个网站，而是开源一整套"AI 时代的科学课"基础设施。</div>
+</div></section>
+
+<footer>
+  AI 探险号 · 课程体系设计　·　拟由浙江大学人工智能学院主导 · 公益 · 免费 · 开放<br>
+  <a href="https://ai4k12.yongle.school/overview.html">作战室</a>·
+  <a href="https://ai4k12.yongle.school/architecture.html">产品架构设计</a>·
+  <a href="https://ai4k12.yongle.school/manifesto.html">素养主张</a>·
+  <a href="https://ai4k12.yongle.school/design/zju-k12-ai-literacy-program.md">完整课程体系文档</a>
+</footer>
+</body>
+</html>

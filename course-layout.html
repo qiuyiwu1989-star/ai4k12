@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课程布局蓝图 · 一套外壳，两种模式 · 小博的AI素养课</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{
+    --font:"PingFang SC","MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --bg:#fafaff;--card:#ffffff;--subtle:#f0eff4;--line:#d9d8df;
+    --ink:#241c2f;--ink-2:#5b5464;--ink-dim:#928d99;
+    --brand:#ff5f1f;--brand-d:#e24c10;--deep:#241c2f;
+    --purple:#9b6cf0;--amber:#f5a623;--blue:#4d7cf0;--green:#4cc06a;--magenta:#c556ac;--sky:#36c4ff;
+    --r-xl:26px;--r-lg:20px;--r-md:14px;--r-sm:9px;--r-pill:999px;
+    --sh:0 12px 34px rgba(36,28,47,.12);--sh-sm:0 3px 12px rgba(36,28,47,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.6}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+  code{background:var(--subtle);color:var(--ink-2);padding:1px 6px;border-radius:5px;font-size:.85em}
+  .owl{background:radial-gradient(circle at 40% 32%,#f3ead7,#e7d7b8);border:2px solid var(--deep);border-radius:50%;display:grid;place-items:center;flex:none;position:relative}
+  .owl::before{content:"🦉";line-height:1}
+  /* hero */
+  .hero{background:var(--deep);color:#eae8ef;padding:52px 0 44px}
+  .hero .wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+  .hero .owl{width:96px;height:96px;font-size:50px;box-shadow:0 14px 30px rgba(0,0,0,.32)}
+  .eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--brand)}
+  .hero h1{font-size:clamp(24px,5vw,36px);margin:12px 0 10px;color:#fff;letter-spacing:-.02em}
+  .hero p{color:#b9b4c6;max-width:560px;margin:0;font-size:15px}
+  .hero .ref{margin-top:14px;font-size:12px;color:#8f8aa0}
+  .nav{position:sticky;top:0;z-index:20;background:rgba(250,250,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;gap:4px;align-items:center;height:52px;overflow-x:auto}
+  .nav a{text-decoration:none;color:var(--ink-2);font-size:12.5px;font-weight:700;padding:6px 11px;border-radius:var(--r-pill);white-space:nowrap}
+  .nav a:hover{color:var(--brand-d);background:var(--subtle)}
+  section{padding:44px 0;border-bottom:1px solid var(--line)}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:.16em;color:var(--brand-d);text-transform:uppercase}
+  h2{font-size:23px;margin:8px 0 6px;letter-spacing:-.02em}
+  .sub{color:var(--ink-2);max-width:760px;margin:0 0 22px;font-size:14.5px}
+
+  /* two-mode intro */
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .mode{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;box-shadow:var(--sh-sm)}
+  .mode .badge{font-size:11px;font-weight:800;color:#fff;border-radius:var(--r-pill);padding:3px 11px;display:inline-block}
+  .mode h3{margin:11px 0 5px;font-size:17px}
+  .mode p{margin:0;font-size:13.5px;color:var(--ink-2)}
+  .mode ul{margin:11px 0 0;padding-left:18px;font-size:13px;color:var(--ink-2)}.mode li{margin:5px 0}
+
+  /* wireframe mock */
+  .mock{background:var(--subtle);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;margin-top:6px}
+  .wf-top{background:var(--deep);color:#fff;border-radius:10px;padding:9px 13px;display:flex;align-items:center;gap:10px;font-size:12px}
+  .wf-top .crumb{opacity:.85}.wf-top .crumb b{color:#fff}
+  .wf-top .bar{flex:1;height:7px;background:rgba(255,255,255,.16);border-radius:var(--r-pill);overflow:hidden;max-width:220px}
+  .wf-top .bar i{display:block;height:100%;width:42%;background:var(--brand)}
+  .wf-top .x{margin-left:auto;opacity:.7}
+  .wf-two{display:grid;grid-template-columns:280px 1fr;gap:12px;margin-top:12px}
+  .wf-desk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;position:relative}
+  .wf-tag{position:absolute;top:9px;right:10px;font-size:10px;font-weight:800;color:var(--ink-dim);background:var(--subtle);border-radius:var(--r-pill);padding:2px 8px}
+  .wf-desk .owl{width:60px;height:60px;font-size:32px;margin-bottom:10px;box-shadow:var(--sh-sm)}
+  .wf-say{background:var(--subtle);border-radius:12px;border-top-left-radius:4px;padding:9px 12px;font-size:12.5px;color:var(--ink-2)}
+  .wf-cc{display:flex;gap:7px;align-items:center;margin-top:11px;font-size:11.5px;color:var(--ink-dim)}
+  .wf-cc .play{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;flex:none;box-shadow:0 3px 0 var(--brand-d)}
+  .wf-ask{margin-top:11px;border:1px solid var(--line);border-radius:var(--r-pill);padding:7px 12px;font-size:12px;color:var(--ink-dim);display:flex;justify-content:space-between}
+  .wf-work{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;position:relative}
+  .beats{display:flex;gap:6px;margin-bottom:12px}
+  .beat{flex:1;text-align:center;font-size:10.5px;font-weight:800;color:var(--ink-dim)}
+  .beat .b{height:7px;border-radius:var(--r-pill);background:var(--subtle);margin-bottom:4px}
+  .beat.on .b{background:var(--brand)}.beat.on{color:var(--brand-d)}
+  .beat.done .b{background:var(--green)}
+  .wf-canvas{background:var(--subtle);border:1px dashed var(--line);border-radius:10px;padding:22px;text-align:center;font-size:12.5px;color:var(--ink-dim)}
+  .wf-gate{margin-top:11px;display:flex;gap:8px}
+  .wf-btn{border-radius:var(--r-pill);padding:8px 15px;font-size:12px;font-weight:800;color:#fff;background:var(--brand);box-shadow:0 3px 0 var(--brand-d)}
+  .wf-btn.ghost{background:#fff;color:var(--ink-2);border:1px solid var(--line);box-shadow:0 3px 0 var(--line)}
+  .wf-lock{background:var(--subtle);color:var(--ink-dim);box-shadow:none}
+
+  /* browse grid mock */
+  .wf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;position:relative}
+  .wf-gc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden}
+  .wf-gc .cap{height:52px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+  .wf-gc .bd{padding:10px 12px}.wf-gc .bd b{font-size:12.5px}.wf-gc .bd small{font-size:11px;color:var(--ink-dim);display:block}
+  .wf-float{position:absolute;right:-6px;bottom:-6px;width:46px;height:46px;font-size:24px;box-shadow:var(--sh)}
+
+  /* responsive tiers */
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .tier{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:16px;box-shadow:var(--sh-sm)}
+  .tier b{font-size:14px}.tier .px{font-size:11.5px;color:var(--brand-d);font-weight:800}
+  .tier p{margin:8px 0 0;font-size:12.5px;color:var(--ink-2)}
+  .tier .frame{margin-top:11px;border:1px solid var(--line);border-radius:8px;height:64px;display:flex;gap:4px;padding:6px;background:var(--subtle)}
+  .tier .frame .c{background:#fff;border:1px solid var(--line);border-radius:5px}
+  .t-pc .c.l{width:38%}.t-pc .c.r{flex:1}
+  .t-tab .c.l{width:30%}.t-tab .c.r{flex:1}
+  .t-mob{flex-direction:column}.t-mob .c{height:14px}.t-mob .c.big{flex:1}
+
+  /* spec table */
+  .tw{overflow-x:auto}
+  table.spec{width:100%;border-collapse:collapse;font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+  table.spec th,table.spec td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  table.spec th{background:var(--subtle);font-size:11.5px;color:var(--ink-2);font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+  table.spec td:first-child{font-weight:800;white-space:nowrap}
+  table.spec .yes{color:var(--green);font-weight:800}
+  table.spec .no{color:var(--ink-dim)}
+  table.spec tr:last-child td{border-bottom:none}
+
+  /* rhythm */
+  .rhythm{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+  .rc{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:13px;box-shadow:var(--sh-sm);position:relative}
+  .rc .no{width:24px;height:24px;border-radius:50%;background:var(--deep);color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center;margin-bottom:8px}
+  .rc b{font-size:13.5px}.rc p{margin:4px 0 0;font-size:11.5px;color:var(--ink-2)}
+  .rc:not(:last-child)::after{content:"›";position:absolute;right:-7px;top:50%;transform:translateY(-50%);color:var(--ink-dim);font-weight:800;z-index:2}
+  .cmp{font-size:12.5px;color:var(--ink-dim);margin-top:12px}
+
+  .redline{background:#fff5ef;border:1px solid #ffd9c5;border-radius:var(--r-md);padding:14px 17px;font-size:13.5px;margin-top:16px;color:var(--ink-2)}
+  .redline b{color:var(--brand-d)}
+  .steps{display:grid;gap:9px}
+  .stp{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:13px 15px;box-shadow:var(--sh-sm);font-size:13.5px}
+  .stp .n{width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;font-size:12px;display:grid;place-items:center;flex:none}
+  .stp b{color:var(--ink)}
+  footer{padding:30px 0 60px;color:var(--ink-dim);font-size:12px}
+  footer a{color:var(--brand-d)}
+  @media(max-width:820px){.modes{grid-template-columns:1fr}.wf-two{grid-template-columns:1fr}.wf-grid{grid-template-columns:1fr 1fr}.tiers{grid-template-columns:1fr}.rhythm{grid-template-columns:1fr 1fr}.rc::after{display:none}}
+</style>
+</head>
+<body>
+
+<div class="hero"><div class="wrap">
+  <div class="owl"></div>
+  <div>
+    <div class="eyebrow">课程内容 · 布局蓝图</div>
+    <h1>一套外壳，两种模式</h1>
+    <p>课程页统一成一套外壳：<b>学习模式</b>是「讲台 + 工作区」两栏课堂，<b>浏览模式</b>是网格 / 详情。小博在学习时坐镇讲台陪你，在浏览时缩成右下的浮动球。一致的顶栏贯穿始终。</p>
+    <div class="ref">布局范式参考：CODE 小宇宙《课程布局蓝图》· 已按小博的AI素养课的身份（小博向导 / 素养三维 / 可拨弄原子）重新定义。</div>
+  </div>
+</div></div>
+
+<div class="nav"><div class="wrap">
+  <a href="home.html" style="font-weight:800">← 首页</a>
+  <a href="#modes">两种模式</a>
+  <a href="#top">统一顶栏</a>
+  <a href="#learn">学习模式·两栏</a>
+  <a href="#browse">浏览模式·网格</a>
+  <a href="#resp">响应式三档</a>
+  <a href="#spec">分区规格</a>
+  <a href="#rhythm">节奏拍</a>
+  <a href="#land">落地</a>
+</div></div>
+
+<!-- two modes -->
+<section id="modes"><div class="wrap">
+  <div class="kicker">总原则</div>
+  <h2>一套外壳，两种模式</h2>
+  <p class="sub">所有课程页共用同一顶栏与同一套视觉；区别只在于「你在学」还是「你在逛」。</p>
+  <div class="modes">
+    <div class="mode">
+      <span class="badge" style="background:var(--brand)">学习模式</span>
+      <h3>两栏「课堂式」</h3>
+      <p>进入一节课时。左边讲台是小博（陪你、讲、答），右边工作区是你动手玩的地方。</p>
+      <ul>
+        <li><b>左·讲台（sticky）</b>：小博 + 语音 + 字幕 + 当前这一拍的引导 + 问小博</li>
+        <li><b>右·工作区（滚动）</b>：节奏拍条 + 当前拍的可拨弄原子 + 门控 + 上/下一拍导航</li>
+      </ul>
+    </div>
+    <div class="mode">
+      <span class="badge" style="background:var(--blue)">浏览模式</span>
+      <h3>网格 / 详情</h3>
+      <p>在选课、看地图时。内容是响应式卡片网格，小博缩成右下浮动球，随时能点开问。</p>
+      <ul>
+        <li><b>课程中心</b>：四学段入口（响应式网格）</li>
+        <li><b>探险站 / 地图</b>：一个学段的闯关路径（= 现有 <code>learn.html</code>）</li>
+        <li><b>小节详情</b>：目标 / 心智桩 / 时长 / 「开始」</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<!-- unified top bar -->
+<section id="top"><div class="wrap">
+  <div class="kicker">常驻</div>
+  <h2>统一顶栏（所有课程页）</h2>
+  <p class="sub">顶栏在两种模式下都在，保证「我在哪、走了多远、怎么退出」永远清楚。</p>
+  <div class="mock">
+    <div class="wf-top">
+      <span class="owl" style="width:22px;height:22px;font-size:12px;border-width:1.5px"></span>
+      <span class="crumb">探索 › 会判断站 › <b>探8 · 幻觉</b></span>
+      <span class="bar"><i></i></span>
+      <span class="x">✕ 退出</span>
+    </div>
+  </div>
+  <div class="redline"><b>顶栏四件套</b>：小博标 · <b>面包屑</b>（学段›探险站›小节）· <b>进度条</b>（本节 / 本站完成度）· 主题 / 退出。</div>
+</div></section>
+
+<!-- learning mode two-column -->
+<section id="learn"><div class="wrap">
+  <div class="kicker">核心</div>
+  <h2>学习模式 · 两栏「课堂式」</h2>
+  <p class="sub">一节课打开长这样：左讲台恒定陪伴、右工作区随内容滚动。这就是我们要把现有单栏课程升级成的样子。</p>
+  <div class="mock">
+    <div class="wf-top">
+      <span class="crumb">探索 › 会判断站 › <b>探8 · 幻觉</b></span>
+      <span class="bar"><i></i></span><span class="x">✕</span>
+    </div>
+    <div class="wf-two">
+      <div class="wf-desk">
+        <span class="wf-tag">讲台 · sticky</span>
+        <div class="owl"></div>
+        <div class="wf-say">「AI 说话，其实在猜下一个词。咱们逗它一下～」</div>
+        <div class="wf-cc"><span class="play">▶</span> 语音 + 字幕（mimo TTS）</div>
+        <div class="wf-ask"><span>问小博…</span><span>➤</span></div>
+      </div>
+      <div class="wf-work">
+        <span class="wf-tag">工作区 · 滚动</span>
+        <div class="beats" title="节奏进度（弱标注：只用小圆点示意）">
+          <div class="beat done"><div class="b"></div></div>
+          <div class="beat on"><div class="b"></div></div>
+          <div class="beat"><div class="b"></div></div>
+          <div class="beat"><div class="b"></div></div>
+          <div class="beat"><div class="b"></div></div>
+        </div>
+        <div class="wf-canvas">〔可拨弄原子〕labReveal + labSlider<br><small>猜下一个词 · 拖「确定度」</small></div>
+        <div class="wf-gate">
+          <span class="wf-btn ghost">‹ 上一拍</span>
+          <span class="wf-btn wf-lock">下一拍（玩过才解锁）</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="redline"><b>门控（gated）</b>：右工作区每一拍「玩过 / 答过」才点亮「下一拍」，节奏由学生亲手推进——和参考产品一致，也契合我们「动手才算数」的原则。左讲台 sticky 不滚走，小博始终在场。</div>
+</div></section>
+
+<!-- browse mode -->
+<section id="browse"><div class="wrap">
+  <div class="kicker">选课 · 看图</div>
+  <h2>浏览模式 · 网格 / 详情</h2>
+  <p class="sub">不在上课时，内容是响应式卡片网格（PC 3 列 · 平板 2 · 手机 1），小博缩成右下浮动球。</p>
+  <div class="mock">
+    <div class="wf-top"><span class="crumb"><b>课程中心</b></span><span class="x">☰</span></div>
+    <div class="wf-grid">
+      <div class="wf-gc"><div class="cap" style="background:var(--green)">① 启蒙</div><div class="bd"><b>6–9 岁</b><small>不害怕 · 萌芽</small></div></div>
+      <div class="wf-gc"><div class="cap" style="background:var(--amber)">② 探索</div><div class="bd"><b>9–12 岁</b><small>玩懂原理 · 主力</small></div></div>
+      <div class="wf-gc"><div class="cap" style="background:var(--blue)">③ 进阶</div><div class="bd"><b>12–15 岁</b><small>打开黑箱</small></div></div>
+      <div class="wf-gc"><div class="cap" style="background:var(--purple)">④ 思辨</div><div class="bd"><b>15–18 岁</b><small>有立场会用</small></div></div>
+      <div class="wf-gc"><div class="cap" style="background:var(--magenta)">探险站</div><div class="bd"><b>五幕地图</b><small>learn.html</small></div></div>
+      <div class="wf-gc"><div class="cap" style="background:var(--sky)">小节详情</div><div class="bd"><b>目标·时长</b><small>「开始」</small></div></div>
+      <span class="owl wf-float"></span>
+    </div>
+  </div>
+  <div class="redline"><b>已有实例</b>：<a href="learn.html">learn.html</a> 就是浏览模式里的「探险站 / 地图」页；这套蓝图把它归位为浏览模式的一员，并补上「课程中心」与「小节详情」两页。</div>
+</div></section>
+
+<!-- responsive -->
+<section id="resp"><div class="wrap">
+  <div class="kicker">自适应</div>
+  <h2>响应式 · 三档收拢</h2>
+  <p class="sub">同一套外壳，三个断点收拢。核心是：讲台在小屏不占地方，但小博不缺席。</p>
+  <div class="tiers">
+    <div class="tier t-pc">
+      <span class="px">PC · ≥ 960px</span><br><b>两栏并列</b>
+      <p>讲台 sticky 在左，工作区在右，完整课堂。</p>
+      <div class="frame"><div class="c l"></div><div class="c r"></div></div>
+    </div>
+    <div class="tier t-tab">
+      <span class="px">平板 · 600–960px</span><br><b>窄两栏</b>
+      <p>讲台变窄，可折叠；工作区为主。</p>
+      <div class="frame"><div class="c l"></div><div class="c r"></div></div>
+    </div>
+    <div class="tier t-mob">
+      <span class="px">手机 · &lt; 960px 堆叠</span><br><b>讲台收进顶部</b>
+      <p>小博 + 字幕收成顶部条，工作区单列铺满（≈ 现有课程形态）。</p>
+      <div class="frame t-mob"><div class="c"></div><div class="c big"></div></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- spec table -->
+<section id="spec"><div class="wrap">
+  <div class="kicker">规格</div>
+  <h2>分区规格</h2>
+  <div class="tw"><table class="spec">
+    <tr><th>分区</th><th>作用</th><th>装什么</th><th>常驻</th></tr>
+    <tr><td>统一顶栏</td><td>定位与退出</td><td>小博标 · 面包屑 · 进度条 · 主题/退出</td><td class="yes">✓ 全程</td></tr>
+    <tr><td>讲台 · 小博</td><td>陪伴 · 讲 · 答</td><td>小博头像 · 语音+字幕 · 当前拍引导 · 问小博（mimo）</td><td class="yes">✓ 学习模式 sticky</td></tr>
+    <tr><td>工作区</td><td>动手 · 推进</td><td>节奏拍条 · 可拨弄原子 · 门控 · 上/下一拍</td><td class="no">随内容滚动</td></tr>
+    <tr><td>课程中心</td><td>选学段</td><td>四学段响应式网格</td><td class="no">浏览模式</td></tr>
+    <tr><td>探险站 / 地图</td><td>选小节</td><td>五幕闯关路径（learn.html）</td><td class="no">浏览模式</td></tr>
+    <tr><td>小博浮动球</td><td>随时能问</td><td>右下角，点开= mini 讲台</td><td class="yes">✓ 浏览模式</td></tr>
+  </table></div>
+</div></section>
+
+<!-- rhythm -->
+<section id="rhythm"><div class="wrap">
+  <div class="kicker">节奏</div>
+  <h2>工作区的节奏拍：我们的 5 拍（弱标注）</h2>
+  <p class="sub">参考产品用「1看2讲3分工4动手5测6讲出」6 拍。我们保留自己的<b>发现式 5 拍</b>——但<b>不把「引玩判记奖」标得显眼</b>：真实课程里只用一排小圆点示意进度（见上方工作区示意）。节奏在后台驱动门控，孩子只顾着玩。下面把 5 拍摊开只是<b>给设计/产线看的说明</b>，不是界面上要显示的标签。</p>
+  <div class="rhythm">
+    <div class="rc"><div class="no">1</div><b>引</b><p>小博开场钩子</p></div>
+    <div class="rc"><div class="no">2</div><b>玩</b><p>可拨弄模型·动手</p></div>
+    <div class="rc"><div class="no">3</div><b>判</b><p>素养判定·想一想</p></div>
+    <div class="rc"><div class="no">4</div><b>记</b><p>点亮心智桩</p></div>
+    <div class="rc"><div class="no">5</div><b>奖</b><p>结算·XP/素养+1</p></div>
+  </div>
+  <div class="cmp">对照 CODE 小宇宙 6 拍「看→讲→分工→动手→测→讲出」偏「讲授+练习」；我们 5 拍「引→玩→判→记→奖」偏「发现+判断」，更贴素养目标（懂原理 / 会判断 / 善使用）。</div>
+</div></section>
+
+<!-- landing -->
+<section id="land"><div class="wrap">
+  <div class="kicker">落地</div>
+  <h2>现有页面怎么归位 · 下一步</h2>
+  <div class="steps">
+    <div class="stp"><span class="n">1</span><div><b>浏览模式已就位</b>：<a href="learn.html">learn.html</a> = 探险站/地图；补一个「课程中心」（四学段网格）作为总入口。</div></div>
+    <div class="stp"><span class="n">2</span><div><b>学习模式待升级</b>：现有 <a href="lesson-bias-v2.html">探6</a> / <a href="lesson-hallucination-v2.html">探8</a> / <a href="lesson-fakeinfo-v2.html">探9</a> 是单栏「手机形态」，等于本蓝图的手机档。把它们放进「讲台 + 工作区」两栏外壳，PC 上就成课堂式。</div></div>
+    <div class="stp"><span class="n">3</span><div><b>先做一个样板</b>：把探8 重做成两栏学习模式的可交互原型，跑通「讲台 sticky + 拍条门控 + 小博语音位」，作为之后所有课的模板。</div></div>
+    <div class="stp"><span class="n">4</span><div><b>小博浮动球</b>：浏览模式统一挂一个右下角小博球，点开 = mini 讲台（问答接 <code>/api/apo</code>）。</div></div>
+  </div>
+  <div class="redline"><b>一句话</b>：布局 = 一套外壳（顶栏）+ 两种模式（学习两栏 / 浏览网格）+ 一个小博（讲台 or 浮动球）。现有内容不推倒，是「放进新外壳」。</div>
+</div></section>
+
+<footer><div class="wrap">
+  关联：<a href="course-structure.html">课程结构</a>（内容怎么组织）· 本页（屏幕怎么布局）· <a href="learn.html">learn.html</a>（浏览模式实例）· <a href="topic-bank.html">选题总库</a><br>
+  <span style="color:var(--ink-dim)">布局范式参考 CODE 小宇宙《课程布局蓝图》，已按小博的AI素养课身份重定义。吉祥物用 🦉 占位。</span>
+</div></footer>
+
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第一性原理 · 产品开发总计划</title>
+<style>
+  :root{
+    --font:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --space-900:#0a0620;--space-700:#1b1145;
+    --paper:#fffdf9;--paper-2:#f2f5fb;--line:#e6e9f2;
+    --ink:#1e1b3a;--ink-2:#4b4869;--ink-dim:#8b90a6;
+    --violet:#8b5cf6;--violet-l:#a78bfa;--violet-d:#6d28d9;--cyan:#22d3ee;
+    --correct:#58cc02;--gentle:#fbbf24;--gold:#ffd66d;
+    --st0:#fbbf24;--st1:#38bdf8;--st2:#8b5cf6;--st3:#2dd4bf;--st4:#fb7185;--st5:#fb923c;
+    --r-xl:28px;--r-lg:20px;--r-md:14px;--r-pill:999px;--sh-soft:0 12px 28px rgba(60,50,110,.16);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper-2);-webkit-font-smoothing:antialiased;line-height:1.62}
+  a{color:var(--violet-d)}
+  code{background:#efe9ff;color:var(--violet-d);padding:1px 6px;border-radius:6px;font-size:.88em}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+  .nav{position:sticky;top:0;z-index:20;background:rgba(255,253,249,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;gap:6px;align-items:center;height:52px;overflow-x:auto}
+  .nav b{font-size:14px;margin-right:auto;white-space:nowrap}
+  .nav a{text-decoration:none;color:var(--ink-2);font-size:13px;font-weight:600;padding:6px 10px;border-radius:var(--r-pill);white-space:nowrap}
+  .nav a:hover{background:var(--paper-2)}
+  .hero{position:relative;overflow:hidden;color:#e8e4ff;background:radial-gradient(130% 120% at 50% -10%,var(--space-700),var(--space-900) 62%);padding:52px 0 46px}
+  .hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 15% 20%,#fff8 40%,transparent),radial-gradient(1.5px 1.5px at 70% 55%,#fff6 40%,transparent),radial-gradient(2px 2px at 40% 80%,#c4b5fd88 40%,transparent);animation:tw 4.5s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.5}50%{opacity:1}}
+  .hero .wrap{position:relative}
+  .eyebrow{display:inline-block;font-size:13px;font-weight:700;color:#c4b5fd;background:rgba(139,92,246,.22);border:1px solid rgba(167,139,250,.4);border-radius:var(--r-pill);padding:5px 14px}
+  .hero h1{font-size:clamp(27px,5vw,40px);margin:16px 0 8px;color:#fff}
+  .hero p{color:#cdc7f0;max-width:780px;margin:0;font-size:clamp(15px,2.3vw,17px)}
+  section{padding:38px 0;border-bottom:1px solid var(--line)}
+  .kicker{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--violet);text-transform:uppercase}
+  h2{font-size:22px;margin:6px 0 14px}
+  h3{font-size:15px;margin:20px 0 9px}
+  p.lead{color:var(--ink-2);max-width:840px}
+  .facts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .fact{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px;box-shadow:var(--sh-soft);border-left:5px solid var(--_c,var(--violet))}
+  .fact b{font-size:14px}.fact p{margin:5px 0 0;font-size:13px;color:var(--ink-2)}
+  table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13.5px;background:var(--paper);border-radius:var(--r-md);overflow:hidden;box-shadow:var(--sh-soft)}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--paper-2);font-size:12.5px;color:var(--ink-2)}
+  tr:last-child td{border-bottom:none}
+  .tablewrap{overflow-x:auto}
+  .star{background:linear-gradient(90deg,#fff6e0,#fff);border:1px solid #f3e3b0;border-radius:var(--r-md);padding:16px 18px;margin:14px 0}
+  .star .k{font-size:12px;font-weight:800;color:#a9791b;letter-spacing:.1em}
+  .star .v{font-size:17px;font-weight:700;margin-top:4px}
+  .redef{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .redef .b{border-radius:var(--r-lg);padding:16px;box-shadow:var(--sh-soft)}
+  .redef .v1{background:var(--paper);border:1px solid var(--line)}
+  .redef .v2{background:radial-gradient(120% 120% at 0 0,var(--space-700),var(--space-900));color:#e8e4ff;border:1px solid var(--space-700)}
+  .redef .b small{font-size:11px;font-weight:800;letter-spacing:.08em;opacity:.7}
+  .verdict{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:var(--r-pill)}
+  .keep{background:#eafce0;color:#3d8b0a}.reshape{background:#efe9ff;color:var(--violet-d)}.archive{background:#eef1f8;color:#6b7189}
+  .ws{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px 17px;box-shadow:var(--sh-soft);margin-bottom:10px}
+  .ws h4{margin:0 0 6px;font-size:14.5px}
+  .ws ul{margin:0;padding-left:18px;font-size:13px;color:var(--ink-2)}.ws li{margin:3px 0}
+  .new{color:var(--violet-d);font-weight:700}
+  .phase{border-left:3px solid var(--_c,var(--violet));padding:4px 0 4px 16px;margin:12px 0}
+  .phase b{font-size:15px}.phase p{margin:4px 0 0;font-size:13px;color:var(--ink-2)}
+  .redline{background:#fff8e8;border:1px solid #f3e3b0;border-radius:var(--r-md);padding:12px 15px;font-size:13.5px;margin:8px 0}
+  .redline b{color:#a9791b}
+  footer{padding:32px 0 46px;text-align:center;color:var(--ink-dim);font-size:13px}
+  footer a{margin:0 7px}
+  @media(max-width:720px){.facts,.redef{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <b>🧭 第一性原理 · 总计划</b>
+  <a href="#derive">推导</a><a href="#legacy">遗产处置</a><a href="#ws">开发盘子</a><a href="#phase">分期</a><a href="#redline">红线</a>
+  <a href="https://ai4k12.yongle.school/overview.html">← 作战室</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="eyebrow">First-Principles Master Plan · v1</span>
+  <h1>从第一性原理重构 · 产品开发总计划</h1>
+  <p>不给旧实现打补丁，而是从不可再分的事实重新推导"该做一个什么样的 K12 AI 素养产品"，再把过去真正有用的整合回来——<b style="color:#fff">保留资产，不背包袱</b>。</p>
+</div></header>
+
+<!-- derive -->
+<section id="derive"><div class="wrap">
+  <div class="kicker">一 · 推导</div><h2>四个不可再分的事实</h2>
+  <div class="facts">
+    <div class="fact" style="--_c:var(--st1)"><b>① 学习者</b><p>9–12 岁的脑：注意力稀缺、动机脆弱，靠动手/故事/游戏/好奇驱动，抽象需实物锚。</p></div>
+    <div class="fact" style="--_c:var(--st2)"><b>② 学科（AI）</b><p>抽象、不可见、变化极快、被神化/妖魔化。值得教的不是"如何编写"，而是"如何判断、如何共处"。</p></div>
+    <div class="fact" style="--_c:var(--st4)"><b>③ 真正的目标</b><p>不是知识转移，是<b>心智倾向的持久改变</b>——遇到任何 AI 本能地想"它会犯错，我要判断"。</p></div>
+    <div class="fact" style="--_c:var(--st5)"><b>④ 情境</b><p>公益、中国 K12（课标/教师瓶颈）、浙大背书、AI 时代——教学的工具本身可以是 AI。</p></div>
+  </div>
+
+  <h3>七条设计律令（从事实推导，非继承 V1）</h3>
+  <div class="tablewrap"><table>
+    <tr><th>#</th><th>律令</th><th>它颠覆了什么</th></tr>
+    <tr><td>A</td><td><b>度量即产品</b></td><td>素养度量/成长档案是核心，不是游戏化点缀</td></tr>
+    <tr><td>B</td><td><b>原子＝可拨弄的模型</b></td><td>最小单元是"改一下就即时回应"的互动</td></tr>
+    <tr><td>C</td><td><b>产品本身是 AI</b></td><td>小博是真·LLM 导师，不是脚本机器人</td></tr>
+    <tr><td>D</td><td><b>内容会腐烂</b></td><td>原子化+众包+AI 管线是"生存"，手写固定内容两年即废</td></tr>
+    <tr><td>E</td><td><b>开放胜围墙</b></td><td>公益护城河是信任+开放标准，不是封闭站</td></tr>
+    <tr><td>F</td><td><b>双动机引擎</b></td><td>C 端靠好奇、B 端靠课堂，两套都要成立</td></tr>
+    <tr><td>G</td><td><b>无数学·安全失败</b></td><td>全程直觉，错误绝不惩罚</td></tr>
+  </table></div>
+
+  <div class="star"><div class="k">北极星指标 · 唯一该盯的数字</div>
+    <div class="v">可测量地把孩子从"AI 是魔法/可怕"迁移到"AI 是会犯错、我能判断的工具"的人数。</div>
+    <p style="margin:6px 0 0;font-size:12.5px;color:var(--ink-dim)">用前后测素养倾向量表证明——既是产品成败的定义，也是向浙大/资助方证明公益价值的硬证据。</p>
+  </div>
+
+  <h3>产品重定义</h3>
+  <div class="redef">
+    <div class="b v1"><small>V1</small><p style="margin:6px 0 0;font-size:14px">一个漂亮的、讲 AI 的互动网站（6 章 + 游戏）。</p></div>
+    <div class="b v2"><small>第一性原理版</small><p style="margin:6px 0 0;font-size:14px">一个 AI 原生、因人而异、永不过时的<b>「AI 素养操作系统」</b>：把 AI 变得可拨弄 → 由 AI 导师带着学 → 能证明倾向改变 → 以开放标准让学校采用 → 靠社区+AI 管线存活。</p></div>
+  </div>
+</div></section>
+
+<!-- legacy -->
+<section id="legacy"><div class="wrap">
+  <div class="kicker">二 · 遗产处置</div><h2>保留 / 重塑 / 舍弃（不背包袱）</h2>
+  <div class="tablewrap"><table>
+    <tr><th>V1 资产</th><th>处置</th><th>理由</th></tr>
+    <tr><td>星空实验室 UI 系统</td><td><span class="verdict keep">保留</span></td><td>成熟、有品味、是护城河</td></tr>
+    <tr><td>40+ 可玩交互 demo</td><td><span class="verdict reshape">重塑</span></td><td>升级为"可拨弄模型"原子库，一切的组装件</td></tr>
+    <tr><td>众包 JSON 系统</td><td><span class="verdict keep">保留升为核心</span></td><td>"内容不腐烂"的生存机制</td></tr>
+    <tr><td>小博（脚本机器人）</td><td><span class="verdict reshape">重塑</span></td><td>升级为 LLM 驱动的 AI 导师 —— 最大进化</td></tr>
+    <tr><td>固定的 6 章内容</td><td><span class="verdict reshape">重塑</span></td><td>原子化、可更新；保留骨架直觉，不让写死章节成包袱</td></tr>
+    <tr><td>金币/徽章/等级</td><td><span class="verdict reshape">重塑</span></td><td>从游戏化奖励升级为素养度量与倾向证据</td></tr>
+    <tr><td>游戏引擎 <code>buildArcadeGame</code></td><td><span class="verdict keep">保留</span></td><td>继续做"动手&gt;答题"的玩法层</td></tr>
+    <tr><td>路演页 / 各 lab / v1.0</td><td><span class="verdict archive">归档</span></td><td>研发脚手架，非产品面</td></tr>
+  </table></div>
+</div></section>
+
+<!-- workstreams -->
+<section id="ws"><div class="wrap">
+  <div class="kicker">三 · 完整开发盘子</div><h2>七大工作流（<span class="new">🆕新增</span> · ♻️重塑 · ✅已有）</h2>
+  <div class="ws"><h4>WS1 · 内容内核</h4><ul><li>✅ 素养三维 + 分学段螺旋 + 选题路线图</li><li><span class="new">🆕</span> 素养倾向量表 · 内容原子库 schema · ⭐差异化尖刀课 · 内容更新机制</li></ul></div>
+  <div class="ws"><h4>WS2 · 学习引擎（心脏）</h4><ul><li>♻️ 可拨弄模型原子库　✅ 游戏机制层</li><li><span class="new">🆕</span> 小博 AI 导师（LLM，已通）· 小博语音（TTS）· 个性化学习路径</li></ul></div>
+  <div class="ws"><h4>WS3 · 素养度量与成长</h4><ul><li><span class="new">🆕</span> 三维素养画像 · 成长档案 · 家长/教师报告 · 匿名北极星看板 · 成长证书</li></ul></div>
+  <div class="ws"><h4>WS4 · 五端与账号</h4><ul><li><span class="new">🆕</span> 账号骨干 · 教师端 · 家长端 · 治理端 · 门户层　✅ 学生端 · 贡献者端</li></ul></div>
+  <div class="ws"><h4>WS5 · 生产与开放</h4><ul><li>✅ 众包 JSON 契约　♻️ 内容原子化管线</li><li><span class="new">🆕</span> 一压千面渲染器 · AI 辅助创作 · 专家审核认证 · 开放素养教材标准</li></ul></div>
+  <div class="ws"><h4>WS6 · 平台与基建</h4><ul><li>✅ 部署上线 · 小博接通 mimo</li><li><span class="new">🆕</span> 存储升级 KV/PG · TTS · <b style="color:#c23a4b">🔴 密钥轮换</b> · 限流护栏</li></ul></div>
+  <div class="ws"><h4>WS7 · 进校与生态</h4><ul><li><span class="new">🆕</span> 课标白皮书 · 师训包 · CRAFT 式学科融入教案 · 试点校 · 产学研治理协议</li></ul></div>
+</div></section>
+
+<!-- phases -->
+<section id="phase"><div class="wrap">
+  <div class="kicker">四 · 分期</div><h2>先立魂，再铺量</h2>
+  <div class="phase" style="--_c:var(--ink-dim)"><b>阶段 0 · 地基（进行中）</b><p>账号骨干 · 存储升级 · 接入 mimo LLM/TTS · 密钥轮换 · 倾向量表定稿。<span style="color:var(--correct)">小博 AI 导师 ✅ 已通</span></p></div>
+  <div class="phase" style="--_c:var(--st2)"><b>阶段 1 · 最小可爱产品（v2 MVP）</b><p>一条主力主线全用可拨弄模型 + 小博 AI 导师 + 前后测倾向量表 + 素养画像 + 成长证书。目标：拿到第一批北极星数据。</p></div>
+  <div class="phase" style="--_c:var(--st5)"><b>阶段 2 · 进校版</b><p>教师端 + 师训包 + 课标白皮书；补⭐尖刀课 + 高中思辨 + 小学绘本；CRAFT 式学科融入；试点校 3–5 所。</p></div>
+  <div class="phase" style="--_c:var(--st3)"><b>阶段 3 · 飞轮版</b><p>众包 + AI 辅助创作 + 专家审核认证 → 开放教材库；家长端；开放素养标准；数据看板对外。</p></div>
+</div></section>
+
+<!-- redlines -->
+<section id="redline"><div class="wrap">
+  <div class="kicker">五 · 不可让渡的红线</div><h2>写进执行的三条</h2>
+  <div class="redline"><b>1 · 先立魂再铺量：</b>MVP 必须同时具备"可拨弄 + AI 导师 + 倾向证明"，否则就只是又一个 AI 网站。</div>
+  <div class="redline"><b>2 · 权威做背书，产品保持"野"：</b>多邻国式游戏化、敢玩、不端着，最终由技术团队拍板，不被"评审/教材/结项"引力拖回严肃刻板。</div>
+  <div class="redline"><b>3 · 内容一律原子化 + 一压千面：</b>绝不为不同学段/端各自维护多份内容，否则公益团队必然被拖垮。</div>
+</div></section>
+
+<footer>
+  第一性原理 · 产品开发总计划　·　拟由浙江大学人工智能学院主导 · 公益 · 免费 · 开放<br>
+  <a href="https://ai4k12.yongle.school/overview.html">作战室</a>·
+  <a href="https://ai4k12.yongle.school/architecture.html">产品架构设计</a>·
+  <a href="https://ai4k12.yongle.school/curriculum.html">课程体系设计</a>·
+  <a href="https://ai4k12.yongle.school/plan.html">产品设计总纲</a>
+</footer>
+</body>
+</html>

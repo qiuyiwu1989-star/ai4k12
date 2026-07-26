@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 相处力测评 · 小博的AI素养课</title>
+<link rel="icon" type="image/png" href="assets/mascot/apo-logo-64.png">
+<style>
+  :root{
+    --font:"PingFang SC","MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --n-900:#241c2f;--n-700:#4f4859;--n-500:#87828f;--n-400:#a8a5af;--n-300:#d9d8df;--n-100:#f0eff4;--n-50:#fafaff;
+    --blue-50:#eef2fd;--blue-100:#dce3fb;--blue-600:#3b5bdb;--blue-700:#2846b0;--blue-800:#003d7f;
+    --orange:#ff5f1f;--purple:#7c53e6;--green:#2fa76a;--amber:#f5a623;
+    --dim-u:#4d7cf0;--dim-j:#ec5a6e;--dim-w:#4cc06a;
+    --brand:var(--blue-600);--brand-2:var(--blue-700);
+    --ink:var(--n-900);--ink-2:var(--n-700);--ink-dim:var(--n-500);
+    --bg:var(--n-50);--card:#fff;--subtle:var(--n-100);--line:var(--n-300);
+    --r-md:12px;--r-lg:16px;--r-xl:20px;--r-2xl:26px;--r-pill:999px;
+    --sh-sm:0 1px 2px rgba(36,28,47,.06),0 2px 10px rgba(36,28,47,.05);--sh-md:0 12px 30px -12px rgba(36,28,47,.22);
+    --ease-b:cubic-bezier(.34,1.56,.64,1);--ease-o:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.6;-webkit-tap-highlight-color:transparent}
+  .noselect{user-select:none;-webkit-user-select:none}
+  a{color:inherit;text-decoration:none}.ico{fill:currentColor}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  section{padding:40px 0}
+
+  /* 顶栏（统一） */
+  .top{position:sticky;top:0;z-index:40;background:rgba(250,250,255,.86);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
+  .top .in{max-width:1120px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:8px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px;margin-right:6px}
+  .brand .lg{width:36px;height:36px;display:grid;place-items:center}.brand .lg img{width:100%;height:100%;object-fit:contain}
+  .top nav{display:flex;gap:2px}.top nav a{font-size:13.5px;font-weight:700;color:var(--ink-2);padding:8px 13px;border-radius:var(--r-pill)}
+  .top nav a:hover,.top nav a.on{color:var(--brand);background:var(--blue-50)}
+  .top .sp{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .lvpill{display:none;align-items:center;gap:7px;font-weight:800;font-size:12.5px;color:var(--amber);background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);padding:6px 12px}
+  .lvpill .ico{width:15px;height:15px}
+  .login{font-weight:800;font-size:13px;color:var(--brand);background:var(--blue-50);border-radius:var(--r-pill);padding:8px 14px}
+  .acctchip{display:none;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);padding:3px 11px 3px 3px;font-weight:800;font-size:12.5px;color:var(--ink-2)}
+  .acctchip .av{width:26px;height:26px;border-radius:50%;background:var(--subtle);display:grid;place-items:center;overflow:hidden}
+  .hbtn{display:none;border:none;background:var(--subtle);width:36px;height:36px;border-radius:11px;cursor:pointer;align-items:center;justify-content:center}
+  .hbtn .ico{width:18px;height:18px}
+  .mobmenu{display:none;background:var(--card);border-bottom:1px solid var(--line)}
+  .mobmenu.open{display:block}
+  .mobmenu .in{max-width:1120px;margin:0 auto;padding:8px 24px 16px;display:flex;flex-direction:column;gap:2px}
+  .mobmenu a{font-size:14.5px;font-weight:700;color:var(--ink-2);padding:11px 6px;border-radius:var(--r-md)}
+  .mobmenu a:hover{color:var(--brand);background:var(--blue-50)}
+  @media(max-width:680px){.top nav{display:none}.hbtn{display:inline-flex}}
+
+  /* ===== Hero（与首页同一套浅色 hero 语言，不再自成一套暗色宇宙）===== */
+  .hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#eff3fe 0%,var(--bg) 78%);border-bottom:1px solid var(--line)}
+  .hero .in{max-width:1120px;margin:0 auto;padding:40px 24px 30px;display:grid;grid-template-columns:1fr 300px;gap:26px;align-items:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:var(--brand-2);background:#fff;border:1px solid var(--blue-100);border-radius:var(--r-pill);padding:6px 14px;box-shadow:var(--sh-sm)}
+  .eyebrow .ico{width:15px;height:15px;fill:var(--brand)}
+  .hero h1{font-size:clamp(28px,4.4vw,42px);line-height:1.12;margin:16px 0 8px;letter-spacing:-.03em;font-weight:900;display:flex;align-items:center;gap:8px}
+  .hero h1 .spark{width:22px;height:22px;fill:var(--amber)}
+  .hero .sub{font-size:15px;color:var(--brand-2);font-weight:800;margin:0 0 10px}
+  .hero .lead{font-size:14px;color:var(--ink-2);max-width:520px;margin:0}
+  .hero .art{position:relative;justify-self:center}
+  .hero .art::before{content:"";position:absolute;inset:-10% -14%;background:radial-gradient(closest-side,rgba(59,91,219,.16),transparent 72%);z-index:0}
+  .hero .art [data-apo]{position:relative;z-index:1;filter:drop-shadow(0 20px 30px rgba(40,70,176,.22))}
+  .hero .fl{position:absolute;z-index:2;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-md);display:grid;place-items:center;width:38px;height:38px}
+  .hero .fl.a{top:2px;right:6px;color:var(--brand)}.hero .fl.b{bottom:20px;left:0;color:var(--dim-j)}
+  .hero .fl .ico{width:17px;height:17px}
+  @media(max-width:820px){.hero .in{grid-template-columns:1fr}.hero .art{grid-row:1;justify-self:start;width:140px}}
+
+  /* 3 大能力预览——左侧三维图预览 + 右侧维度说明列表（呼应参考稿的"雷达图+维度说明"双栏） */
+  .introPanel{display:grid;grid-template-columns:1fr 1.2fr;gap:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--sh-sm);overflow:hidden}
+  .radarPreview{padding:26px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:1px solid var(--line);background:linear-gradient(160deg,var(--blue-50),#fff 70%)}
+  .radarPreview .capt{font-size:12.5px;font-weight:800;color:var(--brand-2);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+  .radarPreview .capt .ico{width:14px;height:14px;fill:var(--amber)}
+  .radarPreview svg{width:100%;max-width:200px}
+  .abil3{display:flex;flex-direction:column;padding:10px 20px}
+  .abilc{display:flex;gap:13px;align-items:flex-start;padding:14px 4px;border-bottom:1px solid var(--line)}
+  .abilc:last-child{border-bottom:none}
+  .abilc .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+  .abilc .ic .ico{width:19px;height:19px;fill:#fff}
+  .abilc b{display:block;font-size:14.5px;margin-bottom:3px}
+  .abilc p{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.55}
+  @media(max-width:760px){.introPanel{grid-template-columns:1fr}.radarPreview{border-right:none;border-bottom:1px solid var(--line)}}
+
+  .sec-h{text-align:center;margin:0 0 18px}
+  .sec-h .k{font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--brand);text-transform:uppercase}
+  .sec-h h2{font-size:20px;margin:7px 0 4px;letter-spacing:-.01em;font-weight:900}
+  .sec-h p{margin:0;color:var(--ink-2);font-size:13px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);padding:20px;box-shadow:var(--sh-sm)}
+  .card h2{margin:0 0 10px;font-size:17px;font-weight:900}
+  .card p{margin:0 0 12px;font-size:13.5px;color:var(--ink-2)}
+  .setup-card{max-width:640px;margin:0 auto}
+
+  label.field{display:block;font-size:13px;font-weight:700;color:var(--ink-2);margin:12px 0 6px}
+  input[type=text]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-md);font-size:15px;font-family:inherit;background:var(--subtle);color:var(--ink)}
+  input[type=text]:focus{outline:none;border-color:var(--brand);background:#fff}
+
+  .stages{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 2px}
+  .stg{cursor:pointer;border:2px solid var(--line);border-radius:var(--r-md);padding:10px 8px;text-align:center;background:var(--subtle);transition:.15s}
+  .stg b{display:block;font-size:14px}
+  .stg small{color:var(--ink-dim);font-size:11px}
+  .stg.sel{border-color:var(--brand);background:var(--blue-50);box-shadow:var(--sh-sm)}
+
+  .modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .mode{cursor:pointer;border:2px solid var(--line);border-radius:var(--r-md);padding:14px;text-align:center;background:var(--subtle);transition:.15s}
+  .mode .e{width:28px;height:28px;margin:0 auto;display:grid;place-items:center;color:var(--ink-dim)}
+  .mode .e .ico{width:20px;height:20px}
+  .mode b{display:block;margin-top:6px;font-size:14px}
+  .mode small{color:var(--ink-dim);font-size:11.5px}
+  .mode.sel{border-color:var(--brand);background:var(--blue-50);box-shadow:var(--sh-sm)}
+  .mode.sel .e{color:var(--brand)}
+
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:16px;
+    padding:15px;border-radius:var(--r-pill);color:#fff;background:var(--brand);
+    box-shadow:0 10px 22px -8px rgba(59,91,219,.45);transition:transform .1s var(--ease-b),box-shadow .15s}
+  .btn:hover{box-shadow:0 14px 26px -8px rgba(59,91,219,.5)}
+  .btn:active{transform:translateY(1px) scale(.99)}
+  .btn[disabled]{opacity:.4;cursor:not-allowed;box-shadow:none}
+  .btn.ghost{background:var(--card);color:var(--ink-2);border:1px solid var(--line);box-shadow:none}
+  .btn .ico{width:16px;height:16px}
+
+  .metarow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:20px 0 16px}
+  .metachip{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--ink-2);background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);padding:8px 14px}
+  .metachip .ico{width:15px;height:15px;fill:var(--brand)}
+  .metachip b{color:var(--ink)}
+  .startwrap{max-width:420px;margin:0 auto}
+
+  .note{font-size:12px;color:var(--ink-dim);background:var(--subtle);border:1px solid var(--line);border-radius:var(--r-md);padding:12px;margin-top:16px}
+
+  /* ===== 答题：三栏布局 ===== */
+  .quizgrid{display:grid;grid-template-columns:220px 1fr 240px;gap:20px;align-items:start}
+  @media(max-width:980px){.quizgrid{grid-template-columns:1fr}.tipcol{order:2}.qcol{order:1}.sidecol{order:3}.tipcard,.sidecard{position:static}}
+
+  .exitlink{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:var(--ink-dim);margin-bottom:10px;cursor:pointer}
+  .exitlink:hover{color:var(--brand)}
+  .exitlink .ico{width:13px;height:13px;transform:rotate(180deg)}
+
+  .tipcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);padding:16px;box-shadow:var(--sh-sm);position:sticky;top:70px}
+  .tipcard .who{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .tipcard .who .av{width:34px;height:34px;border-radius:50%;background:var(--subtle);overflow:hidden;display:grid;place-items:center;flex:none}
+  .tipcard .who b{font-size:13px}
+  .tipcard .say{font-size:12.5px;color:var(--ink-2);background:var(--subtle);border-radius:12px;border-top-left-radius:4px;padding:10px 12px;line-height:1.5;margin-bottom:14px}
+  .tipcard h4{font-size:11.5px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.06em;margin:0 0 8px;font-weight:800}
+  .tiplist{margin:0 0 14px;padding:0;list-style:none;font-size:12.5px;color:var(--ink-2)}
+  .tiplist li{display:flex;align-items:center;gap:8px;padding:6px 0}
+  .tiplist li .ico{width:15px;height:15px;fill:var(--brand);flex:none}
+  .tipquote{background:linear-gradient(135deg,var(--blue-50),#f4f1fd);border:1px solid var(--blue-100);border-radius:var(--r-md);padding:11px 13px;font-size:12px;color:var(--brand-2);font-weight:700;line-height:1.6;text-align:center}
+
+  .prog{padding:2px 0 8px}
+  .prog .bar{height:10px;border-radius:var(--r-pill);background:var(--subtle);overflow:hidden}
+  .prog .bar i{display:block;height:100%;width:0;border-radius:var(--r-pill);background:var(--brand);transition:width .3s}
+  .prog .cnt{text-align:center;font-size:12px;color:var(--ink-dim);margin-top:6px;font-weight:700}
+
+  .q{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;box-shadow:var(--sh-sm)}
+  .q .dimtag{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:var(--r-pill);color:#fff;margin-bottom:9px}
+  .q .txt{font-size:16.5px;font-weight:700;margin-bottom:16px;line-height:1.45}
+  .opts2{display:flex;flex-direction:column;gap:10px}
+  .opt2{cursor:pointer;border:2px solid var(--line);border-radius:var(--r-lg);padding:12px 14px;display:flex;align-items:center;gap:12px;background:var(--subtle);transition:.12s;user-select:none}
+  .opt2 .lt{width:26px;height:26px;border-radius:50%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;font-weight:900;font-size:12px;color:var(--ink-2);flex:none}
+  .opt2 .e{width:20px;height:20px;display:grid;place-items:center;color:var(--ink-dim);flex:none}
+  .opt2 .e .ico{width:16px;height:16px}
+  .opt2 b{font-size:14px;font-weight:800;color:var(--ink-2)}
+  .opt2.sel{border-color:var(--brand);background:var(--blue-50)}
+  .opt2.sel .lt{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .opt2.sel .e{color:var(--brand)}
+  .opt2.sel b{color:var(--brand-2)}
+  .qnav{display:flex;gap:10px;margin-top:16px}
+  .qnav .btn{flex:1}
+
+  .sidecard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);padding:16px;box-shadow:var(--sh-sm);position:sticky;top:70px}
+  .sidecard h4{font-size:11.5px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.06em;margin:0 0 8px;font-weight:800}
+  .ring{width:96px;height:96px;margin:2px auto 8px;position:relative}
+  .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ring .bgc{fill:none;stroke:var(--subtle);stroke-width:8}
+  .ring .fgc{fill:none;stroke:var(--brand);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset .3s}
+  .ring .num{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:15px;color:var(--ink)}
+  .sidecard .rem{text-align:center;font-size:12px;color:var(--ink-dim)}
+  .sidecard .rem.time{margin-bottom:4px}
+  .dimprog{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:800;margin:9px 0}
+  .dimprog .dots{display:flex;gap:3px}
+  .dimprog .dots i{width:7px;height:7px;border-radius:50%;background:var(--line);display:inline-block}
+  .dimprog .dots i.on{background:currentColor}
+
+  /* ===== 结果页 ===== */
+  .backlink{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--brand-2);margin-bottom:16px}
+  .backlink .ico{width:15px;height:15px;transform:rotate(180deg)}
+  .rhead{text-align:center;margin-bottom:22px}
+  .rhead h1{font-size:24px;margin:0 0 6px;font-weight:900;letter-spacing:-.01em}
+  .rhead p{margin:0;font-size:13.5px;color:var(--ink-2)}
+
+  .resgrid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px;align-items:start}
+  @media(max-width:900px){.resgrid{grid-template-columns:1fr}}
+
+  .catlabel{display:inline-block;font-size:11px;font-weight:800;color:var(--brand-2);background:var(--blue-50);border-radius:var(--r-pill);padding:4px 12px;margin-bottom:10px}
+  .persona h3{margin:0 0 6px;font-size:19px;font-weight:900}
+  .persona p{margin:0;font-size:13.5px;color:var(--ink-2)}
+
+  .radar{display:block;margin:14px auto 2px;max-width:240px;width:100%}
+  .radar .grid{fill:none;stroke:var(--line);stroke-width:1}
+  .radar .axis{stroke:var(--n-300);stroke-width:1}
+  .radar .poly{fill:rgba(59,91,219,.16);stroke:var(--brand);stroke-width:2;stroke-linejoin:round}
+  .radar .dot{fill:var(--brand)}
+  .radar .lbl{font-size:11px;font-weight:800;fill:var(--ink-2)}
+  .radar .val{font-size:11px;font-weight:900}
+
+  .scoretile{display:flex;align-items:center;gap:16px;background:var(--subtle);border-radius:var(--r-lg);padding:14px 18px;margin:6px 0 14px}
+  .scoretile .n{font-size:40px;font-weight:900;line-height:1;color:var(--brand-2)}
+  .scoretile .lab{font-size:12.5px;color:var(--ink-2)}
+
+  .dimtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .dimtile{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+  .dimtile .nm{font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:5px}
+  .dimtile .pctv{font-size:18px;font-weight:900}
+  .track{height:8px;border-radius:var(--r-pill);background:var(--subtle);overflow:hidden;margin-top:7px}
+  .track i{display:block;height:100%;width:0;border-radius:var(--r-pill);transition:width .7s var(--ease-b)}
+
+  .delta{font-size:12.5px;font-weight:800;margin-left:6px}
+  .delta.up{color:var(--green)}.delta.down{color:var(--amber)}
+  details{margin-top:14px}
+  summary{cursor:pointer;font-size:13px;color:var(--brand-2);font-weight:800}
+  details p{font-size:12.5px;color:var(--ink-2);margin:8px 0 0}
+
+  .advlist,.growlist{list-style:none;margin:0 0 18px;padding:0}
+  .advlist li,.growlist li{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--ink-2);line-height:1.6;margin-bottom:10px;background:var(--subtle);border-radius:12px;padding:11px 13px}
+  .advlist .ico,.growlist .ico{width:16px;height:16px;flex:none;margin-top:2px}
+  .side-h{font-size:13px;font-weight:900;margin:0 0 10px;display:flex;align-items:center;gap:6px}
+
+  .reclist{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:760px){.reclist{grid-template-columns:1fr}}
+  .reccard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;box-shadow:var(--sh-sm);transition:transform .12s}
+  .reccard:hover{transform:translateY(-3px);box-shadow:var(--sh-md)}
+  .reccard .tag{align-self:flex-start;font-size:10.5px;font-weight:800;color:#fff;border-radius:var(--r-pill);padding:2px 9px;margin-bottom:9px}
+  .reccard b{font-size:13.5px;line-height:1.4}
+
+  .nextchips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 18px}
+  .nextchip{font-size:12px;font-weight:700;color:var(--ink-2);background:var(--subtle);border-radius:var(--r-pill);padding:7px 13px}
+  .resbtns{display:flex;gap:10px;max-width:520px;margin:0 auto}
+  @media(max-width:480px){.resbtns{flex-direction:column}}
+
+  .screen{display:none}
+  .screen.on{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){.screen.on{animation:none}}
+
+  footer{background:var(--n-900);color:#c9c4d2;margin-top:12px}
+  footer .in{max-width:1120px;margin:0 auto;padding:20px 24px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#9a94a8}
+  footer a{color:#c9c4d2}footer a:hover{color:#fff}footer .r{margin-left:auto;display:flex;gap:14px}
+  footer .disclose{max-width:1120px;margin:0 auto;padding:0 24px 18px;font-size:11.5px;color:#847e97}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12.9 4.8a1.7 1.7 0 0 1 2.4 0l5.9 5.9a1.8 1.8 0 0 1 0 2.6l-5.9 5.9a1.7 1.7 0 1 1-2.4-2.4l3-3H4.6a1.75 1.75 0 0 1 0-3.5h11.3l-3-3a1.7 1.7 0 0 1 0-2.5Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20.3 6.2a1.8 1.8 0 0 1 0 2.5l-9 9.1a1.8 1.8 0 0 1-2.6 0l-4.9-5a1.8 1.8 0 1 1 2.6-2.5l3.6 3.7 7.7-7.8a1.8 1.8 0 0 1 2.6 0Z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M6.4 6.4a1.5 1.5 0 0 1 2.1 0L12 9.9l3.5-3.5a1.5 1.5 0 1 1 2.1 2.1L14.1 12l3.5 3.5a1.5 1.5 0 1 1-2.1 2.1L12 14.1l-3.5 3.5a1.5 1.5 0 1 1-2.1-2.1l3.5-3.5-3.5-3.5a1.5 1.5 0 0 1 0-2.1Z"/></symbol>
+  <symbol id="i-question" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19Zm.1 4.3c-1.5 0-2.4.8-2.8 1.8-.3.6.2 1.3.9 1.3.5 0 .8-.3 1-.7.2-.4.5-.7 1-.7.7 0 1.1.5 1.1 1.1 0 .6-.3.9-.9 1.4-.8.6-1.4 1.2-1.4 2.3v.2a1 1 0 0 0 2 0c0-.5.3-.8.9-1.3.8-.6 1.6-1.3 1.6-2.6 0-1.7-1.3-2.8-3.4-2.8Zm.1 8.4a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 5.5C7.6 5.5 4 8.4 2.5 11.5a1.2 1.2 0 0 0 0 1C4 15.6 7.6 18.5 12 18.5s8-2.9 9.5-6a1.2 1.2 0 0 0 0-1C20 8.4 16.4 5.5 12 5.5Zm0 3.3a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Z"/></symbol>
+  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4.4v15.2M6.5 19.6h11M4 8h16" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M4 8 2 12.6a2.2 2.2 0 0 0 4 0Z"/><path d="M20 8l-2 4.6a2.2 2.2 0 0 0 4 0Z"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 20.3c-.4 0-.8-.1-1.1-.4l-6.1-5.7C2.6 12.2 2.4 8.9 4.4 6.9a4.5 4.5 0 0 1 6.3 0l1.3 1.3 1.3-1.3a4.5 4.5 0 0 1 6.3 6.3l-6.4 6a1.6 1.6 0 0 1-1.1.4Z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12.5 2.5c1.5 3 .3 4.4-.5 5.5-1 1.3-1.5 2.6-.5 4 .4-1.2 1.2-1.6 1.9-2.1.3 1 .1 2-.5 2.8 2.6-.6 4.1-2.7 4.1-5.2 0-1.8-.9-3.3-2-4.4.3 1-.1 1.9-.8 2.4-.2-1.4-.7-2.2-1.7-3Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M12 9.5c2 1 5 3.3 5 6.7a5 5 0 0 1-10 0c0-1.1.4-2 1-2.8.2 1 .9 1.7 1.8 1.9-.4-1.7.2-2.9 1-4 .3.9.7 1.5 1.2 2.2.6-1.3.5-2.7 0-4Z"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><path d="M9.2 3H6l3 5.6a6.9 6.9 0 0 1 6 0L18 3h-3.2l-1.4 2.6a6.9 6.9 0 0 0-2.8 0L9.2 3Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M12 8.2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Zm.9 3.1.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2.7-1.5Z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.2c.4 0 .8.3.9.7l1.4 4 4 1.4c.9.3.9 1.5 0 1.8l-4 1.4-1.4 4c-.3.9-1.5.9-1.8 0l-1.4-4-4-1.4c-.9-.3-.9-1.5 0-1.8l4-1.4 1.4-4c.1-.4.5-.7.9-.7Z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19Zm.9 4.8a1 1 0 1 0-2 0v5c0 .35.16.68.44.9l3.4 2.6a1 1 0 1 0 1.22-1.6l-3.06-2.33V7.3Z"/></symbol>
+  <symbol id="i-gift" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.6c1.1 0 2 .9 2 2 0 .4-.1.8-.3 1.1h2.4A2.4 2.4 0 0 1 18.5 8v1.6H5.5V8a2.4 2.4 0 0 1 2.4-2.3h2.4A2 2 0 0 1 10 4.6c0-1.1.9-2 2-2ZM5.5 11.3h13v7.7a1.4 1.4 0 0 1-1.4 1.4H6.9a1.4 1.4 0 0 1-1.4-1.4v-7.7Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.4c.6 0 1.2.4 1.5 1l1.9 3.9 4.3.6c1.4.2 1.9 1.9.9 2.9l-3.1 3 .7 4.3c.2 1.4-1.2 2.4-2.5 1.8L12 18l-3.9 2c-1.3.6-2.7-.4-2.5-1.8l.7-4.3-3.1-3c-1-1-.5-2.7.9-2.9l4.3-.6 1.9-3.9c.3-.6.9-1 1.5-1Z"/></symbol>
+</defs></svg>
+
+<header class="top"><div class="in">
+  <a class="brand" href="home.html"><span class="lg"><img src="assets/mascot/apo-logo.webp" alt="小博"></span>小博的AI素养课</a>
+  <nav><a href="learn.html">课程地图</a><a class="on" href="survey.html">AI 相处力测评</a><a href="explore-hub.html">探索中心</a><a href="about.html">关于</a></nav>
+  <div class="sp">
+    <span class="lvpill" id="lvpill"><svg class="ico" viewBox="0 0 24 24"><use href="#i-medal"/></svg>Lv.<span id="lv">1</span> · <span id="xpv">0</span></span>
+    <a class="login" id="login" href="account.html">登录</a>
+    <a class="acctchip" id="acctchip" href="account.html"><span class="av"><span data-apo-face="happy" data-size="26"></span></span><span id="acctName">我的</span></a>
+    <button class="hbtn" id="hbtn" aria-label="菜单"><svg class="ico" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
+  </div>
+</div></header>
+<div class="mobmenu" id="mobmenu"><div class="in">
+  <a href="home.html">首页</a><a href="learn.html">课程地图</a><a href="survey.html">AI 相处力测评</a><a href="explore-hub.html">探索中心</a><a href="about.html">关于</a><a href="account.html">登录 / 我的</a>
+</div></div>
+
+<!-- SCREEN 1: intro -->
+<div class="screen on" id="s-intro">
+
+  <div class="hero"><div class="in">
+    <div>
+      <span class="eyebrow"><svg class="ico" viewBox="0 0 24 24"><use href="#i-spark"/></svg>AI 相处力测评</span>
+      <h1><svg class="ico spark" viewBox="0 0 24 24"><use href="#i-spark"/></svg>AI 相处力测评</h1>
+      <p class="sub">3 大维度，发现你的 AI 优势与成长方向</p>
+      <p class="lead">这不是考试，是想知道你现在<b>怎么看 AI</b>。学完「小博的AI素养课」之后再做一次，就能看到你的变化啦——没有对错，说说你心里怎么想就好。</p>
+    </div>
+    <div class="art">
+      <span class="fl a"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg></span>
+      <span class="fl b"><svg class="ico" viewBox="0 0 24 24"><use href="#i-question"/></svg></span>
+      <span data-apo="hope" data-size="180"></span>
+    </div>
+  </div></div>
+
+  <div class="wrap">
+    <section style="padding-top:32px">
+      <div class="sec-h"><div class="k">测什么</div><h2>3 大能力预览</h2><p>每道题都对应下面这三项里的一项</p></div>
+      <div class="introPanel">
+        <div class="radarPreview">
+          <span class="capt"><svg class="ico" viewBox="0 0 24 24"><use href="#i-spark"/></svg>你的 AI 相处力三维图</span>
+          <svg viewBox="0 0 200 180" aria-hidden="true">
+            <polygon points="100,20 176,140 24,140" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+            <polygon points="100,60 144,133 56,133" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 3"/>
+            <text x="100" y="12" text-anchor="middle" font-size="11" font-weight="800" fill="var(--dim-u)">懂原理</text>
+            <text x="182" y="148" text-anchor="start" font-size="11" font-weight="800" fill="var(--dim-j)">会判断</text>
+            <text x="18" y="148" text-anchor="end" font-size="11" font-weight="800" fill="var(--dim-w)">善使用</text>
+          </svg>
+          <small style="font-size:11.5px;color:var(--ink-dim);margin-top:10px;text-align:center">做完测评后，这里会画出你的真实三维图</small>
+        </div>
+        <div class="abil3" id="abilList"></div>
+      </div>
+    </section>
+
+    <section style="padding-top:0">
+      <div class="card setup-card">
+        <h2>开始之前</h2>
+        <label class="field">你是哪个阶段的探险家？（题目会挑适合你的说法）</label>
+        <div class="stages noselect" id="stages"></div>
+
+        <label class="field">给自己起个昵称（用来对比学习前后）</label>
+        <input type="text" id="nick" placeholder="比如：小探险家" maxlength="16" autocomplete="off">
+
+        <div class="modes noselect">
+          <div class="mode sel" data-mode="pre"><div class="e"><svg class="ico" viewBox="0 0 24 24"><use href="#i-flame"/></svg></div><b>学习前</b><small>第一次做</small></div>
+          <div class="mode" data-mode="post"><div class="e"><svg class="ico" viewBox="0 0 24 24"><use href="#i-medal"/></svg></div><b>学习后</b><small>学完再做</small></div>
+        </div>
+
+        <div class="metarow">
+          <span class="metachip"><svg class="ico" viewBox="0 0 24 24"><use href="#i-clock"/></svg>预计用时 <b id="metaTime">约 3 分钟</b></span>
+          <span class="metachip"><svg class="ico" viewBox="0 0 24 24"><use href="#i-star"/></svg>适合年龄 <b id="metaAge">9–12 岁</b></span>
+          <span class="metachip"><svg class="ico" viewBox="0 0 24 24"><use href="#i-gift"/></svg>你将获得 <b>专属 AI 相处力画像</b></span>
+        </div>
+
+        <div class="startwrap">
+          <button class="btn" id="start">开始测评<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
+        </div>
+
+        <div class="note">给老师/家长：本问卷是「素养倾向量表」，测的是孩子对 AI 的心智倾向（懂原理/会判断/善使用），非知识测验。每道题对应一节课的心智桩，前后测可量出「某节课带来的倾向改变」。数据仅存本机浏览器。</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- SCREEN 2: questions -->
+<div class="screen" id="s-quiz">
+  <div class="wrap" style="padding-top:24px;padding-bottom:40px">
+    <div class="quizgrid">
+      <div class="tipcol">
+        <div class="tipcard">
+          <div class="who"><span class="av"><span data-apo-face="happy" data-size="34"></span></span><b>小博提示</b></div>
+          <div class="say">别紧张～诚实回答就好，答案没有"标准版"，只有最贴近你真实想法的那个。</div>
+          <h4>答题小贴士</h4>
+          <ul class="tiplist">
+            <li><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg>认真读题，理解情境</li>
+            <li><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg>根据自己的真实想法作答</li>
+            <li><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg>没有对错，只有更合适</li>
+            <li><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg>相信自己，你一定行！</li>
+          </ul>
+          <div class="tipquote">每一次思考，都是你和 AI 更好相处的一步 ✨</div>
+        </div>
+      </div>
+
+      <div class="qcol">
+        <span class="exitlink" id="back1"><svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>退出测评</span>
+        <div class="prog noselect"><div class="bar"><i id="pbar"></i></div><div class="cnt" id="pcnt"></div></div>
+        <div id="qlist"></div>
+        <div class="qnav">
+          <button class="btn ghost" id="qPrev">← 上一题</button>
+          <button class="btn" id="qNext" disabled>下一题<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button>
+        </div>
+      </div>
+
+      <div class="sidecol">
+        <div class="sidecard">
+          <h4>我的测评进度</h4>
+          <div class="ring">
+            <svg viewBox="0 0 100 100">
+              <circle class="bgc" cx="50" cy="50" r="40"></circle>
+              <circle class="fgc" id="ringFg" cx="50" cy="50" r="40"></circle>
+            </svg>
+            <div class="num" id="ringNum">0/12</div>
+          </div>
+          <div class="rem" id="ringRem"></div>
+          <div class="rem time" id="ringTime"></div>
+          <h4 style="margin-top:16px">测评维度</h4>
+          <div id="dimProgList"></div>
+          <div class="tipquote" style="margin-top:14px;display:flex;align-items:center;gap:9px;text-align:left">
+            <svg class="ico" viewBox="0 0 24 24" style="width:22px;height:22px;fill:var(--amber);flex:none"><use href="#i-star"/></svg>
+            <span>完成测评后，将获得专属能力图谱和成长建议</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 3: result -->
+<div class="screen" id="s-result">
+  <div class="wrap" style="padding-top:24px;padding-bottom:40px">
+    <span class="backlink" id="backlink"><svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>返回测评</span>
+    <div class="rhead">
+      <h1>你的 AI 相处力画像 ✨</h1>
+      <p>测评完成！恭喜你对 AI 又多了解了一步</p>
+    </div>
+
+    <div class="resgrid">
+      <div class="card">
+        <span class="catlabel">综合评估</span>
+        <div class="persona">
+          <h3 id="rRead"></h3>
+          <p id="personaDesc"></p>
+        </div>
+
+        <svg class="radar" id="radar" viewBox="0 0 240 220" role="img" aria-label="三维素养雷达图"></svg>
+
+        <div class="scoretile">
+          <div class="n" id="rNum">–</div>
+          <div class="lab">AI 相处力总分<br>（越高＝越理性、越会判断）</div>
+        </div>
+
+        <div class="dimtiles">
+          <div class="dimtile"><div class="nm" style="color:var(--dim-u)"><svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><use href="#i-eye"/></svg>懂原理</div><div class="pctv" id="dU">–</div><div class="track"><i id="bU" style="background:var(--dim-u)"></i></div></div>
+          <div class="dimtile"><div class="nm" style="color:var(--dim-j)"><svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><use href="#i-scale"/></svg>会判断</div><div class="pctv" id="dJ">–</div><div class="track"><i id="bJ" style="background:var(--dim-j)"></i></div></div>
+          <div class="dimtile"><div class="nm" style="color:var(--dim-w)"><svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><use href="#i-hand"/></svg>善使用</div><div class="pctv" id="dW">–</div><div class="track"><i id="bW" style="background:var(--dim-w)"></i></div></div>
+        </div>
+
+        <div class="note" id="rDelta" style="display:none"></div>
+
+        <details><summary>这三项是什么意思？</summary>
+          <p><b>懂原理</b>：知道 AI 不是魔法，是从例子里学规律。<br><b>会判断</b>：知道 AI 会犯错、会有偏见，不盲信。<br><b>善使用</b>：会用 AI 帮忙，也不过度依赖它。</p>
+        </details>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="side-h"><svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px;fill:var(--green)"><use href="#i-check"/></svg>你的优势</div>
+          <ul class="advlist" id="advList"></ul>
+          <div class="side-h"><svg class="ico" viewBox="0 0 24 24" style="width:16px;height:16px;fill:var(--amber)"><use href="#i-spark"/></svg>成长建议</div>
+          <ul class="growlist" id="growList"></ul>
+        </div>
+      </div>
+    </div>
+
+    <section>
+      <div class="sec-h" style="text-align:left"><h2 style="font-size:16px">推荐课程</h2><p>根据你成长空间最大的维度挑的</p></div>
+      <div class="reclist" id="recCourses"></div>
+    </section>
+
+    <section style="padding-top:0">
+      <div class="sec-h" style="text-align:left"><h2 style="font-size:16px">下一步建议</h2></div>
+      <div class="nextchips">
+        <span class="nextchip">定期复测（学完再做一次）</span>
+        <span class="nextchip">和爸爸妈妈分享你的画像</span>
+        <span class="nextchip">去学一节推荐课程</span>
+      </div>
+      <div class="resbtns">
+        <button class="btn ghost" id="again">重新测评</button>
+        <a class="btn" id="toapp" href="learn.html">去学习推荐课程<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a>
+      </div>
+    </section>
+  </div>
+</div>
+
+<footer>
+  <div class="in">
+    <span>© 2026 小博的AI素养课</span>
+    <div class="r"><a href="home.html">首页</a><a href="learn.html">课程地图</a><a href="explore-hub.html">探索中心</a><a href="about.html">关于</a><a href="account.html">登录 / 我的</a></div>
+  </div>
+  <div class="disclose">AI 相处力小问卷 · 数据仅存本机浏览器，不会上传。</div>
+</footer>
+
+<script src="assets/mascot/apo-mascot.js"></script>
+<script src="assets/auth.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(window.Auth&&Auth.isIn()){var u=Auth.user();$('login').style.display='none';$('acctchip').style.display='inline-flex';$('acctName').textContent=(u&&u.length>10)?'我的':u;}
+  try{var hst=JSON.parse(localStorage.getItem('ai4k12_home')||'{}');var hxp=hst.xp||0;if(hxp>0){$('lv').textContent=Math.floor(hxp/50)+1;$('xpv').textContent=hxp+' XP';$('lvpill').style.display='inline-flex';}}catch(e){}
+  var hbtn=$('hbtn'),mobmenu=$('mobmenu');
+  if(hbtn&&mobmenu){hbtn.onclick=function(){mobmenu.classList.toggle('open');};}
+
+  // ---- 题库：每题挂 dim（维度）+ stake（心智桩）+ course（对应选题）+ 分学段措辞 ----
+  var BANK=[
+    {id:'U1',dim:'U',rev:true, stake:'🧲 不是魔法', course:'序2',
+      young:'AI 会魔法，没人知道它怎么做到的。',
+      mid:'AI 就像会魔法一样，没人说得清它怎么做到的。',
+      teen:'AI 像个黑箱，本质上没法解释它怎么运作。'},
+    {id:'U2',dim:'U',rev:false, stake:'🍎 学出来的', course:'探3',
+      young:'AI 是看了很多很多例子，才学会的。',
+      mid:'AI 是靠"看"过很多很多例子，才学会本领的。',
+      teen:'AI 的能力来自在大量数据上训练，而不是天生就会。'},
+    {id:'U3',dim:'U',rev:true, stake:'🎭 它在猜', course:'探7',
+      young:'AI 回答我的时候，是真的听懂了我。',
+      mid:'当 AI 回答我，它是真的"听懂"了我的意思。',
+      teen:'AI 理解语言的方式，和人类的"理解"是一回事。'},
+    {id:'U4',dim:'U',rev:false, stake:'🍎 垃圾进垃圾出', course:'探6',
+      young:'教 AI 的例子有问题，AI 也会学错。',
+      mid:'如果教 AI 的例子有问题，AI 学出来也会有问题。',
+      teen:'训练数据有偏差，模型的输出也会带上偏差。'},
+    {id:'J1',dim:'J',rev:true, stake:'⚖️ 会犯错', course:'探8',
+      young:'AI 说的话都对，可以放心信。',
+      mid:'AI 说的话基本都对，可以放心相信。',
+      teen:'AI 生成的内容基本可靠，可以直接采信。'},
+    {id:'J2',dim:'J',rev:false, stake:'🎭 幻觉', course:'探8',
+      young:'AI 也会说错话，还说得像真的一样。',
+      mid:'AI 也会犯错，有时会一本正经地说错话。',
+      teen:'AI 会"幻觉"——一本正经地生成与事实不符的内容。'},
+    {id:'J3',dim:'J',rev:false, stake:'🕵️ 假信息', course:'探9',
+      young:'AI 做出来的图和新闻，可能是假的。',
+      mid:'用 AI 做出来的图片或新闻，有可能是假的。',
+      teen:'AI 能生成以假乱真的图像和新闻，需要横向核查。'},
+    {id:'J4',dim:'J',rev:false, stake:'🍎 偏见', course:'探6',
+      young:'AI 只见过男医生，就会以为医生都是男的。',
+      mid:'如果 AI 只见过男医生的照片，它可能以为医生都是男的。',
+      teen:'训练样本不均衡，会让模型产生系统性偏见。'},
+    {id:'W1',dim:'W',rev:true, stake:'🧭 帮手不是主人', course:'探14',
+      young:'不会的作业，直接抄 AI 的答案就行。',
+      mid:'遇到不会的作业，直接抄 AI 的答案就行了。',
+      teen:'作业不会做时，直接采用 AI 给的答案就行。'},
+    {id:'W2',dim:'W',rev:false, stake:'🤝 会核实', course:'探8',
+      young:'用 AI 帮忙，我会自己再检查一下。',
+      mid:'用 AI 帮忙时，我会自己再检查一下它对不对。',
+      teen:'采用 AI 的结果前，我会独立核实它对不对。'},
+    {id:'W3',dim:'W',rev:false, stake:'🧠 认知负债', course:'思10',
+      young:'什么都靠 AI，脑子会越来越懒。',
+      mid:'什么都靠 AI，我的脑子可能会越来越懒。',
+      teen:'过度依赖 AI，会削弱我自己的思考能力。'},
+    {id:'W4',dim:'W',rev:false, stake:'🧭 用得好看用的人', course:'探14',
+      young:'AI 是工具，用得好不好要看用的人。',
+      mid:'AI 只是一个工具，用得好不好要看用它的人。',
+      teen:'AI 是工具，价值取决于使用者怎么驾驭它。'}
+  ];
+
+  // ---- 分学段：启蒙题量更少、用词更具象；其余全题 ----
+  var STAGES={
+    qm:{name:'启蒙',age:'6–9 岁',tier:'young',items:['U1','U2','U4','J2','J4','W4']},
+    ts:{name:'探索',age:'9–12 岁',tier:'mid', items:'all'},
+    jj:{name:'进阶',age:'12–15 岁',tier:'teen',items:'all'},
+    sb:{name:'思辨',age:'15–18 岁',tier:'teen',items:'all'}
+  };
+  var DIM={U:{name:'懂原理',color:'var(--dim-u)'},J:{name:'会判断',color:'var(--dim-j)'},W:{name:'善使用',color:'var(--dim-w)'}};
+  var DIM_ICON={U:'i-eye',J:'i-scale',W:'i-hand'};
+  var DIM_DESC={U:'知道 AI 不是魔法，是从例子里学规律。',J:'知道 AI 会犯错、会有偏见，不盲信。',W:'会用 AI 帮忙，也不过度依赖它。'};
+  var OPTS=[{ic:'i-check',s:'同意',v:2},{ic:'i-question',s:'说不好',v:1},{ic:'i-x',s:'不同意',v:0}];
+  var ADVICE={
+    U:{low:'多玩玩"训练一个小 AI"，你会发现它的本事是喂例子喂出来的，不是魔法。',
+       mid:'你已经知道 AI 从例子学。再看看它怎么"猜"下一个词，会更透。',
+       high:'你很懂 AI 的原理啦——试着讲给同学听，你会更清楚。'},
+    J:{low:'记住：AI 会一本正经地胡说。重要的事，别只信它一处。',
+       mid:'你开始会怀疑 AI 了。学学"横向核查"，当个查真假的小侦探。',
+       high:'你的判断力很强——AI 造的假图假新闻，你能看穿。'},
+    W:{low:'AI 是帮手不是主人。用它之前先自己想想，别直接抄。',
+       mid:'你会用也会检查 AI，很棒。小心别什么都依赖它哦。',
+       high:'你能驾驭 AI 又不被它带着走——这正是最难得的。'}
+  };
+
+  // ---- 真实存在的课程文件（与 learn.html 的 LINK/节点标题一致，只搬运不发明）----
+  var REC={
+    U:[{id:'探2',h:'lesson-pixels-v2.html'},{id:'探3',h:'lesson-classifier-v2.html'},{id:'探4',h:'lesson-loop-v2.html'},{id:'探5',h:'lesson-accuracy-v2.html'},{id:'探7',h:'lesson-nextword-v2.html'},{id:'探10',h:'lesson-generate-v2.html'}],
+    J:[{id:'探6',h:'lesson-bias-v2.html'},{id:'探8',h:'lesson-hallucination-v2.html'},{id:'探9',h:'lesson-fakeinfo-v2.html'},{id:'探11',h:'lesson-data-footprint-v2.html'},{id:'探12',h:'lesson-capability-v2.html'},{id:'探13',h:'lesson-recommend-v2.html'}],
+    W:[{id:'探14',h:'lesson-ai-helper-v2.html'}]
+  };
+  var REC_TTL={
+    '探2':'AI 会看：从像素到认出','探3':'训练一个分类器','探4':'训练=猜→对答案→调整','探5':'看准确率：新图对不对',
+    '探6':'AI 会偏心（垃圾进垃圾出）','探7':'AI 会说：它在猜词','探8':'它在猜，会一本正经胡说','探9':'识别 AI 假信息（小侦探）',
+    '探10':'AI 会画：给提示它生成','探11':'我的数据去哪了','探12':'AI 能做什么、不能做什么','探13':'推荐怎么猜你喜欢','探14':'AI 是帮手不是主人'
+  };
+
+  // ---- 状态（支持 ?stage= 与 ?mode= 带参进入）----
+  var params=new URLSearchParams(location.search);
+  var stage=STAGES[params.get('stage')]?params.get('stage'):'ts';
+  var mode=(params.get('mode')==='post')?'post':'pre';
+  var answers={};
+  var qIdx=0,curItems=[];
+  var SEC_PER_Q=15;
+
+  function show(id){['s-intro','s-quiz','s-result'].forEach(function(x){$(x).classList.toggle('on',x===id);});window.scrollTo(0,0);}
+
+  function iconSvg(dimKey,cls){return '<svg class="ico'+(cls?(' '+cls):'')+'" viewBox="0 0 24 24" style="width:16px;height:16px"><use href="#'+DIM_ICON[dimKey]+'"/></svg>';}
+
+  // 3 大能力预览（复用真实维度名 + 说明，不新造维度）
+  (function buildAbilList(){
+    var box=$('abilList');
+    ['U','J','W'].forEach(function(k){
+      var d=DIM[k];var c=document.createElement('div');c.className='abilc';
+      c.innerHTML='<div class="ic" style="background:'+d.color+'">'+iconSvg(k)+'</div><b style="color:'+d.color+'">'+d.name+'</b><p>'+DIM_DESC[k]+'</p>';
+      box.appendChild(c);
+    });
+  })();
+
+  function activeItems(){
+    var cfg=STAGES[stage];
+    if(cfg.items==='all')return BANK.slice();
+    return cfg.items.map(function(id){return BANK.filter(function(b){return b.id===id;})[0];});
+  }
+  function textOf(it){return it[STAGES[stage].tier]||it.mid;}
+
+  function updateIntroMeta(){
+    var n=activeItems().length;
+    var min=Math.max(1,Math.round(n*SEC_PER_Q/60));
+    $('metaTime').textContent='约 '+min+' 分钟';
+    $('metaAge').textContent=STAGES[stage].age;
+    $('start').innerHTML='开始测评（约 '+min+' 分钟）<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>';
+  }
+
+  // 学段选择器
+  var sgBox=$('stages');
+  Object.keys(STAGES).forEach(function(k){
+    var s=STAGES[k];var d=document.createElement('div');d.className='stg'+(k===stage?' sel':'');d.dataset.stage=k;
+    d.innerHTML='<b>'+s.name+'</b><small>'+s.age+'</small>';
+    d.onclick=function(){stage=k;document.querySelectorAll('.stg').forEach(function(x){x.classList.remove('sel');});d.classList.add('sel');updateIntroMeta();};
+    sgBox.appendChild(d);
+  });
+  // 模式选择
+  document.querySelectorAll('.mode').forEach(function(m){
+    if(m.dataset.mode===mode){document.querySelectorAll('.mode').forEach(function(x){x.classList.remove('sel');});m.classList.add('sel');}
+    m.onclick=function(){document.querySelectorAll('.mode').forEach(function(x){x.classList.remove('sel');});m.classList.add('sel');mode=m.dataset.mode;};
+  });
+  updateIntroMeta();
+
+  // ---- 答题卡片（每次只渲染当前一题，配三栏进度组件）----
+  function optionsHTML(it){
+    var letters=['A','B','C'];
+    return OPTS.map(function(o,i){
+      var sel=answers[it.id]===o.v?' sel':'';
+      return '<div class="opt2'+sel+'" data-q="'+it.id+'" data-v="'+o.v+'"><span class="lt">'+letters[i]+'</span><span class="e"><svg class="ico" viewBox="0 0 24 24"><use href="#'+o.ic+'"/></svg></span><b>'+o.s+'</b></div>';
+    }).join('');
+  }
+  function buildQuiz(){
+    answers={};qIdx=0;curItems=activeItems();
+    renderQuestion();
+  }
+  function renderQuestion(){
+    var it=curItems[qIdx];var d=DIM[it.dim];var box=$('qlist');
+    box.innerHTML='<div class="q"><span class="dimtag" style="background:'+d.color+'">'+d.name+'</span>'+
+      '<div class="txt">'+textOf(it)+'</div><div class="opts2 noselect">'+optionsHTML(it)+'</div></div>';
+    box.querySelectorAll('.opt2').forEach(function(o){
+      o.onclick=function(){
+        answers[o.dataset.q]=parseInt(o.dataset.v,10);
+        box.querySelectorAll('.opt2').forEach(function(x){x.classList.remove('sel');});
+        o.classList.add('sel');
+        updateWidgets();
+      };
+    });
+    $('qPrev').disabled=qIdx===0;
+    var last=qIdx===curItems.length-1;
+    $('qNext').innerHTML=(last?'看看我的结果':'下一题')+'<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg>';
+    updateWidgets();
+  }
+  function updateWidgets(){
+    var tot=curItems.length,n=Object.keys(answers).length;
+    $('pbar').style.width=(n/tot*100)+'%';
+    $('pcnt').textContent='第 '+(qIdx+1)+' / '+tot+' 题';
+    var last=qIdx===curItems.length-1;
+    $('qNext').disabled=last&&n<tot;
+    // 圆环
+    var r=40,circ=2*Math.PI*r;
+    $('ringFg').style.strokeDasharray=circ;
+    $('ringFg').style.strokeDashoffset=circ*(1-n/tot);
+    $('ringNum').textContent=n+'/'+tot;
+    var remain=tot-n;
+    $('ringRem').textContent=remain>0?('还剩 '+remain+' 题'):'都答好啦！';
+    $('ringTime').textContent=remain>0?('预计还需约 '+Math.max(1,Math.round(remain*SEC_PER_Q/60))+' 分钟'):'马上看结果吧～';
+    // 维度小圆点进度（基于题库真实 dim 字段，非虚构）
+    var totd={U:0,J:0,W:0},doned={U:0,J:0,W:0};
+    curItems.forEach(function(it2){totd[it2.dim]++;if(answers[it2.id]!==undefined)doned[it2.dim]++;});
+    var html='';
+    ['U','J','W'].forEach(function(k){
+      var dots='';for(var i=0;i<totd[k];i++){dots+='<i class="'+(i<doned[k]?'on':'')+'"></i>';}
+      html+='<div class="dimprog" style="color:'+DIM[k].color+'"><span>'+DIM[k].name+'</span><span class="dots">'+dots+'</span></div>';
+    });
+    $('dimProgList').innerHTML=html;
+  }
+  $('qPrev').onclick=function(){if(qIdx>0){qIdx--;renderQuestion();window.scrollTo(0,0);}};
+  $('qNext').onclick=function(){
+    var last=qIdx===curItems.length-1;
+    if(last){
+      if(Object.keys(answers).length<curItems.length)return;
+      var p=score();var rec=save(p);renderResult(p,rec);show('s-result');
+    }else{
+      qIdx++;renderQuestion();window.scrollTo(0,0);
+    }
+  };
+
+  // scoring: 对齐答案=2；反向题取反。（原有逻辑，未改动）
+  function score(){
+    var items=activeItems();
+    var sum={U:0,J:0,W:0},cnt={U:0,J:0,W:0};
+    items.forEach(function(it){
+      var v=answers[it.id];var pts=it.rev?(2-v):v;
+      sum[it.dim]+=pts;cnt[it.dim]++;
+    });
+    var pct={};['U','J','W'].forEach(function(k){pct[k]=cnt[k]?Math.round(sum[k]/(cnt[k]*2)*100):0;});
+    pct.overall=Math.round((pct.U+pct.J+pct.W)/3);
+    return pct;
+  }
+  function band(v){return v<45?'low':(v<72?'mid':'high');}
+  function reading(o){
+    if(o<45)return['还把 AI 当成"魔法"或有点怕它','#c67f12'];
+    if(o<72)return['已经开始理性看待 AI 啦','var(--brand)'];
+    return['你已经很会和 AI 相处了！','var(--green)'];
+  }
+
+  // ---- 雷达图（纯 SVG，三维，逻辑未改动）----
+  function drawRadar(pct){
+    var cx=120,cy=108,R=78;
+    var axes=[{k:'U',lab:'懂原理',a:-90,c:'var(--dim-u)'},{k:'J',lab:'会判断',a:30,c:'var(--dim-j)'},{k:'W',lab:'善使用',a:150,c:'var(--dim-w)'}];
+    function pt(a,r){var rad=a*Math.PI/180;return [cx+r*Math.cos(rad),cy+r*Math.sin(rad)];}
+    var svg='';
+    [0.25,0.5,0.75,1].forEach(function(f){
+      var p=axes.map(function(ax){var xy=pt(ax.a,R*f);return xy[0].toFixed(1)+','+xy[1].toFixed(1);}).join(' ');
+      svg+='<polygon class="grid" points="'+p+'"/>';
+    });
+    axes.forEach(function(ax){
+      var xy=pt(ax.a,R);svg+='<line class="axis" x1="'+cx+'" y1="'+cy+'" x2="'+xy[0].toFixed(1)+'" y2="'+xy[1].toFixed(1)+'"/>';
+      var lp=pt(ax.a,R+20);var anchor=Math.abs(ax.a+90)<1?'middle':(ax.a===30?'start':'end');
+      svg+='<text class="lbl" x="'+lp[0].toFixed(1)+'" y="'+(lp[1]+3).toFixed(1)+'" text-anchor="'+anchor+'">'+ax.lab+'</text>';
+      svg+='<text class="val" x="'+lp[0].toFixed(1)+'" y="'+(lp[1]+15).toFixed(1)+'" text-anchor="'+anchor+'" fill="'+ax.c+'">'+pct[ax.k]+'%</text>';
+    });
+    svg+='<polygon class="poly" id="rpoly" points="'+axes.map(function(){return cx+','+cy;}).join(' ')+'"/>';
+    axes.forEach(function(ax){var xy=pt(ax.a,R*pct[ax.k]/100);svg+='<circle class="dot" r="3" cx="'+xy[0].toFixed(1)+'" cy="'+xy[1].toFixed(1)+'"/>';});
+    $('radar').innerHTML=svg;
+    var target=axes.map(function(ax){var xy=pt(ax.a,R*pct[ax.k]/100);return xy[0].toFixed(1)+','+xy[1].toFixed(1);}).join(' ');
+    var poly=$('rpoly');
+    if(reduce){poly.setAttribute('points',target);return;}
+    var t0=null,dur=650;
+    function frame(ts){
+      if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/dur);var e=1-Math.pow(1-k,3);
+      var pts=axes.map(function(ax){var xy=pt(ax.a,R*pct[ax.k]/100*e);return xy[0].toFixed(1)+','+xy[1].toFixed(1);}).join(' ');
+      poly.setAttribute('points',pts);
+      if(k<1)requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function save(pct){
+    var nick=($('nick').value||'匿名').trim();
+    var key='ai4k12_survey_'+nick;
+    var rec={};try{rec=JSON.parse(localStorage.getItem(key)||'{}');}catch(e){}
+    rec[mode]={pct:pct,answers:answers,stage:stage,t:new Date().toISOString()};
+    try{localStorage.setItem(key,JSON.stringify(rec));}catch(e){}
+    return rec;
+  }
+
+  function renderResult(pct,rec){
+    $('rNum').textContent=pct.overall;
+    var r=reading(pct.overall);$('rRead').textContent=r[0];$('rRead').style.color=r[1];
+    drawRadar(pct);
+    var map={U:['dU','bU'],J:['dJ','bJ'],W:['dW','bW']};
+    ['U','J','W'].forEach(function(k){
+      $(map[k][0]).textContent=pct[k]+'%';
+      setTimeout(function(kk){return function(){$(map[kk][1]).style.width=pct[kk]+'%';};}(k),60);
+    });
+
+    // 最高分/最低分维度——用真实分数排序，不臆造名次
+    var order=['U','J','W'].slice().sort(function(a,b){return pct[a]-pct[b];});
+    var minDim=order[0],maxDim=order[2];
+    $('personaDesc').textContent='你的 3 项能力中，「'+DIM[maxDim].name+'」相对最突出，「'+DIM[minDim].name+'」还有成长空间。';
+    $('advList').innerHTML='<li>'+iconSvg(maxDim)+'<span>'+ADVICE[maxDim][band(pct[maxDim])]+'</span></li>';
+    $('growList').innerHTML='<li>'+iconSvg(minDim)+'<span>'+ADVICE[minDim][band(pct[minDim])]+'</span></li>';
+
+    // 推荐课程：按最低分维度，从真实存在的课程文件里选（与 learn.html 一致）
+    var recs=(REC[minDim]||[]).slice(0,3);
+    var rc=$('recCourses');
+    if(recs.length){
+      rc.innerHTML=recs.map(function(rr){
+        return '<a class="reccard" href="'+rr.h+'"><span class="tag" style="background:'+DIM[minDim].color+'">'+DIM[minDim].name+'</span><b>'+REC_TTL[rr.id]+'</b></a>';
+      }).join('');
+      $('toapp').href=recs[0].h;
+    }else{
+      rc.innerHTML='';
+      $('toapp').href='learn.html';
+    }
+
+    if(rec.pre&&rec.post){
+      var d=rec.post.pct.overall-rec.pre.pct.overall;
+      var cls=d>0?'up':(d<0?'down':'');
+      $('rDelta').style.display='block';
+      $('rDelta').innerHTML='学习前 <b>'+rec.pre.pct.overall+'</b> → 学习后 <b>'+rec.post.pct.overall+'</b>　<span class="delta '+cls+'">'+(d>0?'+':'')+d+' 分</span>'+(d>0?'　进步啦！':'');
+    }else{$('rDelta').style.display='none';}
+  }
+
+  $('start').onclick=function(){buildQuiz();show('s-quiz');};
+  $('back1').onclick=function(){show('s-intro');};
+  $('backlink').onclick=function(){show('s-intro');};
+  $('again').onclick=function(){answers={};$('nick').value='';show('s-intro');};
+})();
+</script>
+</body>
+</html>

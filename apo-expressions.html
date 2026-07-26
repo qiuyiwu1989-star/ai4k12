@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小博 · 表情与动画系统</title>
+<style>
+  :root{
+    --font:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --cream:#f3ece1;--cream-2:#ece2d4;--paper:#fffdf9;--line:#e3d9c9;
+    --ink:#2a2018;--ink-2:#5b4f45;--ink-dim:#9a8d7e;
+    --brand:#ef6f3c;--brand-d:#d8552a;--forest:#25533f;
+    --correct:#5f9e3f;--gentle:#c98a3a;--butter:#efce7b;--blueberry:#52a5ce;
+    --r-lg:16px;--r-md:12px;--r-pill:999px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--cream);-webkit-font-smoothing:antialiased;line-height:1.62}
+  a{color:var(--brand-d)}
+  code{background:#ece2d0;color:var(--forest);padding:1px 6px;border-radius:5px;font-size:.85em}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+  .hero{background:var(--forest);color:#eef3ee;padding:50px 0 44px}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#a9c8b3}
+  .hero h1{font-size:clamp(25px,5vw,38px);margin:12px 0 8px;color:#fff}
+  .hero p{color:#cadccd;max-width:640px;margin:0;font-size:15px}
+  section{padding:44px 0;border-bottom:1px solid var(--line)}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--brand-d);text-transform:uppercase}
+  h2{font-size:23px;margin:8px 0 6px;color:var(--forest)}
+  .sub{color:var(--ink-2);max-width:760px;margin:0 0 22px;font-size:14.5px}
+
+  /* head */
+  .head{width:100%;height:auto;display:block}
+  .face-screen{fill:#080505}
+  .stroke{fill:none;stroke:#f7f5f1;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+  .fill{fill:#f7f5f1}
+  .eyes{transform-box:fill-box;transform-origin:center;animation:blink 5.4s infinite}
+  @keyframes blink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.12)}}
+  .reduce .eyes,.no-anim .eyes{animation:none}
+
+  /* grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px;text-align:center}
+  .card .hbox{width:96px;height:96px;margin:0 auto}
+  .card b{display:block;margin-top:8px;font-size:13.5px}
+  .card small{color:var(--ink-dim);font-size:11px;display:block;margin-top:2px}
+
+  /* interactive */
+  .stage{display:grid;grid-template-columns:220px 1fr;gap:24px;align-items:start}
+  .stage .big{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:20px}
+  .stage .big .hbox{width:180px;height:180px;margin:0 auto}
+  .ctrls{display:flex;flex-wrap:wrap;gap:8px}
+  .ctrls button{cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;padding:8px 13px;border-radius:var(--r-pill);border:1.5px solid var(--line);background:var(--paper);color:var(--ink-2)}
+  .ctrls button.on,.ctrls button:hover{border-color:var(--brand);color:var(--brand-d)}
+  .toggles{margin-top:14px;display:flex;gap:8px}
+  .toggles button{background:var(--forest);color:#fff;border:none;box-shadow:0 4px 0 #163828}
+  .toggles button.on{background:var(--brand);box-shadow:0 4px 0 var(--brand-d)}
+  .bubble{margin-top:14px;background:var(--cream);border:1px solid var(--line);border-radius:14px;border-top-left-radius:4px;padding:11px 14px;font-size:14px;max-width:360px;min-height:20px}
+
+  /* head bounce + sparks */
+  .hbox.celebrate .headroot{animation:bounce .7s var(--ease,ease)}
+  @keyframes bounce{0%,100%{transform:translateY(0)}30%{transform:translateY(-10px)}55%{transform:translateY(0)}72%{transform:translateY(-4px)}}
+  .spark{opacity:1}
+  .hbox.celebrate .spark{animation:sparkpop .7s ease}
+  @keyframes sparkpop{0%{opacity:0;transform:scale(.4)}40%{opacity:1;transform:scale(1)}100%{opacity:0}}
+  .talkm{transform-box:fill-box;transform-origin:center}
+  .talking .talkm{animation:talk .26s infinite alternate}
+  @keyframes talk{from{transform:scaleY(1)}to{transform:scaleY(.45) translateY(1.5px)}}
+  .think{opacity:.45}
+  .thinking .think{animation:thinkdot 1.2s infinite}
+  .thinking .think.d2{animation-delay:.2s}.thinking .think.d3{animation-delay:.4s}
+  @keyframes thinkdot{0%,60%,100%{opacity:.15}30%{opacity:1}}
+
+  table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13.5px;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--cream-2);font-size:12px;color:var(--ink-2)}
+  tr:last-child td{border-bottom:none}
+  .tablewrap{overflow-x:auto}
+  .redline{background:#fbeede;border:1px solid #e8cca2;border-radius:var(--r-md);padding:13px 16px;font-size:13.5px;margin:10px 0}
+  .redline b{color:var(--brand-d)}
+  footer{padding:34px 0 48px;text-align:center;color:var(--ink-dim);font-size:13px}
+  @media(max-width:640px){.stage{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <span class="eyebrow">Mascot · Expression System</span>
+  <h1>小博 · 表情与动画系统</h1>
+  <p>把「屏幕脸」变成一套会讲解、会思考、会鼓励的表情语言。白线画在黑屏上，每个表情绑定产品里的一个真实时刻。</p>
+</div></header>
+
+<!-- GALLERY -->
+<section><div class="wrap">
+  <div class="kicker">Expressions</div><h2>表情库（12 个，绑定产品时刻）</h2>
+  <p class="sub">刻意只做温暖/好奇/批判系，<b>不做愤怒·害怕·悲伤</b>——小博是安全、鼓励的向导。悬停自动眨眼。</p>
+  <div class="grid" id="gallery"></div>
+</div></section>
+
+<!-- INTERACTIVE -->
+<section><div class="wrap">
+  <div class="kicker">Playground</div><h2>动画演示（点一点）</h2>
+  <div class="stage">
+    <div class="big">
+      <div class="hbox" id="stageHead"></div>
+    </div>
+    <div>
+      <div class="ctrls" id="ctrls"></div>
+      <div class="toggles">
+        <button id="tTalk">说话动画</button>
+        <button id="tThink">思考中…</button>
+        <button id="tCele">庆祝一下</button>
+      </div>
+      <div class="bubble" id="bubble">选一个表情，或点"说话/思考/庆祝"看动画。</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ANIMATION SPEC -->
+<section><div class="wrap">
+  <div class="kicker">Animation</div><h2>动画系统</h2>
+  <div class="tablewrap"><table>
+    <tr><th>动作</th><th>怎么动</th><th>时机</th></tr>
+    <tr><td><b>眨眼 Blink</b></td><td>眼睛 scaleY 1→.12→1，约 120ms</td><td>常态每 5–6 秒一次（待机默认开）</td></tr>
+    <tr><td><b>说话 Talk</b></td><td>嘴巴 scaleY 脉动，跟打字机同步</td><td>小博气泡逐字出现时</td></tr>
+    <tr><td><b>思考 Thinking</b></td><td>眼睛上瞟 + 右侧三点依次亮</td><td><b>LLM 生成回复时（关键：掩盖延迟）</b></td></tr>
+    <tr><td><b>庆祝 Celebrate</b></td><td>整头弹跳 + 顶部星点迸出</td><td>答对 / 通关 / 领徽章</td></tr>
+    <tr><td><b>切换 Transition</b></td><td>表情组 150ms 淡入淡出</td><td>状态变化时</td></tr>
+  </table></div>
+  <div class="redline"><b>无障碍：</b>开启"减少动效"时，全部关闭眨眼/说话/弹跳，只显示静态目标表情；思考态显示静态"…"。</div>
+</div></section>
+
+<!-- MAPPING -->
+<section><div class="wrap">
+  <div class="kicker">Mapping</div><h2>产品时刻 → 表情</h2>
+  <div class="tablewrap"><table>
+    <tr><th>时刻</th><th>表情</th><th>叠加动画</th></tr>
+    <tr><td>开场问候</td><td>开心 Pleased</td><td>眨眼</td></tr>
+    <tr><td>讲解中（默认）</td><td>微笑 Default</td><td>说话</td></tr>
+    <tr><td>AI 生成回复中</td><td>思考 Thinking</td><td>上瞟 + 三点</td></tr>
+    <tr><td>引出新知/提问</td><td>好奇 Curious</td><td>眨眼</td></tr>
+    <tr><td>给提示</td><td>有想法 Idea</td><td>星点闪</td></tr>
+    <tr><td>教"别全信 AI"</td><td>批判 Sceptical</td><td>—</td></tr>
+    <tr><td>答对了</td><td>超开心 Joyful / 庆祝</td><td>弹跳 + 星点</td></tr>
+    <tr><td>答错了</td><td><b>温柔鼓励 Encouraging</b>（不用难过/生气）</td><td>眨眼</td></tr>
+    <tr><td>孩子操作时</td><td>专注听 Listening</td><td>眨眼</td></tr>
+    <tr><td>长时间静置</td><td>眯眼 Sleepy</td><td>慢眨</td></tr>
+  </table></div>
+  <p class="sub" style="margin-top:14px">工程上：表情由 <code>eyes + mouth + extra</code> 三段可换 SVG 组成，一个 <code>setFace(key)</code> 即可切换；动画用 CSS class（<code>.talking / .thinking / .celebrate</code>）叠加。与后端 <code>/api/apo</code> 联动：请求发出→思考态，回复到达→说话态，判定对/错→庆祝/鼓励态。</p>
+</div></section>
+
+<footer>
+  小博表情与动画系统 · 屏幕脸白线语言　·　<a href="https://ai4k12.yongle.school/design-system.html">设计系统</a> · <a href="https://ai4k12.yongle.school/overview.html">作战室</a>
+</footer>
+
+<script>
+(function(){
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // ---- 面部零件（屏幕坐标，白线）----
+  var EYES={
+    happy:'<path class="stroke" d="M39,53 Q45,45 51,53"/><path class="stroke" d="M69,53 Q75,45 81,53"/>',
+    dot:'<circle class="fill" cx="45" cy="50" r="5.4"/><circle class="fill" cx="75" cy="50" r="5.4"/>',
+    ring:'<circle class="stroke" cx="45" cy="50" r="6"/><circle class="stroke" cx="75" cy="50" r="6"/>',
+    closed:'<path class="stroke" d="M40,51 Q45,55 50,51"/><path class="stroke" d="M70,51 Q75,55 80,51"/>',
+    lookup:'<circle class="fill" cx="45" cy="46" r="5.2"/><circle class="fill" cx="75" cy="46" r="5.2"/>',
+    sceptic:'<path class="stroke" d="M39,48 Q45,44 51,49"/><circle class="fill" cx="75" cy="50" r="5.4"/>',
+    wink:'<path class="stroke" d="M40,51 Q45,55 50,51"/><path class="stroke" d="M69,53 Q75,45 81,53"/>'
+  };
+  var MOUTH={
+    smile:'<path class="stroke talkm" d="M50,64 Q60,73 70,64"/>',
+    small:'<path class="stroke talkm" d="M53,66 Q60,71 67,66"/>',
+    big:'<path class="stroke talkm" d="M47,62 Q60,79 73,62"/>',
+    o:'<ellipse class="stroke talkm" cx="60" cy="67" rx="5.4" ry="6.4"/>',
+    smart:'<path class="stroke talkm" d="M50,66 Q55,62 60,66 Q65,70 70,66"/>',
+    line:'<path class="stroke talkm" d="M52,67 L68,67"/>'
+  };
+  var IDEA='<path class="stroke spark" d="M60,10 L60,4"/><path class="stroke spark" d="M46,14 L42,9"/><path class="stroke spark" d="M74,14 L78,9"/>';
+  var CELE='<circle class="fill spark" cx="34" cy="16" r="2.4"/><circle class="fill spark" cx="60" cy="8" r="2.6"/><circle class="fill spark" cx="86" cy="16" r="2.4"/><path class="stroke spark" d="M20,26 L16,22"/><path class="stroke spark" d="M100,26 L104,22"/>';
+  var THINK='<circle class="fill think d1" cx="104" cy="40" r="3"/><circle class="fill think d2" cx="104" cy="52" r="3"/><circle class="fill think d3" cx="104" cy="64" r="3"/>';
+
+  function head(faceInner,extra){
+    return '<svg class="head" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">'+
+      '<g class="headroot">'+
+      '<rect x="10" y="10" width="100" height="100" rx="30" fill="#E1361C"/>'+
+      '<rect class="face-screen" x="24" y="26" width="72" height="60" rx="24"/>'+
+      '<g class="face"><g class="eyes">'+faceInner.eyes+'</g>'+faceInner.mouth+'</g>'+
+      (extra||'')+
+      '</g></svg>';
+  }
+  // ---- 表情定义 ----
+  var EXPR=[
+    {k:'default',cn:'微笑',en:'Default',eyes:'happy',mouth:'smile',when:'讲解中'},
+    {k:'pleased',cn:'开心',en:'Pleased',eyes:'happy',mouth:'small',when:'开场问候'},
+    {k:'joyful',cn:'超开心',en:'Joyful',eyes:'happy',mouth:'big',when:'答对了'},
+    {k:'celebrating',cn:'庆祝',en:'Celebrating',eyes:'happy',mouth:'big',extra:CELE,when:'通关/领徽章'},
+    {k:'curious',cn:'好奇',en:'Curious',eyes:'ring',mouth:'o',when:'引出新知'},
+    {k:'idea',cn:'有想法',en:'Bright idea',eyes:'happy',mouth:'smile',extra:IDEA,when:'给提示'},
+    {k:'thinking',cn:'思考中',en:'Thinking',eyes:'lookup',mouth:'small',extra:THINK,when:'AI 生成中'},
+    {k:'listening',cn:'专注听',en:'Listening',eyes:'dot',mouth:'small',when:'孩子操作时'},
+    {k:'sceptical',cn:'批判',en:'Sceptical',eyes:'sceptic',mouth:'smart',when:'教"别全信"'},
+    {k:'encouraging',cn:'温柔鼓励',en:'Encouraging',eyes:'closed',mouth:'small',when:'答错了'},
+    {k:'wink',cn:'眨眼卖萌',en:'Wink',eyes:'wink',mouth:'smile',when:'俏皮时'},
+    {k:'sleepy',cn:'眯眼待机',en:'Sleepy',eyes:'closed',mouth:'line',when:'长时间静置'}
+  ];
+  function faceOf(e){return {eyes:EYES[e.eyes],mouth:MOUTH[e.mouth]};}
+
+  // gallery
+  var g=document.getElementById('gallery');
+  EXPR.forEach(function(e){
+    var d=document.createElement('div');d.className='card';
+    d.innerHTML='<div class="hbox'+(reduce?' reduce':'')+'">'+head(faceOf(e),e.extra||'')+'</div><b>'+e.cn+'</b><small>'+e.en+' · '+e.when+'</small>';
+    g.appendChild(d);
+  });
+
+  // interactive
+  var stage=document.getElementById('stageHead');
+  var cur=EXPR[0];
+  function render(){
+    stage.innerHTML=head(faceOf(cur),cur.extra||'');
+    var box=stage.querySelector('.hbox')||stage;
+  }
+  function setFace(k){
+    cur=EXPR.filter(function(x){return x.k===k;})[0]||EXPR[0];
+    stage.innerHTML=head(faceOf(cur),cur.extra||'');
+    document.getElementById('bubble').textContent=cur.cn+' — 用于：'+cur.when;
+    syncToggles();
+  }
+  // controls
+  var c=document.getElementById('ctrls');
+  EXPR.forEach(function(e){
+    var b=document.createElement('button');b.textContent=e.cn;b.onclick=function(){setFace(e.k);
+      c.querySelectorAll('button').forEach(function(x){x.classList.remove('on');});b.classList.add('on');};
+    c.appendChild(b);
+  });
+  // toggles
+  var talk=false,think=false;
+  function syncToggles(){
+    var svg=stage.querySelector('.head');if(!svg)return;
+    svg.classList.toggle('talking',talk&&!reduce);
+    svg.classList.toggle('thinking',(think||cur.k==='thinking')&&!reduce);
+    if(reduce)svg.querySelector('.eyes')&&svg.querySelector('.eyes').classList.add('reduce');
+  }
+  document.getElementById('tTalk').onclick=function(){talk=!talk;this.classList.toggle('on',talk);syncToggles();};
+  document.getElementById('tThink').onclick=function(){think=!think;this.classList.toggle('on',think);
+    if(think)setFace('thinking');else setFace('default');this.classList.toggle('on',think);};
+  document.getElementById('tCele').onclick=function(){setFace('celebrating');
+    var box=stage.querySelector('.hbox')||stage.firstElementChild;var svg=stage.querySelector('.head');
+    // trigger celebrate on wrapper
+    stage.classList.remove('celebrate');void stage.offsetWidth;
+    var hb=stage;hb.classList.add('celebrate');
+    // add celebrate class to hbox for keyframe targeting
+    setCele();};
+  function setCele(){ // apply .celebrate to the svg's parent .hbox equivalent (stage acts as hbox)
+    var el=stage;el.classList.remove('celebrate');void el.offsetWidth;el.classList.add('celebrate');
+    setTimeout(function(){el.classList.remove('celebrate');},800);
+  }
+  // stage acts as .hbox for celebrate keyframes
+  stage.classList.add('hbox');
+  setFace('default');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产品白皮书 · 小博的AI素养课</title>
+<link rel="icon" type="image/png" href="assets/mascot/apo-logo-64.png">
+<style>
+  :root{
+    --font:"PingFang SC","MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --n-900:#241c2f;--n-700:#4f4859;--n-500:#87828f;--n-300:#d9d8df;--n-100:#f0eff4;--n-50:#fafaff;
+    --blue-50:#eef2fd;--blue-100:#dce3fb;--blue-600:#3b5bdb;--blue-700:#2846b0;--blue-800:#003d7f;
+    --orange:#ff5f1f;--purple:#7c53e6;--green:#2fa76a;--amber:#f5a623;
+    --brand:var(--blue-600);--brand-2:var(--blue-700);
+    --ink:var(--n-900);--ink-2:var(--n-700);--ink-dim:var(--n-500);
+    --bg:var(--n-50);--card:#fff;--subtle:var(--n-100);--line:var(--n-300);
+    --r-md:12px;--r-lg:16px;--r-xl:20px;--r-2xl:26px;--r-pill:999px;
+    --sh-sm:0 1px 2px rgba(36,28,47,.06),0 2px 10px rgba(36,28,47,.05);--sh-md:0 12px 30px -12px rgba(36,28,47,.22);
+    --ease-b:cubic-bezier(.34,1.56,.64,1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.75}
+  a{color:var(--brand-2);text-decoration:none}.ico{fill:currentColor}
+  .wrap{max-width:860px;margin:0 auto;padding:0 24px}
+  code{background:var(--subtle);color:var(--brand-2);padding:1px 6px;border-radius:6px;font-size:.85em}
+
+  .top{position:sticky;top:0;z-index:40;background:rgba(250,250,255,.86);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
+  .top .in{max-width:1120px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:8px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:16px}
+  .brand .lg{width:36px;height:36px;display:grid;place-items:center}.brand .lg img{width:100%;height:100%;object-fit:contain}
+  .top nav{display:flex;gap:2px}.top nav a{font-size:13.5px;font-weight:700;color:var(--ink-2);padding:8px 13px;border-radius:var(--r-pill)}
+  .top nav a:hover{color:var(--brand);background:var(--blue-50)}
+  .top .sp{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .login{font-weight:800;font-size:13.5px;color:var(--brand);background:var(--blue-50);border-radius:var(--r-pill);padding:9px 16px}
+  .acctchip{display:none;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-pill);padding:4px 12px 4px 4px;font-weight:800;font-size:13px;color:var(--ink-2)}
+  .acctchip .av{width:26px;height:26px;border-radius:50%;background:var(--subtle);display:grid;place-items:center;overflow:hidden}
+  .hbtn{display:none;border:none;background:var(--subtle);width:36px;height:36px;border-radius:11px;cursor:pointer;align-items:center;justify-content:center}
+  .hbtn .ico{width:18px;height:18px}
+  .mobmenu{display:none;background:var(--card);border-bottom:1px solid var(--line)}
+  .mobmenu.open{display:block}
+  .mobmenu .in{max-width:1120px;margin:0 auto;padding:8px 24px 16px;display:flex;flex-direction:column;gap:2px}
+  .mobmenu a{font-size:14.5px;font-weight:700;color:var(--ink-2);padding:11px 6px;border-radius:var(--r-md)}
+  .mobmenu a:hover{color:var(--brand);background:var(--blue-50)}
+
+  .hd{background:linear-gradient(180deg,#eff3fe,var(--bg));border-bottom:1px solid var(--line);text-align:center;padding:52px 0 40px}
+  .hd .eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--brand);text-transform:uppercase}
+  .hd h1{font-size:clamp(26px,4.5vw,38px);margin:12px 0 10px;letter-spacing:-.02em;font-weight:900}
+  .hd p{max-width:600px;margin:0 auto;font-size:15px;color:var(--ink-2)}
+  .hd .ver{margin-top:16px;font-size:12.5px;color:var(--ink-dim);font-weight:700}
+
+  .toc{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);padding:20px 24px;margin:-24px auto 0;max-width:812px;box-shadow:var(--sh-md);position:relative;z-index:2}
+  .toc h4{margin:0 0 12px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-dim)}
+  .toc ol{margin:0;padding-left:22px;columns:2;gap:24px;font-size:13.5px}
+  .toc li{margin:6px 0}
+  .toc a{color:var(--ink-2);font-weight:700}.toc a:hover{color:var(--brand)}
+
+  article{padding:46px 0}
+  h2{font-size:23px;margin:0 0 6px;letter-spacing:-.02em;font-weight:900;scroll-margin-top:70px}
+  h3{font-size:16.5px;margin:26px 0 8px;font-weight:800;color:var(--brand-2)}
+  p{margin:0 0 14px;font-size:14.5px;color:var(--ink-2)}
+  .lead{font-size:15.5px;color:var(--ink);font-weight:600}
+  ul,ol.plain{margin:0 0 16px;padding-left:22px;font-size:14.5px;color:var(--ink-2)}
+  ul li,ol.plain li{margin:6px 0}
+  strong{color:var(--ink)}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;margin:14px 0 20px}
+  th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--subtle);font-size:11.5px;color:var(--ink-2);font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+  tr:last-child td{border-bottom:none}
+  .tw{overflow-x:auto}
+
+  blockquote{background:var(--blue-50);border:1px solid var(--blue-100);border-left:4px solid var(--brand);border-radius:var(--r-md);padding:16px 20px;margin:0 0 20px;font-size:14.5px;color:var(--ink)}
+  hr{border:none;border-top:1px solid var(--line);margin:36px 0}
+
+  .credit{background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);padding:22px 24px;box-shadow:var(--sh-sm)}
+  .credit b{color:var(--brand-2)}
+
+  .related{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .related a{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:13px 15px;font-size:13px;font-weight:700;color:var(--ink-2);box-shadow:var(--sh-sm)}
+  .related a:hover{color:var(--brand);border-color:var(--brand)}
+  .related a small{display:block;font-weight:500;color:var(--ink-dim);margin-top:3px}
+
+  footer{background:var(--n-900);color:#c9c4d2;margin-top:12px}
+  footer .in{max-width:1120px;margin:0 auto;padding:24px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#9a94a8}
+  footer .in a{color:#c9c4d2}footer .in a:hover{color:#fff}
+  footer .in .r{margin-left:auto;display:flex;gap:14px}
+  @media(max-width:820px){.toc ol{columns:1}.related{grid-template-columns:1fr}.top nav{display:none}.hbtn{display:inline-flex}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="in">
+  <a class="brand" href="home.html"><span class="lg"><img src="assets/mascot/apo-logo.webp" alt="小博"></span>小博的AI素养课</a>
+  <nav><a href="learn.html">课程地图</a><a href="survey.html">AI 相处力测评</a><a href="explore-hub.html">探索中心</a><a href="about.html">关于</a></nav>
+  <div class="sp">
+    <a class="login" id="login" href="account.html">登录</a>
+    <a class="acctchip" id="acctchip" href="account.html"><span class="av"><span data-apo-face="happy" data-size="26"></span></span><span id="acctName">我的</span></a>
+    <button class="hbtn" id="hbtn" aria-label="菜单"><svg class="ico" viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button>
+  </div>
+</div></header>
+<div class="mobmenu" id="mobmenu"><div class="in">
+  <a href="home.html">首页</a><a href="learn.html">课程地图</a><a href="survey.html">AI 相处力测评</a><a href="explore-hub.html">探索中心</a><a href="about.html">关于</a><a href="project-plan.html">项目总纲</a><a href="account.html">登录 / 我的</a>
+</div></div>
+
+<div class="hd"><div class="wrap">
+  <div class="eyebrow">Whitepaper · 产品白皮书</div>
+  <h1>小博的AI素养课 · 产品白皮书</h1>
+  <p><strong>让每个中国孩子，都能玩着看懂 AI。</strong>小博的AI素养课是一门面向 6–18 岁孩子的公益 AI 素养在线课程，由浙江大学人工智能学院出品。</p>
+  <div class="ver">版本 v1.0 · 2026-07 · 中文正式版（附英文摘要）</div>
+</div></div>
+
+<div class="wrap">
+  <nav class="toc">
+    <h4>目录</h4>
+    <ol>
+      <li><a href="#s1">引言：为什么是现在</a></li>
+      <li><a href="#s2">定位与人群</a></li>
+      <li><a href="#s3">理论依据</a></li>
+      <li><a href="#s4">课程体系</a></li>
+      <li><a href="#s5">产品与技术</a></li>
+      <li><a href="#s6">公益与共建</a></li>
+      <li><a href="#s7">评估与展望</a></li>
+      <li><a href="#s8">致谢与引用</a></li>
+    </ol>
+  </nav>
+</div>
+
+<article class="wrap">
+
+<h2 id="s1">一、引言：为什么是现在</h2>
+<p>AI 正在成为这一代孩子成长环境的基本背景——就像上一代孩子成长在互联网里一样。但今天大多数"AI 教育"给孩子的东西，要么是"学编程、学 Python"，要么是零散的科普文章，很少有人系统地回答一个更根本的问题：</p>
+<blockquote>当孩子和 AI 相处一辈子，他们最需要具备的，到底是什么能力？</blockquote>
+<p>我们的答案不是"写代码"，而是三件事：<strong>懂它的原理、能判断它的话、会负责任地用它</strong>。这不是我们的独家发明——这是全球主要 AI 教育框架（AI4K12、MIT Day of AI、Stanford CRAFT 等）在过去数年里逐渐形成的共识：<strong>K-12 阶段的 AI 教育应当是素养教育，而非编程教育</strong>。</p>
+<p>小博的AI素养课把这个共识，做成了一套孩子真正愿意玩、玩得懂的中文课程。</p>
+
+<h2 id="s2">二、定位与人群</h2>
+<div class="tw"><table>
+  <tr><th>维度</th><th>定位</th></tr>
+  <tr><td>品类</td><td>公益 K-12 AI 素养在线课程（懂原理·会判断·善使用，非编程）</td></tr>
+  <tr><td>人群</td><td>6–18 岁孩子（学生）+ 家长 + 教师，三方共用一套内容</td></tr>
+  <tr><td>差异</td><td>原创可拨弄课程体系 · 小博 AI 导师陪伴 · 四学段螺旋进阶 · 全程可玩</td></tr>
+  <tr><td>出品</td><td>浙江大学人工智能学院</td></tr>
+  <tr><td>使命</td><td>让 AI 素养的普及，像识字一样自然</td></tr>
+  <tr><td>商业模式</td><td>完全公益免费，不设付费墙、不投广告</td></tr>
+</table></div>
+<p>我们刻意<strong>不与任何具体机构或产品做比较</strong>。国际优秀实践是我们研究和借鉴的对象，但对外表达始终是我们自己"做得好不好"，而不是"是否对标了谁"——这既是产品自信的体现，也是对借鉴对象的基本尊重（借鉴处均在课程内明确注明出处，见第八章）。</p>
+
+<h2 id="s3">三、理论依据</h2>
+<h3>3.1 国际共识：素养优先，非编程</h3>
+<p>我们对全球主要 K-12 AI 教育框架做过一轮系统性调研（覆盖 AI4K12、MIT Day of AI/RAISE、Stanford CRAFT、Google DeepMind×Raspberry Pi 的 Experience AI、Common Sense Education、Code.org、UNESCO 学生 AI 能力框架、以及中国信息科技/信息技术课标），核心发现：</p>
+<ul>
+  <li><strong>AI4K12"五大理念"</strong>（感知 / 表示与推理 / 学习 / 自然交互 / 社会影响）是国际上最广泛采纳的骨架框架，其"年级段进阶图"证明了同一概念可以随年龄从"演示识别"逐级深化到"真实数据训练评估"——这正是我们"四学段螺旋"设计的理论基础。</li>
+  <li><strong>训练/学习</strong>与<strong>数据偏见</strong>是各国框架中从最低龄就开始、持续深化的两条主线；<strong>生成式 AI 新议题</strong>（幻觉、深伪、假信息、认知负债、环境成本）则集中出现在 8 岁以上，主体在 11–18 岁——这决定了我们内容矩阵里"新议题"的年龄分布。</li>
+  <li><strong>国际专家德尔菲调查</strong>（Ng 2021 等）显示，多数 AI 教育专家反对让 K-12 学生"写自己的 AI"，支持以素养（知道、判断、伦理）为核心——这与我们"非编程"的定位一致。</li>
+</ul>
+
+<h3>3.2 国内空白判断</h3>
+<p>对照中国现行课标：义务教育信息科技课标（2022）将 AI 作为独立模块"人工智能与智慧社会"，<strong>仅设置在初中第四学段（7–9 年级）</strong>；小学阶段只有"生活体验"层面的应用体验，无独立 AI 内容；高中信息技术课标的"人工智能初步"模块偏"技术初步与动手搭建"。</p>
+<blockquote>结论：启蒙（6–9岁）与探索（9–12岁）两个学段的 AI 素养教育，在国内现行课标中基本空白；生成式 AI 时代的新议题（幻觉、深伪、假信息核查、认知负债、环境成本、版权、AI 与工作）在国内三版课标中几乎全部空白。这正是小博的AI素养课选择切入、也最有公益价值的地方。</blockquote>
+
+<h3>3.3 认知发展依据</h3>
+<p>四学段划分参考皮亚杰认知发展阶段理论，结合各阶段动机点、注意力时长与数学准备度设计内容形态：</p>
+<div class="tw"><table>
+  <tr><th>学段</th><th>年龄</th><th>认知特征</th><th>内容形态</th></tr>
+  <tr><td>启蒙</td><td>6–9</td><td>具体运算前期，需"看得见摸得着"</td><td>故事化·实物锚·超轻互动·语音优先</td></tr>
+  <tr><td>探索</td><td>9–12</td><td>具体运算成熟</td><td>可拨弄模型·闯关游戏化</td></tr>
+  <tr><td>进阶</td><td>12–15</td><td>形式运算起步</td><td>深度可视化·渐进数学直觉</td></tr>
+  <tr><td>思辨</td><td>15–18</td><td>形式运算成熟</td><td>议题辩论·真实案例·跨学科</td></tr>
+</table></div>
+
+<h2 id="s4">四、课程体系</h2>
+<h3>4.1 素养三维 × 五幕旅程 × 四学段</h3>
+<p>课程内容矩阵由三条坐标轴构成：<strong>素养三维</strong>（WHY：懂原理·会判断·善使用）、<strong>五幕旅程</strong>（WHAT：序→懂原理→会判断→善使用→社会未来）、<strong>四学段</strong>（WHO：启蒙·探索·进阶·思辨）。每一节课，都是这三条轴上的一个交点。</p>
+
+<h3>4.2 选题总库：66 个选题，全部完成教学设计</h3>
+<p>基于系统性国际调研，我们排出了覆盖四学段的完整选题清单：</p>
+<div class="tw"><table>
+  <tr><th>学段</th><th>选题数</th><th>⭐差异化尖刀</th><th>国内空白占比</th></tr>
+  <tr><td>启蒙</td><td>10</td><td>2</td><td>10/10</td></tr>
+  <tr><td>探索（主力）</td><td>14</td><td>8</td><td>14/14</td></tr>
+  <tr><td>进阶</td><td>19</td><td>9</td><td>19/19</td></tr>
+  <tr><td>思辨</td><td>23</td><td>11</td><td>23/23</td></tr>
+  <tr><td><strong>合计</strong></td><td><strong>66</strong></td><td><strong>30</strong></td><td><strong>66/66</strong></td></tr>
+</table></div>
+<p>全部 66 个选题已完成内容策划教案（目标·心智桩·开场脚本·核心活动·素养判定·术语双段·借鉴出处·奖励设计）。</p>
+
+<h3>4.3 一节课的标准：5–8 分钟，一节一桩</h3>
+<ul>
+  <li><strong>深度原则</strong>：一节 = 一个可拨弄概念 + 一根心智桩 + 一道判定，不求全。</li>
+  <li><strong>时长</strong>：核心 5–8 分钟（按学段 3–5 / 5–8 / 7–10 / 8–12 分钟微调）。</li>
+  <li><strong>固定五步循环</strong>：引（开场钩子）→ 玩（可拨弄模型，多步门控）→ 判（素养判定）→ 记（心智桩+术语双段+深入一点）→ 奖（积分·勋章·素养维+1）。</li>
+  <li><strong>四大必含要素</strong>：① 小博 TTS 语音引导 ② 多步骤门控推进 ③ 积分与勋章 ④ 特别概念/可继续追问（问小博 Copilot）。</li>
+</ul>
+
+<h2 id="s5">五、产品与技术</h2>
+<h3>5.1 可拨弄模型：动手，不是看视频</h3>
+<p>课程的核心交互不是视频讲解，而是<strong>亲手拨弄的模型</strong>——训练一个会"偏心"的 AI、逗它一本正经地"胡说"、当小侦探识破 AI 假消息。这是我们区别于"科普视频"类产品的根本设计选择。所有可拨弄交互统一走 8 种白名单组件，保证安全、可复用、风格统一。</p>
+
+<h3>5.2 小博：AI 导师与吉祥物</h3>
+<p>"小博"是一只戴博士帽的猫头鹰，是贯穿全课程的 AI 向导：权威而亲切，只在服务学生时出现；mimo 大模型驱动的实时对话（Copilot 问答）+ mimo TTS 语音（温柔亲切音色）+ 表情随剧情变化；5 种全身姿态 + 6 种表情头像，实色圆润的自有图标语言，配合深蓝主色（求是蓝）+ 橙色点缀的官方级视觉体系。</p>
+
+<h3>5.3 一压千面：一份内容，三种成品</h3>
+<p>每一节课的内容是一份结构化 JSON（原子化 schema），设计目标是让同一份内容渲染成三种成品：<strong>学生可玩课</strong>、<strong>教师课堂 PPT/教案</strong>、<strong>家长素养报告</strong>，让内容生产一次投入、三方复用。目前<strong>学生可玩课</strong>已经实现；教师 PPT/教案、家长素养报告两种视图仍在开发中。</p>
+
+<h3>5.4 账号与数据：最小化、儿童优先</h3>
+<ul>
+  <li><strong>游客先玩，登录再绑定</strong>：不注册也能完整体验，进度存本地；愿意保存/跨端时才登录。</li>
+  <li><strong>最简账号</strong>：邮箱/手机/用户名任意 + 密码，当前阶段不设短信/邮件验证码，降低使用门槛。</li>
+  <li><strong>数据最小化</strong>：只存学习必需的数据，不采集精准位置、不做广告画像；密码加盐哈希存储。</li>
+</ul>
+
+<h3>5.5 技术架构</h3>
+<p>零依赖 Node.js 服务 + nginx 反向代理 + Let's Encrypt HTTPS，前端零框架静态站。这一选择保证了极低的运维成本，与公益属性一致——省下的每一分钱，都能用在内容和公益推广上。</p>
+
+<h2 id="s6">六、公益与共建</h2>
+<ul>
+  <li><strong>完全免费</strong>：面向所有孩子永久免费，不设付费墙、不投广告。</li>
+  <li><strong>共建开放</strong>：老师、家长可贡献选题与内容想法，纳入内容中台审核流程。</li>
+  <li><strong>进校价值</strong>：课程内容天然对齐跨学科融入（AI+语文/历史/艺术/科学），思辨层 23 个选题全部为国内课标空白，是进校合作的核心差异化价值。</li>
+</ul>
+
+<h2 id="s7">七、评估与展望</h2>
+<p><strong>自我评估工具</strong>：「AI 相处力测评」提供孩子自测懂原理/会判断/善使用三维素养水平的免注册工具，家长可据此了解孩子的成长画像。</p>
+<h3>路线图</h3>
+<ol class="plain">
+  <li>探索层（主力）已上线 14/14 节，是首个完整学段；下一步优先在进阶/思辨/启蒙三层中挑一层试点落地，跑通节奏后再铺量。</li>
+  <li>进阶层素材密度最高（9 个差异化尖刀，含 LLM/注意力机制/生成式模型），优先铺开架构探秘支线。</li>
+  <li>思辨层进校价值最高，作为公益进校合作包的核心内容。</li>
+  <li>启蒙层依赖 mimo TTS 语音管线的进一步成熟。</li>
+  <li>账号体系分阶段推进：当前为最简版，后续拓展家长绑定端、教师建班端、内容中台众创后台。</li>
+</ol>
+
+<h2 id="s8">八、致谢与引用</h2>
+<div class="credit">
+<p>小博的AI素养课的课程设计过程中，系统性参考了以下国际权威框架的公开研究与课程实践，并在具体课程内容中逐节注明出处：</p>
+<ul>
+  <li><b>AI4K12</b>（美国计算机科学教师协会 CSTA 支持）——五大理念与年级段进阶图，是课程矩阵的主坐标系。</li>
+  <li><b>MIT Day of AI / RAISE</b>——分年龄段的课程结构与生成式 AI 单元设计参考。</li>
+  <li><b>Stanford CRAFT</b>——跨学科课程组织方式与偏见、假信息核查、学术诚信等具体课程内容参考。</li>
+  <li><b>Google DeepMind × Raspberry Pi Foundation（Experience AI）</b>——面向 11-14 岁的课程设计参考。</li>
+  <li><b>Common Sense Education</b>——数字素养与 AI 素养课程集参考。</li>
+  <li><b>Code.org</b>——高中全年制 AI 课程结构参考。</li>
+  <li><b>UNESCO 学生 AI 能力框架</b>——四维度及理解-应用-创造三层进阶参考。</li>
+  <li><b>中国义务教育信息科技课程标准 / 普通高中信息技术课程标准</b>——用于对照识别国内课标空白。</li>
+</ul>
+<p style="margin-bottom:0">以上机构与其研究团队为全球 K-12 AI 素养教育做出的贡献，是小博的AI素养课得以站在更高起点设计课程的重要基础，我们对此表示诚挚的感谢。<strong>本课程体系为原创设计</strong>：选题矩阵的整体架构、四学段螺旋进阶设计、可拨弄原子化交互标准、"小博"吉祥物与视觉体系、一压千面内容生产模式，均为浙江大学人工智能学院团队原创。</p>
+</div>
+
+<hr>
+<h3>Executive Summary (English)</h3>
+<p><strong>Xiaobo AI Class</strong> is a free, public-benefit AI literacy curriculum for children aged 6–18, produced by the College of Artificial Intelligence at Zhejiang University. Rather than teaching children to code, the course teaches three core competencies aligned with international consensus (AI4K12, MIT Day of AI, Stanford CRAFT, UNESCO): understanding how AI works, judging AI's outputs critically, and using AI responsibly.</p>
+<p>Based on a systematic review of major international K-12 AI education frameworks, we identified that early-elementary and upper-elementary AI literacy, along with generative-AI-era topics (hallucination, deepfakes, misinformation, cognitive debt, environmental cost), remain largely absent from China's current national curriculum standards — this is where our public-benefit value is highest.</p>
+<p>The curriculum comprises 66 fully-designed lessons across four developmental stages, each built around a single hands-on "poke-able model" (not video lectures), guided by an AI mascot-tutor named <strong>Xiaobo</strong>, powered by a real-time LLM and TTS voice. The product is completely free, minimizes data collection, and lets students play without registration. All content drawing on international frameworks is explicitly attributed within the relevant lesson; the overall architecture, interaction standards, mascot system, and content production model are original work.</p>
+
+<hr>
+<h3>关联文档</h3>
+<div class="related">
+  <a href="design/curriculum-topic-bank.md">curriculum-topic-bank.md<small>国际框架调研 + 66 选题依据</small></a>
+  <a href="design/lesson-interaction-standard.md">lesson-interaction-standard.md<small>一节课交互标准</small></a>
+  <a href="design/product-architecture-v2.md">product-architecture-v2.md<small>账号体系与技术架构</small></a>
+  <a href="project-plan.html">project-plan.html<small>项目总纲</small></a>
+</div>
+</article>
+
+<footer><div class="in">
+  <span>© 2026 小博的AI素养课 · 公益 K12 AI 素养课程</span>
+  <div class="r"><a href="home.html">首页</a><a href="learn.html">课程地图</a><a href="explore-hub.html">探索中心</a><a href="about.html">关于</a><a href="account.html">登录 / 我的</a><a href="design/whitepaper.md">下载 Markdown</a></div>
+</div></footer>
+
+<script src="assets/mascot/apo-mascot.js"></script>
+<script src="assets/auth.js"></script>
+<script>(function(){
+  var $=function(id){return document.getElementById(id);};
+  if(window.Auth&&Auth.isIn()){var u=Auth.user();$('login').style.display='none';$('acctchip').style.display='inline-flex';$('acctName').textContent=(u&&u.length>10)?'我的':u;}
+  var hbtn=$('hbtn'),mobmenu=$('mobmenu');
+  if(hbtn&&mobmenu){hbtn.onclick=function(){mobmenu.classList.toggle('open');};}
+})();</script>
+
+</body>
+</html>

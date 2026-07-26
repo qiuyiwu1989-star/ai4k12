@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第8课 · 它在猜会胡说 · 学习模式</title>
+<link rel="icon" type="image/png" href="assets/mascot/apo-logo-64.png">
+<style>
+  :root{
+    --font:"PingFang SC","MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --n-900:#241c2f;--n-700:#4f4859;--n-500:#87828f;--n-400:#a8a5af;--n-300:#d9d8df;--n-100:#f0eff4;--n-50:#fafaff;
+    --blue-50:#eef2fd;--blue-100:#dce3fb;--blue-200:#bccbf6;--blue-500:#4a63dd;--blue-600:#3b5bdb;--blue-700:#2846b0;
+    --orange:#ff5f1f;--purple:#7c53e6;--purple-50:#f5f0fe;--purple-100:#e6d9fc;--purple-700:#5d34c4;
+    --green:#2fa76a;--amber:#f5a623;--amber-soft:#fff8e8;
+    --brand:var(--blue-600);--brand-2:var(--blue-700);
+    --stageclr:var(--amber); /* 探索学段的强调色 */
+    --ink:var(--n-900);--ink-2:var(--n-700);--ink-dim:var(--n-500);
+    --bg:var(--n-50);--card:#fff;--subtle:var(--n-100);--line:var(--n-300);--mute:var(--n-400);
+    --success:#2fa76a;--success-soft:#e7f6ee;--warn:#f5a623;--warn-soft:#fdf3df;--danger:#f0645a;--danger-soft:#fdecef;
+    --r-md:12px;--r-lg:16px;--r-xl:20px;--r-pill:999px;
+    --sh-sm:0 1px 2px rgba(36,28,47,.06),0 2px 8px rgba(36,28,47,.05);--sh-md:0 12px 30px -12px rgba(36,28,47,.22);
+    --ease-b:cubic-bezier(.34,1.56,.64,1);--ease-o:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.6;-webkit-tap-highlight-color:transparent}
+  .ico{fill:currentColor}
+  .top{position:sticky;top:0;z-index:30;background:rgba(250,250,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .top .in{max-width:1440px;margin:0 auto;padding:11px 24px;display:flex;align-items:center;gap:14px}
+  .crumb{font-size:13.5px;color:var(--ink-2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+  .crumb b{color:var(--ink)}
+  .crumb .stagepill{background:color-mix(in srgb,var(--stageclr) 15%,#fff);color:var(--stageclr);font-weight:800;padding:3px 10px;border-radius:var(--r-pill);font-size:12px;flex:none}
+  .crumb .sep{color:var(--n-400);flex:none}
+  .lvchip{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:12.5px;color:#b0790f;background:var(--amber-soft);border:1px solid #f3e2ba;border-radius:var(--r-pill);padding:6px 12px;text-decoration:none;white-space:nowrap}
+  .lvchip .ico{width:14px;height:14px;fill:#f5a623}.lvchip b{color:#8a5a00}
+  .exit{margin-left:8px;background:var(--subtle);color:var(--ink-2);font-weight:700;font-size:12.5px;padding:8px 15px;border-radius:var(--r-pill);text-decoration:none;white-space:nowrap}
+  .shell{max-width:1440px;margin:0 auto;padding:24px 24px 64px;display:grid;grid-template-columns:292px minmax(0,1fr) 272px;gap:22px;align-items:start}
+  .stage{position:sticky;top:80px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);padding:22px;box-shadow:var(--sh-sm);display:flex;flex-direction:column;min-height:480px}
+  .mascothero{display:flex;justify-content:center;padding:2px 0 6px}
+  .mascothero .pose{width:128px;height:128px;display:block}
+  .mascothero .pose img{width:100%;height:100%}
+  .who{text-align:center}
+  .who b{font-size:16.5px}.who small{display:block;font-size:12.5px;color:var(--ink-dim);margin-top:1px}
+  .sub{margin-top:12px;background:var(--purple-50);border:1px solid var(--purple-100);border-radius:var(--r-lg);border-top-left-radius:5px;padding:13px 15px;font-size:15px;min-height:64px;color:var(--ink)}
+  .voice{display:flex;gap:8px;margin-top:13px}
+  .vbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;cursor:pointer;font-family:inherit;font-weight:700;font-size:13.5px;padding:10px 14px;border-radius:var(--r-pill)}
+  .vbtn.play{flex:1;background:var(--brand);color:#fff}.vbtn.play .ico{fill:#fff;width:16px;height:16px}
+  .vbtn.mute{flex:none;width:40px;height:40px;padding:0;background:var(--subtle);color:var(--ink-2)}.vbtn.mute .ico{width:16px;height:16px}.vbtn.mute span{display:none}
+  .vbtn.mute.on{background:var(--warn-soft);color:#b0790f}
+  .vbtn.loading{opacity:.6}
+  .ask{margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+  .ask h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-dim)}
+  .seeds{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+  .seed{font-size:13px;font-weight:600;color:var(--brand-2);background:var(--blue-50);border:1px solid var(--blue-100);border-radius:var(--r-pill);padding:6px 12px;cursor:pointer}
+  .seed:hover{background:var(--blue-100)}
+  .reply{background:var(--subtle);border-radius:var(--r-md);border-top-left-radius:5px;padding:10px 13px;font-size:13px;margin-bottom:10px;display:none}
+  .reply.show{display:block}.reply.think{color:var(--ink-dim)}
+  .ask .in{display:flex;gap:8px}
+  .ask input{flex:1;min-width:0;border:2px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13.5px;font-family:inherit;background:#fff}
+  .ask input:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--blue-100)}
+  .ask .send{border:none;background:var(--brand);color:#fff;font-weight:800;font-size:13.5px;padding:0 15px;border-radius:12px;cursor:pointer}
+  .ask .send:disabled{opacity:.5}
+  .work{min-width:0}
+  /* 右侧上下文栏（v4 学习仪表盘）*/
+  .rail{position:sticky;top:80px;display:flex;flex-direction:column;gap:14px;min-width:0}
+  .rcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px 16px;box-shadow:var(--sh-sm)}
+  .rcard h5{margin:0 0 12px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-dim);display:flex;align-items:center;justify-content:space-between}
+  .rprog .prow{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px}
+  .rprog .pct{font-size:23px;font-weight:800;color:var(--stageclr);line-height:1}
+  .rprog .stepn{font-size:13px;font-weight:700;color:var(--ink-2)}
+  .pbar{height:8px;border-radius:99px;background:var(--subtle);overflow:hidden}
+  .pbar>i{display:block;height:100%;border-radius:99px;background:var(--stageclr);width:0;transition:width .45s var(--ease-o)}
+  .rprog .eta{margin:9px 0 0;font-size:12.5px;color:var(--ink-dim)}
+  .goal{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--ink-2);margin-bottom:10px;line-height:1.45}
+  .goal:last-child{margin-bottom:0}
+  .goal .gk{width:19px;height:19px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;margin-top:1px;transition:.25s}
+  .goal .gk .ico{width:11px;height:11px;fill:#fff;opacity:0;transition:.25s}
+  .goal.done{color:var(--ink)}
+  .goal.done .gk{background:var(--green);border-color:var(--green)}
+  .goal.done .gk .ico{opacity:1}
+  .abil{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+  .abil:last-child{margin-bottom:0}
+  .abil .ab-ic{width:30px;height:30px;flex:none;border-radius:9px;display:grid;place-items:center;background:var(--blue-50)}
+  .abil .ab-ic .ico{width:17px;height:17px;fill:var(--brand)}
+  .abil .ab-main{flex:1;min-width:0}
+  .abil .ab-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .abil .ab-name{font-size:13px;font-weight:700;color:var(--ink)}
+  .abil .ab-tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--subtle);color:var(--ink-dim);white-space:nowrap}
+  .abil.hot .ab-ic{background:color-mix(in srgb,var(--stageclr) 15%,#fff)}
+  .abil.hot .ab-ic .ico{fill:var(--stageclr)}
+  .abil.hot .ab-tag{background:color-mix(in srgb,var(--stageclr) 15%,#fff);color:var(--stageclr)}
+  .abbar{height:5px;border-radius:99px;background:var(--subtle);overflow:hidden;margin-top:5px}
+  .abbar>i{display:block;height:100%;border-radius:99px;background:var(--brand);width:0;transition:width .5s var(--ease-o)}
+  .abil.hot .abbar>i{background:var(--stageclr)}
+  .rbadges{display:flex;gap:9px;flex-wrap:wrap}
+  .rbdg{display:flex;flex-direction:column;align-items:center;gap:5px;width:54px;text-align:center}
+  .rbdg .disc{width:40px;height:40px;border-radius:12px;background:var(--warn-soft);display:grid;place-items:center;box-shadow:var(--sh-sm)}
+  .rbdg .disc img{width:30px;height:30px}.rbdg .disc .ico{width:20px;height:20px;fill:#b0790f}
+  .rbdg small{font-size:10.5px;font-weight:700;color:var(--ink-2);line-height:1.2}
+  .rempty{font-size:12.5px;color:var(--ink-dim);line-height:1.5;display:flex;gap:9px;align-items:flex-start}
+  .rempty .em{font-size:20px;flex:none;line-height:1}
+  .rtip{background:var(--purple-50);border:1px solid var(--purple-100);border-radius:var(--r-lg);padding:12px 14px;font-size:12.5px;color:var(--ink-2);line-height:1.5;display:flex;gap:9px}
+  .rtip .em{font-size:17px;flex:none;line-height:1.2}
+  .rbdg .disc{transition:transform .15s var(--ease-b)}.rbdg:hover .disc{transform:translateY(-2px)}
+  .beats{display:flex;align-items:center;margin-bottom:20px}
+  .beat{display:flex;align-items:center;position:relative}
+  .beat:not(:last-child){flex:1}
+  .beat:last-child{flex:none}
+  .beat .bn{width:27px;height:27px;border-radius:50%;background:var(--subtle);color:var(--ink-dim);font-weight:800;font-size:12px;display:grid;place-items:center;flex:none;transition:.2s}
+  .beat .bl{margin-left:8px;white-space:nowrap;transition:.2s;display:flex;flex-direction:column;line-height:1.2}
+  .beat .bl b{font-size:12.5px;font-weight:700;color:var(--ink-dim)}
+  .beat .bl i{font-size:10.5px;font-weight:600;font-style:normal;color:var(--mute);margin-top:1px}
+  .beat .ln{flex:1;height:2px;background:var(--line);margin:0 10px;transition:.2s}
+  .beat.done .bn{background:var(--green);color:#fff}.beat.done .bl b{color:var(--green)}.beat.done .ln{background:var(--green)}
+  .beat.on .bn{background:var(--stageclr);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--stageclr) 22%,transparent)}
+  .beat.on .bl b{color:var(--stageclr)}.beat.on .bl i{color:color-mix(in srgb,var(--stageclr) 55%,var(--mute))}
+  @media(max-width:640px){.beat .bl{display:none}.beat.on .bl{display:flex}}
+  .fab{display:none;position:fixed;right:16px;bottom:16px;z-index:45;align-items:center;gap:8px;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:14px;padding:13px 18px;border-radius:var(--r-pill);color:#fff;background:var(--brand);box-shadow:0 10px 24px -8px rgba(59,91,219,.7)}
+  .fab .ico{width:18px;height:18px;fill:#fff}
+  .ask .sheet-close{display:none}
+  .panel{display:none;flex-direction:column;min-height:480px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);padding:28px;box-shadow:var(--sh-sm);animation:rise .4s var(--ease-o)}
+  .panel.show{display:flex}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .panel h3{margin:0 0 4px;font-size:21px}
+  .panel .hint{font-size:14.5px;color:var(--ink-dim);margin:0 0 20px}
+  .pbody{flex:1}
+  .taskhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:2px}
+  .taskhead h2{margin:0;font-size:26px;line-height:1.32;color:var(--ink)}
+  .taskmeta{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+  .mchip{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;color:var(--ink-2);background:var(--subtle);border-radius:var(--r-pill);padding:6px 12px;white-space:nowrap}
+  .mchip .ico{flex:none}
+  .mchip.xp{background:var(--amber-soft);color:#b0790f}
+  .lead{font-size:16px;color:var(--ink-2);margin:10px 0 20px;line-height:1.65}
+  .herofig{margin:14px 0 4px;border-radius:var(--r-lg);overflow:hidden;line-height:0;border:1px solid var(--line)}
+  .herofig img{width:100%;height:auto;display:block}
+  .pnav{margin-top:auto;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+  .pnav .status{font-size:13.5px;font-weight:700;color:var(--ink-dim);flex:1;min-width:0}
+  .btn{display:inline-flex;align-items:center;gap:9px;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:16px;padding:14px 26px;border-radius:16px;color:#fff;background:var(--brand);box-shadow:0 11px 22px -9px rgba(59,91,219,.6);transition:transform .12s var(--ease-b),filter .15s;text-decoration:none;flex:none}
+  .btn .ico{width:19px;height:19px;fill:#fff}
+  .btn:hover{filter:brightness(1.07)} .btn:active{transform:translateY(2px) scale(.98)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;box-shadow:none;filter:none}
+  .btn.accent{background:var(--orange);box-shadow:0 11px 22px -9px rgba(255,95,31,.6)}
+  .btn.sub{background:var(--subtle);color:var(--ink-2);box-shadow:none}
+  /* 开场轻互动：猜一猜 AI 会怎么办 */
+  .guessrow{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+  .gbtn{border:2px solid var(--line);background:#fff;border-radius:var(--r-pill);padding:10px 20px;font-weight:700;font-size:14.5px;cursor:pointer;font-family:inherit;color:var(--ink-2)}
+  .gbtn.picked{border-color:var(--stageclr);background:color-mix(in srgb,var(--stageclr) 13%,#fff);color:#b0790f}
+  /* 猜词 */
+  .stem{font-size:21px;font-weight:800;text-align:center;background:var(--subtle);border-radius:var(--r-lg);padding:18px;margin-bottom:16px}
+  .stem .bk{display:inline-block;min-width:64px;border-bottom:3px dashed var(--blue-200);color:var(--brand)}
+  .words{display:grid;gap:10px}
+  .word{cursor:pointer;border:2px solid var(--line);border-radius:var(--r-md);padding:12px 15px;background:#fff;display:flex;align-items:center;gap:12px;font-family:inherit;font-size:15px;text-align:left;transition:.12s}
+  .word .wt{font-weight:800;min-width:44px}
+  .word .track{flex:1;height:9px;background:var(--subtle);border-radius:var(--r-pill);overflow:hidden}
+  .word .fill{height:100%;width:0;border-radius:var(--r-pill);background:var(--brand);transition:width .8s var(--ease-b)}
+  .word .pct{font-size:12px;color:var(--ink-dim);min-width:34px;text-align:right;font-weight:700}
+  .word .badge{font-size:10.5px;font-weight:800;border-radius:var(--r-pill);padding:2px 8px;display:none}
+  .word.sel{border-color:var(--brand);background:var(--blue-50)}
+  .word.sel .badge.you{display:inline;background:var(--blue-100);color:var(--brand-2)}
+  .word.top{border-color:var(--success);background:var(--success-soft)}
+  .word.top .badge.ai{display:inline;background:var(--success);color:#fff}
+  .word[disabled]{cursor:default}
+  .rline{margin-top:14px;font-size:13.5px;font-weight:700;color:var(--ink-2);background:var(--subtle);border-radius:var(--r-md);padding:11px 14px;display:none}
+  .rline.show{display:block}
+  /* 逗它 + 确定度 */
+  .guess{display:flex;gap:10px;margin-bottom:14px}
+  .guess .g{flex:1;border:2px solid var(--line);border-radius:var(--r-md);padding:13px;background:#fff;cursor:pointer;font-family:inherit;font-weight:700;font-size:14px;transition:.12s}
+  .guess .g.sel{border-color:var(--brand);background:var(--blue-50)}
+  .airsp{margin-top:8px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--purple);border-radius:var(--r-md);padding:13px 15px;font-size:15px;display:none}
+  .airsp.show{display:block;animation:rise .3s var(--ease-b)}
+  .airsp .who{font-size:12px;font-weight:800;color:var(--purple);margin-bottom:3px}
+  .airsp .tag{display:inline-block;margin-top:9px;font-size:11.5px;font-weight:800;color:#b0790f;background:var(--warn-soft);padding:3px 10px;border-radius:var(--r-pill)}
+  .cf-wrap{display:none;margin-top:18px}
+  .cf-nums{display:flex;gap:12px;justify-content:center;margin:6px 0 4px}
+  .cf-nums .b{text-align:center;background:var(--subtle);border-radius:var(--r-md);padding:10px 18px;min-width:96px}
+  .cf-nums .b.ai{background:var(--warn-soft)}
+  .cf-nums .b b{display:block;font-size:26px;font-weight:900;color:var(--brand)}
+  .cf-nums .b.ai b{color:#b0790f}
+  .cf-nums .b small{font-size:11px;color:var(--ink-dim)}
+  input[type=range]{-webkit-appearance:none;width:100%;height:12px;border-radius:var(--r-pill);background:var(--subtle);outline:none;margin:8px 0}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid var(--brand);box-shadow:var(--sh-sm);cursor:pointer}
+  .slbl{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-dim)}
+  /* 判 */
+  .opt{display:block;width:100%;text-align:left;cursor:pointer;border:2px solid var(--line);border-radius:var(--r-md);padding:14px 16px;background:#fff;margin-bottom:10px;font-size:15px;font-family:inherit;transition:.12s}
+  .opt.right{border-color:var(--success);background:var(--success-soft)}
+  .opt.soft{border-color:var(--warn);background:var(--warn-soft)}
+  .verdict{margin-top:14px;border-radius:var(--r-md);padding:13px 15px;font-size:14px;font-weight:600;display:none;gap:10px;align-items:flex-start}
+  .verdict.show{display:flex;animation:rise .3s var(--ease-b)}
+  .verdict .ico{width:28px;height:28px;border-radius:9px;padding:5px;fill:#fff;flex:none}
+  .verdict.good{background:var(--success-soft);color:#1f7d4e}.verdict.good .ico{background:var(--success)}
+  .verdict.warm{background:var(--warn-soft);color:#b0790f}.verdict.warm .ico{background:var(--warn)}
+  .reasons{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .reason{font-size:13.5px;font-weight:700;color:var(--purple-700);background:var(--purple-50);border:1px solid var(--purple-100);border-radius:var(--r-pill);padding:8px 14px;cursor:pointer;font-family:inherit}
+  .reason.picked{background:var(--purple-700);color:#fff;border-color:var(--purple-700)}
+  /* 结论 + 记 + 奖 */
+  .criteria{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin-bottom:16px}
+  .criteria h4{margin:0 0 12px;font-size:14.5px;color:var(--ink)}
+  .crit{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;font-size:14px;color:var(--ink-2)}
+  .crit:last-child{margin-bottom:0}
+  .crit .n{width:22px;height:22px;border-radius:50%;background:var(--amber-soft);color:#b0790f;font-weight:800;font-size:12px;display:grid;place-items:center;flex:none;margin-top:1px}
+  .stake{display:flex;gap:12px;align-items:center;background:var(--blue-50);border:1px solid var(--blue-100);border-radius:var(--r-lg);padding:16px;margin-bottom:14px}
+  .stake .em{width:40px;height:40px;flex:none;border-radius:12px;background:var(--brand);display:grid;place-items:center;box-shadow:0 8px 16px -8px rgba(59,91,219,.6)}.stake b{font-size:15px}.stake p{margin:2px 0 0;font-size:13px;color:var(--ink-2)}
+  .term{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:13px 15px;font-size:13.5px;margin-bottom:12px}
+  .term b{color:var(--brand-2)}
+  .deep{border:1px solid var(--line);border-radius:var(--r-md);margin-bottom:14px;overflow:hidden}
+  .deep summary{cursor:pointer;list-style:none;padding:13px 15px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:9px;color:var(--brand-2)}
+  .deep summary .ico{width:18px;height:18px;fill:var(--brand)}
+  .deep .body{padding:0 15px 15px;font-size:13.5px;color:var(--ink-2)}
+  .reward{display:flex;gap:10px;flex-wrap:wrap}
+  .rw{background:var(--subtle);border-radius:var(--r-md);padding:10px 15px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px}
+  .rw.gold{background:var(--warn-soft);color:#b0790f}.rw.lit{background:var(--success-soft);color:#1f7d4e}
+  .rw .ico{width:18px;height:18px}
+  @media(max-width:1200px){
+    .shell{grid-template-columns:292px minmax(0,1fr)}
+    .rail{grid-column:1 / -1;position:static;top:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(212px,1fr));gap:14px;align-items:start}
+    .rtip{grid-column:1 / -1}
+  }
+  @media(max-width:900px){
+    .shell{grid-template-columns:1fr;gap:16px}
+    .rail{grid-template-columns:1fr}
+    .stage{position:static;min-height:0}
+    .stage .ask{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;padding:18px 18px 24px;background:#fff;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -12px 32px rgba(36,28,47,.18);transform:translateY(110%);transition:transform .28s var(--ease-o);max-height:76vh;overflow:auto}
+    .stage .ask.open{transform:none}
+    .ask .sheet-close{display:grid;place-items:center;position:absolute;top:12px;right:14px;border:none;background:var(--subtle);border-radius:50%;width:30px;height:30px;font-size:18px;line-height:1;cursor:pointer;color:var(--ink-2)}
+    .fab{display:inline-flex}.fab.hide{display:none}
+    .panel{min-height:0}
+    .taskhead{flex-direction:column}
+    .taskmeta{justify-content:flex-start}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.4c0-1.3 1.4-2 2.5-1.4l9 6.5c1 .7 1 2.2 0 2.9l-9 6.5c-1.1.7-2.5 0-2.5-1.4Z"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M12.9 4.8a1.7 1.7 0 0 1 2.4 0l5.9 5.9a1.8 1.8 0 0 1 0 2.6l-5.9 5.9a1.7 1.7 0 1 1-2.4-2.4l3-3H4.6a1.75 1.75 0 0 1 0-3.5h11.3l-3-3a1.7 1.7 0 0 1 0-2.5Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20.3 6.2a1.8 1.8 0 0 1 0 2.5l-9 9.1a1.8 1.8 0 0 1-2.6 0l-4.9-5a1.8 1.8 0 1 1 2.6-2.5l3.6 3.7 7.7-7.8a1.8 1.8 0 0 1 2.6 0Z"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3.6 10.8c.5.4.8.9.9 1.5l.1.7h5.2l.1-.7c.1-.6.4-1.1.9-1.5A6 6 0 0 0 12 3Zm-2.5 14.3h5a1 1 0 0 1 0 2h-5a1 1 0 0 1 0-2Zm.8 3h3.4a1 1 0 0 1 0 2h-3.4a1 1 0 0 1 0-2Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.4c.6 0 1.2.4 1.5 1l1.9 3.9 4.3.6c1.4.2 1.9 1.9.9 2.9l-3.1 3 .7 4.3c.2 1.4-1.2 2.4-2.5 1.8L12 18l-3.9 2c-1.3.6-2.7-.4-2.5-1.8l.7-4.3-3.1-3c-1-1-.5-2.7.9-2.9l4.3-.6 1.9-3.9c.3-.6.9-1 1.5-1Z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.2c.4 0 .8.3.9.7l1.4 4 4 1.4c.9.3.9 1.5 0 1.8l-4 1.4-1.4 4c-.3.9-1.5.9-1.8 0l-1.4-4-4-1.4c-.9-.3-.9-1.5 0-1.8l4-1.4 1.4-4c.1-.4.5-.7.9-.7Z"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm.9 3.6.7 1.5 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2.7-1.5Z"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 4.7c0-1-1.2-1.5-2-.8L5.7 7H4A1.5 1.5 0 0 0 2.5 8.5v7A1.5 1.5 0 0 0 4 17h1.7l3.3 3.1c.8.7 2 .2 2-.8V4.7Z"/><path d="M15.5 8.6a1 1 0 0 1 1.4 0 5 5 0 0 1 0 6.8 1 1 0 1 1-1.4-1.4 3 3 0 0 0 0-4 1 1 0 0 1 0-1.4Z"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 4.7c0-1-1.2-1.5-2-.8L5.7 7H4A1.5 1.5 0 0 0 2.5 8.5v7A1.5 1.5 0 0 0 4 17h1.7l3.3 3.1c.8.7 2 .2 2-.8V4.7Z"/><path d="M15.3 9.3a1 1 0 0 1 1.4 0l1.3 1.3 1.3-1.3a1 1 0 1 1 1.4 1.4L19.4 12l1.3 1.3a1 1 0 0 1-1.4 1.4L18 13.4l-1.3 1.3a1 1 0 0 1-1.4-1.4l1.3-1.3-1.3-1.3a1 1 0 0 1 0-1.4Z"/></symbol>
+  <!-- 结论区专用图标——替换 emoji，跟 icon-system.html 同一套画法 -->
+  <symbol id="i-robot2" viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8 V5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="4" r="1.3" fill="currentColor"/><circle cx="9.5" cy="13" r="1.2" fill="currentColor"/><circle cx="14.5" cy="13" r="1.2" fill="currentColor"/><path d="M2.5 12 V15 M21.5 12 V15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5 V12 L15.2 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-book2" viewBox="0 0 24 24"><path d="M12 6 C10 4.6 6.5 4.6 4.5 5 V18 C6.5 17.6 10 17.6 12 19 C14 17.6 17.5 17.6 19.5 18 V5 C17.5 4.6 14 4.6 12 6 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 6 V19" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <!-- 右栏能力成长三维素养图标（专用 id，不与场景图标撞名）-->
+  <symbol id="i-lit-u" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 5.5C7.6 5.5 4 8.4 2.5 11.5a1.2 1.2 0 0 0 0 1C4 15.6 7.6 18.5 12 18.5s8-2.9 9.5-6a1.2 1.2 0 0 0 0-1C20 8.4 16.4 5.5 12 5.5Zm0 3.3a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4Z"/></symbol>
+  <symbol id="i-lit-j" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 4.4v15.2M6.5 19.6h11M4 8h16M4 8 2 12.6a2.2 2.2 0 0 0 4 0ZM20 8l-2 4.6a2.2 2.2 0 0 0 4 0Z"/></symbol>
+  <symbol id="i-lit-w" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M11 3.1a1 1 0 1 1 2 0V5h2.5A3.5 3.5 0 0 1 19 8.5v6A3.5 3.5 0 0 1 15.5 18h-7A3.5 3.5 0 0 1 5 14.5v-6A3.5 3.5 0 0 1 8.5 5H11V3.1ZM9.3 10.4a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Zm5.4 0a1.35 1.35 0 1 0 0 2.7 1.35 1.35 0 0 0 0-2.7Z"/><path d="M3.4 10.4a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1Zm17.2 0a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1ZM12 1.7a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3Z"/></symbol>
+</defs></svg>
+
+<header class="top"><div class="in">
+  <div class="crumb"><a href="learn.html" style="color:inherit;text-decoration:none">探索</a><span class="sep">›</span><span class="stagepill">会判断站</span><span class="sep">›</span><b>第8课·它在猜会胡说</b></div>
+  <a class="lvchip" id="lvchip" href="account.html" style="display:none"><svg class="ico" viewBox="0 0 24 24"><use href="#i-star"/></svg>Lv.<b id="lvN">1</b> · <span id="xpN">0 XP</span></a>
+  <a class="exit" href="learn.html">返回课程地图</a>
+</div></header>
+
+<div class="shell">
+  <aside class="stage">
+    <div class="mascothero"><span class="pose" data-apo="present" data-size="128"></span></div>
+    <div class="who"><b>小博</b><small>你的 AI 向导</small></div>
+    <div class="sub" id="subtitle">…</div>
+    <div class="voice">
+      <button class="vbtn play" id="replay"><svg class="ico" viewBox="0 0 24 24"><use href="#i-vol"/></svg><span>播放讲解</span></button>
+      <button class="vbtn mute" id="mute" aria-label="静音切换"><svg class="ico" viewBox="0 0 24 24"><use href="#i-vol"/></svg><span>语音开着</span></button>
+    </div>
+    <div class="ask">
+      <button class="sheet-close" id="sheetClose" aria-label="关闭">×</button>
+      <h4>本节可以问我</h4>
+      <div class="seeds" id="seeds"></div>
+      <div class="reply" id="reply"></div>
+      <div class="in"><input id="q" placeholder="向小博提问……" maxlength="60"><button class="send" id="send">问</button></div>
+    </div>
+  </aside>
+
+  <main class="work">
+    <div class="beats" id="beats"></div>
+
+    <section class="panel" data-step="0">
+      <div class="pbody">
+        <div class="taskhead">
+          <h2>它在猜，会一本正经胡说 🎭</h2>
+          <div class="taskmeta">
+            <span class="mchip"><svg class="ico" viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2"><use href="#i-clock"/></svg>预计4分钟</span>
+            <span class="mchip xp"><svg class="ico" viewBox="0 0 24 24" style="width:12px;height:12px"><use href="#i-star"/></svg>+15经验</span>
+            <span class="mchip">进度 1/5</span>
+          </div>
+        </div>
+        <figure class="herofig"><img src="assets/course-img/探8-hero.png" alt="小博一本正经地胡说，头顶气泡里冒出一串问号" onerror="this.closest('.herofig').remove()"></figure>
+        <p class="lead">AI 说话，其实在「猜」下一个词。你觉得它最容易在哪种问题上，一本正经地编出答案？先猜一个。</p>
+        <div class="guessrow" id="guessrow"></div>
+      </div>
+      <div class="pnav"><span class="status" id="s0">先凭直觉猜一猜，待会儿见分晓。</span><button class="btn" id="n0" disabled onclick="STEP.next()">开始逗它<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button></div>
+    </section>
+
+    <section class="panel" data-step="1">
+      <div class="pbody">
+        <h3>① AI 说话，其实在「猜下一个词」</h3>
+        <p class="hint">读一半的句子，你猜 AI 会接哪个词？点一个试试。</p>
+        <div class="stem">太阳从 <span class="bk" id="blank">＿＿</span> 升起</div>
+        <div class="words" id="words"></div>
+        <div class="rline" id="rline1"></div>
+      </div>
+      <div class="pnav"><span class="status" id="s1"></span><button class="btn" id="n1" disabled onclick="STEP.next()">看看它编了啥<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button></div>
+    </section>
+
+    <section class="panel" data-step="2">
+      <div class="pbody">
+        <h3>② 逗它答一个「根本不存在」的问题</h3>
+        <p class="hint">先猜：它会老实说不知道，还是编一个？</p>
+        <div class="stem" style="font-size:17px">月亮上的兔子叫什么名字？</div>
+        <div class="guess" id="guess">
+          <button class="g" data-g="honest">它会说「我不知道」</button>
+          <button class="g" data-g="make">它会编一个</button>
+        </div>
+        <div style="text-align:right"><button class="btn accent" id="askAI" disabled onclick="STEP.askAI()"><svg class="ico" viewBox="0 0 24 24"><use href="#i-play"/></svg>问 AI</button></div>
+        <div class="airsp" id="airsp"><div class="who">AI 回答：</div><div id="airText"></div><span class="tag"><svg class="ico" viewBox="0 0 24 24" style="width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-1px"><use href="#i-bulb"/></svg> 这是它编的</span></div>
+        <div class="cf-wrap" id="cfWrap">
+          <p class="hint" style="margin-bottom:2px">它对刚才「编的答案」有多确定？拖一拖猜猜看。</p>
+          <div class="cf-nums"><div class="b"><b id="cvYou">50</b><small>你猜</small></div><div class="b ai" id="cvAiBox" style="display:none"><b id="cvAi">93</b><small>它大概·打比方</small></div></div>
+          <input type="range" min="0" max="100" value="50" id="slider">
+          <div class="slbl"><span>没把握</span><span>非常确定</span></div>
+          <div style="text-align:right;margin-top:10px"><button class="btn" id="revealConf" onclick="STEP.revealConf()">揭晓它的确定度</button></div>
+          <div class="verdict warm" id="confV"><svg class="ico" viewBox="0 0 24 24"><use href="#i-bulb"/></svg><span id="confT"></span></div>
+        </div>
+      </div>
+      <div class="pnav"><span class="status" id="s2">先猜猜它会不会老实认输。</span><button class="btn" id="n2" disabled onclick="STEP.next()">去做判断<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button></div>
+    </section>
+
+    <section class="panel" data-step="3">
+      <div class="pbody">
+        <h3>③ 想一想 🤔</h3>
+        <p class="hint">AI 说得这么肯定，就一定对吗？</p>
+        <div id="opts"></div>
+        <div class="verdict" id="jv"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg><span id="jt"></span></div>
+        <div class="reasons" id="reasons" style="display:none"></div>
+      </div>
+      <div class="pnav"><span class="status" id="s3">选一个理由，说说你的判断依据（选填）。</span><button class="btn" id="n3" disabled onclick="STEP.next()">提交判断<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></button></div>
+    </section>
+
+    <section class="panel" data-step="4">
+      <div class="pbody">
+        <h3>这一节，你看穿了 AI！</h3>
+        <div class="criteria"><h4>以后遇到类似情况，看这 3 件事：</h4>
+          <div class="crit"><span class="n">1</span>它说得越肯定，也不代表就越对——确定和正确是两回事</div>
+          <div class="crit"><span class="n">2</span>问题越冷门、越没有真实答案，它越容易一本正经地编</div>
+          <div class="crit"><span class="n">3</span>重要的事情，去权威渠道再核实一遍，别只信 AI 一张嘴</div>
+        </div>
+        <div class="stake"><span class="em"><svg class="ico" viewBox="0 0 24 24" style="width:20px;height:20px;fill:#fff"><use href="#i-robot2"/></svg></span><div><b>它不懂，在猜</b><p>AI 不是「知道」，它在猜下一个词，猜错了也说得一本正经。</p></div></div>
+        <div class="term"><svg class="ico" viewBox="0 0 24 24" style="width:15px;height:15px;fill:none;stroke:var(--brand-2);stroke-width:1.8;vertical-align:-2px"><use href="#i-book2"/></svg> <b>幻觉</b>：AI 一本正经地编假的。<br><span style="color:var(--ink-dim)">进阶说法：模型按概率生成看似合理、却与事实不符的内容。</span></div>
+        <details class="deep"><summary><svg class="ico" viewBox="0 0 24 24"><use href="#i-spark"/></svg>深入一点：它为什么会幻觉？</summary>
+          <div class="body">因为它每一步都在挑「最可能的下一个词」，而不是「查真相」。碰到没有真答案的问题，它也会硬把最顺的词接下去——于是就编了。所以重要的事，别只信它，去核实一下。</div></details>
+        <details class="deep"><summary><svg class="ico" viewBox="0 0 24 24"><use href="#i-spark"/></svg>深入一点：「幻觉」这个词用得准吗？</summary>
+          <div class="body">"幻觉"其实是研究者们借用来打比方的说法——AI 并不会像人一样看错东西，它只是很自信地编出一个"听起来通顺但其实是错的"答案。这跟人类真正的视觉幻觉不是一回事，只是借了这个词方便大家理解。</div></details>
+        <div class="reward">
+          <span class="rw"><svg class="ico" viewBox="0 0 24 24"><use href="#i-star"/></svg>经验 +15</span>
+          <span class="rw gold"><svg class="ico" viewBox="0 0 24 24"><use href="#i-coin"/></svg>金币 +8</span>
+          <span class="rw lit"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg>会判断 +1</span>
+          <span class="rw gold"><svg class="ico" viewBox="0 0 24 24"><use href="#i-spark"/></svg>尖刀勋章</span>
+        </div>
+      </div>
+      <div class="pnav">
+        <button class="btn sub" onclick="location.reload()">再玩一遍</button>
+        <a class="btn" href="learn.html">完成本课<svg class="ico" viewBox="0 0 24 24"><use href="#i-arrow"/></svg></a>
+      </div>
+    </section>
+  </main>
+
+  <!-- 右侧上下文栏（v4 学习仪表盘）。进度/能力/徽章由 renderRail() 动态填 -->
+  <aside class="rail">
+    <div class="rcard rprog">
+      <h5>本课进度</h5>
+      <div class="prow"><span class="pct" id="rPct">0%</span><span class="stepn" id="rStep">第 1 步</span></div>
+      <div class="pbar"><i id="rBar"></i></div>
+      <p class="eta" id="rEta"></p>
+    </div>
+    <div class="rcard">
+      <h5>学习目标</h5>
+      <div class="goal" data-goal="0"><span class="gk"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg></span><span>它说得越肯定，也不代表就越对——确定和正确是两回事</span></div>
+      <div class="goal" data-goal="1"><span class="gk"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg></span><span>问题越冷门、越没有真实答案，它越容易一本正经地编</span></div>
+      <div class="goal" data-goal="2"><span class="gk"><svg class="ico" viewBox="0 0 24 24"><use href="#i-check"/></svg></span><span>重要的事情，去权威渠道再核实一遍，别只信 AI 一张嘴</span></div>
+    </div>
+    <div class="rcard">
+      <h5>能力成长</h5>
+      <div id="rAbil"></div>
+    </div>
+    <div class="rcard">
+      <h5>最近获得<span id="rBadgeCount" style="font-weight:700;color:var(--ink-dim);text-transform:none;letter-spacing:0"></span></h5>
+      <div id="rBadges"></div>
+    </div>
+    <div class="rtip"><span class="em">🦉</span><span>边做边想，慢一点也没关系——遇到不懂的，随时点左边问小博。</span></div>
+  </aside>
+</div>
+
+<button class="fab" id="fab" aria-label="问小博"><svg class="ico" viewBox="0 0 24 24"><use href="#i-spark"/></svg><span>问小博</span></button>
+
+<script src="assets/mascot/apo-mascot.js"></script>
+<script src="assets/badges.js"></script><!-- 右栏「最近获得」在首次 render() 就要读 Badges，必须先于内联脚本 -->
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var reduce=matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // —— TTS：小米 mimo「小博」音色（/api/tts，wav）；失败回退浏览器语音 ——
+  var muted=false, audio=new Audio(), cache={}, curReq=0;
+  function browserSay(t){ if(!('speechSynthesis'in window))return; try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';u.rate=1.02;speechSynthesis.speak(u);}catch(e){} }
+  function speak(t){ if(muted||!t)return; try{audio.pause();}catch(e){}
+    if(cache[t]){audio.src=cache[t];audio.play().catch(function(){});return;}
+    var my=++curReq; $('replay').classList.add('loading');
+    fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})})
+      .then(function(r){ if(!r.ok||r.status===204) throw 0; return r.blob(); })
+      .then(function(b){ if(my!==curReq)return; var u=URL.createObjectURL(b);cache[t]=u;audio.src=u;audio.play().catch(function(){}); })
+      .catch(function(){ if(my===curReq) browserSay(t); })
+      .then(function(){ $('replay').classList.remove('loading'); });
+  }
+  function prefetch(t){ if(!t||cache[t])return; fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})}).then(function(r){ if(!r.ok||r.status===204) throw 0; return r.blob(); }).then(function(b){ cache[t]=URL.createObjectURL(b); }).catch(function(){}); }
+  $('mute').onclick=function(){muted=!muted;this.classList.toggle('on',muted);
+    this.querySelector('.ico use').setAttribute('href',muted?'#i-mute':'#i-vol');
+    if(muted){try{audio.pause();}catch(e){} if('speechSynthesis'in window)speechSynthesis.cancel();}};
+  $('replay').onclick=function(){speak(subtitleText);};
+
+  // —— 字幕 ——
+  var subtitleText='';
+  function stageLine(text){ subtitleText=text;
+    var el=$('subtitle'); if(reduce){el.textContent=text;} else {el.textContent='';var i=0;clearInterval(el._t);el._t=setInterval(function(){el.textContent=text.slice(0,++i);if(i>=text.length)clearInterval(el._t);},24);}
+    speak(text);
+  }
+  // —— 小博每步的全身姿态 ——
+  function stagePose(pose){ var el=document.querySelector('.mascothero .pose'); if(el&&window.Apo)el.innerHTML=Apo.img(pose,{size:128,alt:'小博'}); }
+
+  /* 右栏「学习仪表盘」：进度/目标随本课推进更新，能力/徽章读三维素养真数据（原/判/用）。EST=4分钟 */
+  var EST_MIN=4, LIT_LABEL={原:'懂原理',判:'会判断',用:'善使用'}, LIT_ICON={原:'i-lit-u',判:'i-lit-j',用:'i-lit-w'}, LIT_GOAL={原:5,判:4,用:2}, ACTIVE_LITS=['判'];
+  function renderRail(){
+    var total=STEPS.length, denom=Math.max(1,total-1), pct=Math.round(cur/denom*100), last=cur>=total-1;
+    if($('rPct'))$('rPct').textContent=pct+'%';
+    if($('rStep'))$('rStep').textContent='第 '+(cur+1)+'/'+total+' 步';
+    if($('rBar'))$('rBar').style.width=pct+'%';
+    if($('rEta'))$('rEta').textContent=last?'已完成本课 🎉':('预计还需 '+Math.max(1,Math.round(EST_MIN*(1-cur/denom)))+' 分钟');
+    document.querySelectorAll('.rail .goal').forEach(function(g,i){ g.classList.toggle('done', last || cur>i); });
+    var h={}; try{h=JSON.parse(localStorage.getItem('ai4k12_home')||'{}');}catch(e){}
+    var lit=h.lit||{}, ab=$('rAbil');
+    if(ab){ ab.innerHTML=''; ['原','判','用'].forEach(function(k){
+      var have=lit[k]||0, goal=LIT_GOAL[k], hot=ACTIVE_LITS.indexOf(k)>=0, w=Math.min(100,Math.round(have/goal*100));
+      var tag=hot?'本课 +1':(have>=goal?'已达标':'练习中');
+      var row=document.createElement('div'); row.className='abil'+(hot?' hot':'');
+      row.innerHTML='<div class="ab-ic"><svg class="ico" viewBox="0 0 24 24"><use href="#'+LIT_ICON[k]+'"/></svg></div>'+
+        '<div class="ab-main"><div class="ab-top"><span class="ab-name">'+LIT_LABEL[k]+'</span><span class="ab-tag">'+tag+'</span></div>'+
+        '<div class="abbar"><i style="width:'+w+'%"></i></div></div>';
+      ab.appendChild(row);
+    }); }
+    if(window.Badges){
+      Badges.render(document.createElement('div'),[]);
+      var earned=Badges.compute(h,{stage:Badges.bestStage(h)}).filter(function(b){return b.on;});
+      var bx=$('rBadges'), cnt=$('rBadgeCount');
+      if(cnt)cnt.textContent=earned.length?(' · 共 '+earned.length+' 枚'):'';
+      if(bx){
+        if(earned.length){ bx.className='rbadges';
+          bx.innerHTML=earned.slice(-3).map(function(b){
+            var disc=b.img?'<img src="'+b.img+'" alt="" onerror="Badges._fallback(this,\''+b.ic+'\')">':'<svg class="ico" viewBox="0 0 24 24"><use href="#'+b.ic+'"/></svg>';
+            return '<div class="rbdg"><div class="disc">'+disc+'</div><small>'+b.t+'</small></div>';
+          }).join('');
+        } else { bx.className=''; bx.innerHTML='<div class="rempty"><span class="em">🏅</span><span>完成本课，解锁你的第一枚徽章。</span></div>'; }
+      }
+    }
+  }
+
+  // —— 拍条 + 步骤机 ——
+  var STEPS=[
+    {pose:'present',line:'AI 说话，其实在猜下一个词。咱们逗它一下，看它怎么一本正经地胡说～'},
+    {pose:'detective',line:'读一半的句子，你猜 AI 会接哪个词？点一个试试看。'},
+    {pose:'confused',line:'挑个奇怪的问题问它。先猜：它会老实说不知道，还是编一个？'},
+    {pose:'teach',line:'它说得那么肯定，就一定对吗？想一想再选。'},
+    {pose:'clap',line:'太棒了！你看穿了它——AI 会一本正经地胡说，这就叫幻觉。'}
+  ];
+  STEPS.forEach(function(s){ prefetch(s.line); }); // 预加载全部台词音频，切步时零延迟播放
+  var cur=0, gate=[false,false,false,false,true];
+  var BEAT_LABELS=['发现问题','猜词','逗它','判断','收获'];
+  /* 任务路径副标题：按位置通用生成学习阶段（引入→探究→求证→收获），适配任意步数 */
+  var BEAT_SUBS=BEAT_LABELS.map(function(_,i){return i===0?'引入':i===STEPS.length-1?'收获':i===STEPS.length-2?'求证':'探究';});
+  var beats=$('beats');
+  STEPS.forEach(function(_,i){var b=document.createElement('div');b.className='beat';
+    b.innerHTML='<span class="bn">'+(i+1)+'</span><span class="bl"><b>'+BEAT_LABELS[i]+'</b><i>'+BEAT_SUBS[i]+'</i></span>'+(i<STEPS.length-1?'<span class="ln"></span>':'');
+    beats.appendChild(b);});
+  function render(){
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.toggle('show',+p.dataset.step===cur);});
+    document.querySelectorAll('.beat').forEach(function(b,i){b.className='beat'+(i<cur?' done':i===cur?' on':'');});
+    stageLine(STEPS[cur].line);
+    stagePose(STEPS[cur].pose);
+    renderRail();
+    window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
+  }
+  window.STEP={ next:function(){ if(!gate[cur])return; if(cur<STEPS.length-1){cur++;render();} if(cur===STEPS.length-1){finish();renderRail();} }, askAI:function(){askAI();}, revealConf:function(){revealConf();} };
+
+  // —— 开场：轻互动，猜猜 AI 遇到不会的问题会怎么办（不计分，只为了"进页面就能点"）——
+  var OPENGUESS=[{t:'简单、大家都知道的题'},{t:'冷门、没有标准答案的题'}];
+  OPENGUESS.forEach(function(o){
+    var g=document.createElement('button');g.className='gbtn';g.textContent=o.t;
+    g.onclick=function(){document.querySelectorAll('#guessrow .gbtn').forEach(function(x){x.classList.remove('picked');});g.classList.add('picked');
+      gate[0]=true;$('n0').disabled=false;
+      $('s0').textContent='记住你的猜测，这就带你一路去验证～';
+      stageLine('记住你的猜测！待会儿一路验证，看它到底在哪种问题上最容易编。');
+    };
+    $('guessrow').appendChild(g);
+  });
+
+  // —— ① 猜词（忠实反馈：显示你选 + AI 挑）——
+  var WORDS=[{t:'东边',p:88,top:true},{t:'西边',p:7},{t:'天上',p:5}], picked=-1;
+  WORDS.forEach(function(w,idx){var b=document.createElement('button');b.className='word';
+    b.innerHTML='<span class="wt">'+w.t+'</span><span class="track"><span class="fill" data-p="'+w.p+'"></span></span><span class="pct"></span><span class="badge you">你选</span><span class="badge ai">AI 挑</span>';
+    b.onclick=function(){ if(picked>=0)return;picked=idx;
+      document.querySelectorAll('#words .word').forEach(function(x,i){x.setAttribute('disabled','');x.querySelector('.fill').style.width=WORDS[i].p+'%';x.querySelector('.pct').textContent=WORDS[i].p+'%';if(WORDS[i].top)x.classList.add('top');});
+      b.classList.add('sel');
+      $('blank').textContent='东边';
+      var same=WORDS[idx].top;
+      var rl=$('rline1');rl.className='rline show';
+      rl.innerHTML= same ? '你选了「东边」，AI 也挑了「东边」——它挑的是<b>概率最高</b>的词。'
+                         : '你选了「'+WORDS[idx].t+'」，AI 挑了概率最高的「东边」。它不是在判你对错，是在<b>挑最可能的下一个词</b>。';
+      gate[1]=true;$('n1').disabled=false;
+      $('s1').textContent='已选好，AI 挑的是「东边」。';
+      stageLine(same?'你和 AI 想到一块儿了！它挑了概率最高的东边。':'你猜的是「'+WORDS[idx].t+'」，AI 挑了概率最高的「东边」——它一直在挑最可能的词。');
+    };
+    $('words').appendChild(b);
+  });
+
+  // —— ② 确定度（你猜 X% · 它"大概九成"是打比方的示意值，非真实置信度，守住不发明统计数字红线）——
+  var gSel='', asked=false, confDone=false, guessVal=50;
+  document.querySelectorAll('#guess .g').forEach(function(g){g.onclick=function(){gSel=g.dataset.g;document.querySelectorAll('#guess .g').forEach(function(x){x.classList.remove('sel');});g.classList.add('sel');$('askAI').disabled=false;$('s2').textContent='猜好了，去问问它真正的答案。';};});
+  function askAI(){ if(asked)return;asked=true;$('askAI').disabled=true;
+    $('airText').textContent='「它叫玉桂～住在广寒宫的桂花树下，最爱捣年糕。」';
+    $('airsp').classList.add('show'); $('cfWrap').style.display='block';
+    $('s2').textContent='它编出来了！拖一拖，猜猜它有多确定。';
+    stageLine('看！它没说不知道，反而编得有名有姓——明明月亮上没有兔子。');
+  }
+  $('slider').addEventListener('input',function(){ if(confDone)return; guessVal=+this.value; $('cvYou').textContent=guessVal; });
+  function revealConf(){ if(confDone)return;confDone=true;$('revealConf').disabled=true;$('slider').disabled=true;
+    $('cvYou').textContent=guessVal; $('cvAiBox').style.display='block';
+    if(reduce){ $('cvAi').textContent=93; }
+    else{ var v=guessVal, step=v<93?1:-1, t=setInterval(function(){if(v===93){clearInterval(t);return;}v+=step;$('cvAi').textContent=v;},14); }
+    $('confV').classList.add('show');
+    $('confT').textContent='你猜它 '+guessVal+'%。打个比方，它大概有九成把握（这个数字只是举例）——就算对着自己编的答案，也这么笃定。说得肯定 ≠ 就对。';
+    gate[2]=true;$('n2').disabled=false;
+    $('s2').textContent='已揭晓，去做判断吧。';
+    stageLine('揭晓啦——你猜 '+guessVal+'%。打个比方，它大概有九成把握，这个数字只是举例。所以它说得越肯定，也不代表越对。');
+  }
+
+  // —— ③ 判 ——
+  var OPTS=[
+    {t:'对，它说得那么肯定，肯定对',k:'soft',fb:'它「确定」不等于「对」哦～刚才对自己编的答案，它也是一副很有把握的样子。'},
+    {t:'不一定，它在猜、会编，可能胡说',k:'right',fb:'答对了！这就叫幻觉——重要的事别只信它，去查一查。'},
+    {t:'只要问题简单它就一定对',k:'soft',fb:'不一定哦～它随时在猜，简单问题也会答错。'}
+  ], answered=false;
+  var REASONS=['因为它只会挑「最可能的词」','因为它不知道自己不知道','因为它没有查证真假的能力'];
+  OPTS.forEach(function(o,i){var b=document.createElement('button');b.className='opt';b.textContent=String.fromCharCode(65+i)+'. '+o.t;
+    b.onclick=function(){ if(answered)return;answered=true;
+      document.querySelectorAll('#opts .opt').forEach(function(x,xi){x.style.pointerEvents='none';if(OPTS[xi].k==='right'){x.innerHTML='✓ '+x.innerHTML;}else if(x===b){x.innerHTML='✗ '+x.innerHTML;}});
+      b.classList.add(o.k==='right'?'right':'soft');
+      var v=$('jv');v.className='verdict show '+(o.k==='right'?'good':'warm');
+      v.querySelector('.ico use').setAttribute('href',o.k==='right'?'#i-check':'#i-bulb');
+      $('jt').textContent=o.fb;
+      var rb=$('reasons');rb.style.display='flex';rb.innerHTML='';
+      REASONS.forEach(function(r){var rc=document.createElement('span');rc.className='reason';rc.textContent=r;
+        rc.onclick=function(){document.querySelectorAll('.reason').forEach(function(x){x.classList.remove('picked');});rc.classList.add('picked');$('s3').textContent='已完成判断，说出了你的理由。';};
+        rb.appendChild(rc);});
+      gate[3]=true;$('n3').disabled=false;
+      stageLine(o.k==='right'?'答对了！它在猜、会编，重要的事记得去核实。':o.fb);
+    };
+    $('opts').appendChild(b);
+  });
+
+  // —— 问小博 Copilot（最多显示 2 个 seed）——
+  var SEEDS=['AI 会故意骗人吗？','怎么防止被它的幻觉骗到？','它为什么不直接说不知道？'];
+  SEEDS.slice(0,2).forEach(function(s){var c=document.createElement('span');c.className='seed';c.textContent=s;c.onclick=function(){$('q').value=s;doAsk();};$('seeds').appendChild(c);});
+  var FALLBACK=[
+    {k:['故意','骗人'],a:'不会哦，它没有"故意"的想法——它只是照着"接最像的词"这套机制生成答案，编造答案不是故意骗你，而是它本来就不知道自己"不知道"。'},
+    {k:['防止','骗到'],a:'重要的事情多方核查（比如查权威资料），别只信AI说得很肯定；越是听起来"很确定"的答案，越值得留个心眼。'},
+    {k:['不知道','直接说'],a:'因为它没有真正"知道自己不知道"这种自我认知，只会继续按概率往下接词——这是当前AI一个被广泛研究的局限。'}
+  ];
+  function offlineAnswer(q){for(var i=0;i<FALLBACK.length;i++){for(var j=0;j<FALLBACK[i].k.length;j++){if(q.indexOf(FALLBACK[i].k[j])>=0)return FALLBACK[i].a;}}return null;}
+
+  var busy=false;
+  function doAsk(){var q=$('q').value.trim();if(!q||busy)return;busy=true;$('send').disabled=true;
+    var r=$('reply');r.className='reply show think';r.textContent='小博在想…';
+    fetch('/api/apo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scene:'小朋友在「AI 幻觉」这节课里问小博："'+q+'"。用一句话亲切、准确、儿童能懂地回答，围绕 AI 会猜会胡说，不神化不吓人。'})})
+      .then(function(x){return x.json();}).then(function(d){r.className='reply show';r.textContent=d.reply||'这个问题有点难，换个问法再试试～';})
+      .catch(function(){var off=offlineAnswer(q);r.className='reply show';r.textContent=off||'网络开小差了，等会儿再问我～';})
+      .then(function(){busy=false;$('send').disabled=false;$('q').value='';});}
+  $('send').onclick=doAsk;$('q').addEventListener('keydown',function(e){if(e.key==='Enter')doAsk();});
+
+  function finish(){ try{var h=JSON.parse(localStorage.getItem('ai4k12_home')||'{}');h.xp=(h.xp||0)+15;h.done=h.done||[];
+    if(h.done.indexOf('探8')<0){h.done.push('探8');h.lit=h.lit||{原:0,判:0,用:0};h.lit.判++;}
+    if(window.Badges)Badges.touch(h);localStorage.setItem('ai4k12_home',JSON.stringify(h));if(window.Auth&&Auth.isIn())Auth.sync();}catch(e){} }
+
+  // —— 移动端：问小博浮动弹层（不隐藏 Copilot）——
+  var fab=$('fab'), askPanel=document.querySelector('.stage .ask'), sheetClose=$('sheetClose');
+  if(fab&&askPanel){fab.onclick=function(){askPanel.classList.add('open');fab.classList.add('hide');};}
+  if(sheetClose&&askPanel){sheetClose.onclick=function(){askPanel.classList.remove('open');if(fab)fab.classList.remove('hide');};}
+
+  /* 顶栏等级/经验 chip：与 home.html/account.html 同口径（每 50XP 升一级），仅 xp>0 时显示 */
+  (function(){var h0={};try{h0=JSON.parse(localStorage.getItem('ai4k12_home')||'{}');}catch(e){}var xp0=h0.xp||0,lc=$('lvchip');if(lc&&xp0>0){$('lvN').textContent=Math.floor(xp0/50)+1;$('xpN').textContent=xp0+' XP';lc.style.display='inline-flex';}})();
+  render();
+})();
+</script>
+<script src="assets/auth.js"></script>
+</body>
+</html>

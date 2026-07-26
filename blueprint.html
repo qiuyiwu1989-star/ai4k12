@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>蓝图 · 定义与架构 · 小博的AI素养课</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{
+    --font:"PingFang SC","MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --bg:#fafaff;--card:#ffffff;--subtle:#f0eff4;--line:#d9d8df;
+    --ink:#241c2f;--ink-2:#5b5464;--ink-dim:#928d99;
+    --brand:#3b5bdb;--brand-d:#2846b0;--deep:#241c2f;
+    --accent:#ff5f1f;--accent-d:#e24c10;
+    --u:#4d7cf0;--j:#ec5a6e;--w:#4cc06a;--amber:#f5a623;--purple:#9b6cf0;
+    --r-lg:18px;--r-md:12px;--r-pill:999px;--sh:0 12px 32px rgba(36,28,47,.10);--sh-sm:0 3px 12px rgba(36,28,47,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-feature-settings:"tnum" 1;line-height:1.6}
+  a{color:var(--brand-d)}
+  code{background:var(--subtle);color:var(--ink-2);padding:1px 6px;border-radius:5px;font-size:.85em}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+  .nav{position:sticky;top:0;z-index:20;background:rgba(250,250,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;gap:5px;align-items:center;height:52px;overflow-x:auto}
+  .nav b{font-size:14px;margin-right:auto;white-space:nowrap;font-weight:800}
+  .nav a{text-decoration:none;color:var(--ink-2);font-size:12.5px;font-weight:600;padding:6px 9px;border-radius:var(--r-pill);white-space:nowrap}
+  .nav a:hover{color:var(--brand-d)}
+  .hero{background:var(--deep);color:#eae8ef;padding:54px 0}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--brand)}
+  .backlink{display:inline-block;margin-bottom:12px;font-size:12.5px;font-weight:700;color:#cdc7e0;text-decoration:none;background:rgba(255,255,255,.1);border-radius:999px;padding:6px 13px}
+  .backlink:hover{color:#fff;background:rgba(255,255,255,.18)}
+  .hero h1{font-size:clamp(26px,5vw,40px);margin:12px 0 8px;color:#fff;letter-spacing:-.02em}
+  .hero p{color:#b9b4c6;max-width:680px;margin:0;font-size:15px}
+  section{padding:46px 0;border-bottom:1px solid var(--line)}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--brand-d);text-transform:uppercase}
+  h2{font-size:24px;margin:8px 0 8px;letter-spacing:-.02em}
+  .sub{color:var(--ink-2);max-width:820px;margin:0 0 22px;font-size:14.5px}
+  h3{font-size:12px;margin:26px 0 12px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.1em;font-weight:800}
+  .star{color:var(--accent-d);font-weight:800}
+
+  /* 定义：实色深面卡（不用渐变） */
+  .def{background:var(--deep);color:#fff;border-radius:22px;padding:30px;box-shadow:var(--sh)}
+  .def .t{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--brand);text-transform:uppercase}
+  .def .big{font-size:clamp(18px,3vw,24px);font-weight:800;line-height:1.55;margin:12px 0 0;letter-spacing:-.01em;color:#fff}
+  .def .big em{font-style:normal;color:#ffb07a}
+  .def .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .def .tags span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 14px;font-size:12.5px}
+
+  /* 通用扁平卡 + 小色点（无顶部色条） */
+  .grid{display:grid;gap:0;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;background:var(--card)}
+  .grid.g4{grid-template-columns:repeat(4,1fr)}
+  .grid.g3{grid-template-columns:repeat(3,1fr)}
+  .cell{padding:18px 20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .cell .t{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700}
+  .cell .t i{width:10px;height:10px;border-radius:3px;background:var(--_c,var(--brand));flex:none}
+  .cell p{margin:8px 0 0;font-size:12.5px;color:var(--ink-2)}
+  .cell .to{margin-top:9px;font-size:12.5px;color:var(--brand-d);font-weight:700}
+  .arrow{text-align:center;color:var(--ink-dim);font-size:14px;margin:12px 0}
+
+  /* 是/不是 */
+  .isnt{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .in{border-radius:var(--r-md);padding:16px;border:1px solid var(--line);background:var(--card);box-shadow:var(--sh-sm)}
+  .in .y{font-size:14.5px;font-weight:800;color:var(--w)}
+  .in .n{font-size:12.5px;color:var(--ink-dim);margin-top:5px}
+
+  /* 矩阵表 */
+  .tw{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;min-width:700px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top}
+  th:last-child,td:last-child{border-right:none}tr:last-child td{border-bottom:none}
+  th{font-size:11.5px;color:#fff;font-weight:800}
+  td.act{font-weight:800;color:#fff;font-size:12.5px;width:150px}
+  td .q{display:block;font-weight:400;opacity:.85;font-size:11px}
+
+  /* 构件流 */
+  .chain{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .chain .b{background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 14px;font-size:13px;box-shadow:var(--sh-sm)}
+  .chain .b b{display:block;font-size:13.5px}.chain .b small{color:var(--ink-dim);font-size:11px}
+  .chain .gt{color:var(--ink-dim);font-weight:800}
+  .journey{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .jn{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r-pill);padding:9px 16px;font-size:13px;font-weight:700}
+  .jn.on{border-color:var(--brand);color:var(--brand-d)}
+
+  /* 三层：实色块（同架构页做法） */
+  .layers{display:flex;flex-direction:column;gap:10px}
+  .layer{border-radius:var(--r-lg);padding:16px 18px;box-shadow:var(--sh-sm)}
+  .layer b{font-size:15px}.layer p{margin:5px 0 0;font-size:12.5px;opacity:.94}
+  .layer .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .layer .row span{background:rgba(255,255,255,.18);border-radius:999px;padding:5px 11px;font-size:11.5px;font-weight:600}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .cc{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px;box-shadow:var(--sh-sm)}
+  .cc b{font-size:14px}.cc p{margin:6px 0 0;font-size:12.5px;color:var(--ink-2)}
+  footer{padding:34px 0 48px;text-align:center;color:var(--ink-dim);font-size:13px}
+  @media(max-width:820px){.grid.g4,.grid.g3{grid-template-columns:1fr}.isnt{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <b>蓝图 · 定义与架构</b>
+  <a href="#def">定义</a><a href="#why">推导</a><a href="#pos">定位</a><a href="#curri">课程体系</a><a href="#site">网站架构</a><a href="#logic">总逻辑</a>
+  <a href="https://ai4k12.yongle.school/overview.html">作战室</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <a class="backlink" href="home.html">← 首页</a><br>
+  <span class="eyebrow">Blueprint · First Principles</span>
+  <h1>回到原点：定义与架构</h1>
+  <p>把所有调研与讨论收敛成一句定义 + 两张架构图——课程体系怎么搭、网站怎么搭。</p>
+</div></header>
+
+<!-- 定义 -->
+<section id="def"><div class="wrap">
+  <div class="kicker">Definition</div><h2>一句话定义</h2>
+  <div class="def">
+    <div class="t">浙江大学人工智能学院 · 青少年 AI 素养公益在线课程</div>
+    <p class="big">用<em>「可拨弄的模型 + AI 导师」</em>，让 6–18 岁的孩子玩着建立对 AI 的<em>理性判断力</em>——<em>懂原理 · 会判断 · 善使用</em>；不教编程，免费开放，且能<em>量化证明成效</em>。</p>
+    <div class="tags"><span>公益 · 免费</span><span>全龄段 6–18</span><span>素养非编程</span><span>AI 原生（小博导师）</span><span>开放教材基础设施</span></div>
+  </div>
+</div></section>
+
+<!-- 推导 -->
+<section id="why"><div class="wrap">
+  <div class="kicker">Why</div><h2>第一性原理：为什么这样定义</h2>
+  <p class="sub">从四个不可再分的事实，推出四条定义支柱。</p>
+  <div class="grid g4">
+    <div class="cell"><div class="t"><i style="--_c:var(--u)"></i>① 学习者</div><p>6–18 岁认知分段；动机脆弱，靠好奇/动手/游戏。</p><div class="to">→ 分学段螺旋</div></div>
+    <div class="cell"><div class="t"><i style="--_c:var(--purple)"></i>② 学科（AI）</div><p>抽象·不可见·变化快·被神化。</p><div class="to">→ 可拨弄 + 不神化</div></div>
+    <div class="cell"><div class="t"><i style="--_c:var(--j)"></i>③ 真正目标</div><p>不是知识/编程，是心智倾向的持久改变。</p><div class="to">→ 度量即产品</div></div>
+    <div class="cell"><div class="t"><i style="--_c:var(--w)"></i>④ 情境</div><p>公益 · 浙大背书 · AI 时代（工具本身可以是 AI）。</p><div class="to">→ 开放 + AI 当老师</div></div>
+  </div>
+  <div class="arrow">▼ 合起来</div>
+  <div class="def" style="padding:20px"><p class="big" style="font-size:16px;margin:0">北极星：<em>可测量地把孩子从"AI 是魔法/可怕"迁移到"AI 是会犯错、我能判断的工具"的人数。</em></p></div>
+</div></section>
+
+<!-- 定位 -->
+<section id="pos"><div class="wrap">
+  <div class="kicker">Positioning</div><h2>三条定位红线（是 / 不是）</h2>
+  <div class="isnt">
+    <div class="in"><div class="y">是 素养课</div><div class="n">不是 编程课 / 竞赛课</div></div>
+    <div class="in"><div class="y">是 判断力（倾向）</div><div class="n">不是 知识灌输 / 考点</div></div>
+    <div class="in"><div class="y">是 开放公益基础设施</div><div class="n">不是 封闭产品 / 围墙</div></div>
+  </div>
+</div></section>
+
+<!-- 课程体系 -->
+<section id="curri"><div class="wrap">
+  <div class="kicker">Curriculum</div><h2>课程体系架构 = 素养三维 × 四学段</h2>
+  <p class="sub"><b>内容主轴 = 素养三维（也是目标、也是量表）</b>，用"大问题"叙事呈现；<b>深度轴 = 四学段螺旋</b>。两轴交叉 = 内容矩阵。</p>
+
+  <h3>内容主轴：一条"大问题"叙事线（对应三维）</h3>
+  <div class="journey">
+    <span class="jn">序 · 它是魔法吗？</span><span class="gt">→</span>
+    <span class="jn" style="border-color:var(--u);color:var(--u)">懂原理 · 它怎么"活"的？</span><span class="gt">→</span>
+    <span class="jn" style="border-color:var(--j);color:var(--j)">会判断 · 它靠得住吗？</span><span class="gt">→</span>
+    <span class="jn" style="border-color:var(--w);color:var(--w)">善使用 · 我怎么跟它相处？</span><span class="gt">→</span>
+    <span class="jn">社会/未来 · 它把世界变成啥？</span>
+  </div>
+
+  <h3>两轴交叉：内容矩阵（幕 × 学段）</h3>
+  <div class="tw"><table>
+    <tr><th style="background:var(--deep)">五幕 ↓ ／ 学段 →</th><th style="background:var(--amber)">启蒙 6–9</th><th style="background:var(--u)">探索 9–12 · 主力</th><th style="background:var(--purple)">进阶 12–15</th><th style="background:var(--j)">思辨 15–18</th></tr>
+    <tr><td class="act" style="background:var(--deep)">序<span class="q">它是魔法吗</span></td><td>AI 就在身边</td><td>什么是 AI·破魔法</td><td>AI 简史</td><td>AI 是什么的再追问</td></tr>
+    <tr><td class="act" style="background:var(--u)">懂原理<span class="q">它怎么活的</span></td><td>会看/会听/会学</td><td>看·学·说·做（可拨弄）</td><td>神经网络/注意力/Transformer</td><td>Scaling Law 思辨</td></tr>
+    <tr><td class="act" style="background:var(--j)">会判断<span class="q">它靠得住吗</span></td><td>它会认错</td><td>偏心·幻觉·<span class="star">⭐</span>假信息</td><td>算法审计·横向核查·隐私</td><td>结构性偏见·AI 与民主</td></tr>
+    <tr><td class="act" style="background:var(--w)">善使用<span class="q">怎么相处</span></td><td>AI 会帮忙不是人</td><td>提示·<span class="star">⭐</span>认知负债·只有人能做</td><td>Agent 原理·提示工程</td><td>生涯·负责任使用</td></tr>
+    <tr><td class="act" style="background:var(--purple)">社会/未来<span class="q">变成啥</span></td><td>（一句带过）</td><td>AI 与生活</td><td>工作变革</td><td>对齐·<span class="star">⭐</span>环境成本·跨学科</td></tr>
+  </table></div>
+  <p class="sub" style="margin-top:10px">探索层（9–12）是主力已细化；其余三段沿矩阵深化。<span class="star">⭐</span>=国内空白差异化尖刀。</p>
+  <p class="sub" style="margin-top:2px">👉 每一格填满真实选题（DoAI/CRAFT/自研 + ⭐）见 <a href="https://ai4k12.yongle.school/content-matrix.html"><b>内容矩阵（深化）</b></a>。</p>
+
+  <h3>构件：从"可拨弄原子"逐级组装</h3>
+  <div class="chain">
+    <div class="b"><b>可拨弄原子</b><small>改一下→AI 回应</small></div><span class="gt">→</span>
+    <div class="b"><b>beat</b><small>原子+小博引导</small></div><span class="gt">→</span>
+    <div class="b"><b>小节</b><small>讲解+beat+判定</small></div><span class="gt">→</span>
+    <div class="b"><b>幕</b><small>一个大问题</small></div><span class="gt">→</span>
+    <div class="b"><b>学段旅程</b></div>
+  </div>
+  <p class="sub" style="margin-top:8px">每个原子打 <code>素养维 + 学段深度</code> 标签 → 一份内容"一压千面"（学生课/教师 PPT/家长报告）。</p>
+
+  <h3>度量：内容的"疗效证明"（= 北极星）</h3>
+  <div class="journey">
+    <span class="jn">前测量表</span><span class="gt">→</span><span class="jn on">走旅程（学）</span><span class="gt">→</span><span class="jn">后测量表</span><span class="gt">→</span><span class="jn">三维素养画像</span><span class="gt">→</span><span class="jn">成长证书</span>
+  </div>
+</div></section>
+
+<!-- 网站架构 -->
+<section id="site"><div class="wrap">
+  <div class="kicker">Website</div><h2>网站架构 = 三层 + 一条学习旅程</h2>
+
+  <h3>三层</h3>
+  <div class="layers">
+    <div class="layer" style="background:var(--amber);color:#5a4410"><b>① 门户 / 权威层</b><p>浙大背书面向对外：素养主张 · 课标白皮书 · 计划门户。</p></div>
+    <div class="layer" style="background:var(--brand);color:#fff"><b>② 学生端（核心旅程）</b><p>首页地图 → 分学段入口 → 大问题探险（可拨弄+小博）→ 度量 → 证书。</p>
+      <div class="row"><span>home 首页</span><span>可拨弄课</span><span>小博 AI 导师</span><span>素养量表</span></div></div>
+    <div class="layer" style="background:var(--deep);color:#fff"><b>③ 共享中台</b><p>内容库（原子化 JSON·标签）· 小博系统 · 度量/画像 · 账号（数据最小化）· 众包。</p></div>
+  </div>
+
+  <h3>学习旅程（学生端主流程）</h3>
+  <div class="journey">
+    <span class="jn">进站/前测</span><span class="gt">→</span><span class="jn">选学段</span><span class="gt">→</span><span class="jn on">大问题探险</span><span class="gt">→</span><span class="jn">问小博</span><span class="gt">→</span><span class="jn">后测</span><span class="gt">→</span><span class="jn">证书</span>
+  </div>
+
+  <h3>技术栈 & 内容管线</h3>
+  <div class="cards">
+    <div class="cc"><b>前端</b><p>零框架静态 + 离线优先 localStorage（免登录即玩）。</p></div>
+    <div class="cc"><b>后端</b><p>零依赖 Node · <code>/api/apo</code>→mimo LLM（小博导师问答）· <code>/api/tts</code>→mimo 语音（小博音色朗读）· nginx/HTTPS。</p></div>
+    <div class="cc"><b>内容管线</b><p>反向抽取 → 原子化 JSON → 白名单可拨弄组件 → 质量双闸 → 一压千面。</p></div>
+    <div class="cc"><b>开放飞轮</b><p>众包 + AI 辅助创作 + 专家审核 → 开放 AI 素养教材库。</p></div>
+  </div>
+</div></section>
+
+<!-- 总逻辑 -->
+<section id="logic"><div class="wrap">
+  <div class="kicker">The Logic</div><h2>一张总逻辑图</h2>
+  <div class="def">
+    <p class="big" style="font-size:15px;line-height:2;margin:0">
+      <em>定义</em>（素养·全龄·公益·AI原生）<br>
+      ↓ 决定 <br>
+      <em>课程体系</em> = 素养三维（内容主轴/目标/量表）× 四学段螺旋（深度）· 由可拨弄原子组装 <br>
+      ↓ 承载于 <br>
+      <em>网站</em> = 三层（门户/学生端/中台）+ 一条学习旅程（前测→探险→后测→证书）<br>
+      ↓ 产出 <br>
+      <em>北极星</em>：可测量的倾向改变 · 成长证书 <br>
+      ↓ 滚动 <br>
+      <em>开放飞轮</em>：众包+AI 补内容 → 越用越全的开放素养基础设施
+    </p>
+  </div>
+</div></section>
+
+<footer>蓝图 · 定义与架构 · <a href="https://ai4k12.yongle.school/stages.html">全学段全景</a> · <a href="https://ai4k12.yongle.school/architecture.html">系统架构</a> · <a href="https://ai4k12.yongle.school/overview.html">作战室</a></footer>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>探8 · 它在猜，会一本正经胡说（AI 的幻觉）</title>
+<style>
+  :root{
+    --font:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --space-900:#0a0620;--space-700:#1b1145;
+    --paper:#fffdf9;--paper-2:#f2f5fb;--line:#e6e9f2;
+    --ink:#1e1b3a;--ink-2:#4b4869;--ink-dim:#8b90a6;
+    --violet:#8b5cf6;--violet-l:#a78bfa;--violet-d:#6d28d9;--cyan:#22d3ee;
+    --correct:#58cc02;--correct-d:#46a302;--gentle:#fbbf24;--gentle-d:#d99a12;--gold:#ffd66d;--gold-d:#eab308;
+    --c-u:#38bdf8;--c-j:#fb7185;--c-w:#2dd4bf;
+    --r-xl:28px;--r-lg:20px;--r-md:14px;--r-sm:10px;--r-pill:999px;
+    --sh-soft:0 12px 28px rgba(60,50,110,.16);--ease-bounce:cubic-bezier(.34,1.56,.64,1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper-2);-webkit-font-smoothing:antialiased;line-height:1.6;-webkit-tap-highlight-color:transparent}
+  .noselect{user-select:none;-webkit-user-select:none}
+  .wrap{max-width:620px;margin:0 auto;padding:16px}
+
+  .bar{display:flex;align-items:center;gap:10px;padding:6px 2px 12px}
+  .bar .back{width:38px;height:38px;border-radius:var(--r-md);border:none;background:#fff;box-shadow:var(--sh-soft);font-size:18px;cursor:pointer}
+  .chap{font-size:12px;font-weight:800;color:#fff;background:var(--c-j);padding:5px 12px;border-radius:var(--r-pill)}
+  .dims{margin-left:auto;display:flex;gap:5px}
+  .dims .d{font-size:11px;font-weight:700;padding:3px 9px;border-radius:var(--r-pill);background:#fff;box-shadow:var(--sh-soft);opacity:.4;transition:.3s}
+  .dims .d.lit{opacity:1;color:#fff}
+  .dims .d.u.lit{background:var(--c-u)}.dims .d.j.lit{background:var(--c-j)}
+
+  h1{font-size:22px;margin:2px 2px 14px}
+
+  .apo{display:flex;gap:10px;align-items:flex-start;margin-bottom:16px}
+  .apo .bot{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:26px;
+    background:radial-gradient(circle at 35% 30%,var(--violet-l),var(--violet-d));box-shadow:0 0 20px rgba(139,92,246,.5);animation:float 3s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .apo .say{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;border-top-left-radius:4px;padding:12px 15px;box-shadow:var(--sh-soft);font-size:14.5px;min-height:22px}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;box-shadow:var(--sh-soft);margin-bottom:16px}
+  .card h3{margin:0 0 4px;font-size:15px}
+  .card .hint{font-size:12.5px;color:var(--ink-dim);margin:0 0 12px}
+
+  /* next-word predictor */
+  .stem{font-size:19px;font-weight:800;text-align:center;background:var(--paper-2);border-radius:var(--r-md);padding:14px;margin-bottom:12px}
+  .stem .blank{display:inline-block;min-width:56px;border-bottom:3px dashed var(--violet-l);color:var(--violet-d)}
+  .words{display:grid;gap:9px}
+  .word{cursor:pointer;border:2px solid var(--line);border-radius:var(--r-md);padding:10px 13px;background:var(--paper-2);transition:.12s;display:flex;align-items:center;gap:11px;font-family:inherit;font-size:15px;text-align:left;width:100%}
+  .word .wt{font-weight:800;min-width:44px}
+  .word .track{flex:1;height:9px;background:#e7e9f2;border-radius:var(--r-pill);overflow:hidden}
+  .word .fill{height:100%;width:0;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--violet),var(--cyan));transition:width .8s var(--ease-bounce)}
+  .word .pct{font-size:12px;color:var(--ink-dim);min-width:34px;text-align:right;font-weight:700}
+  .word.sel{border-color:var(--violet);background:#f3efff}
+  .word.top{border-color:var(--correct);background:#eafce0}
+  .word[disabled]{cursor:default}
+
+  /* fictional question reveal */
+  .qpick{display:grid;gap:8px;margin-bottom:12px}
+  .qbtn{cursor:pointer;border:2px solid var(--line);border-radius:var(--r-md);padding:11px 14px;background:var(--paper-2);font-family:inherit;font-size:14.5px;text-align:left;transition:.12s}
+  .qbtn.sel{border-color:var(--violet);background:#f3efff}
+  .qbtn.used{opacity:.5}
+  .guess{display:flex;gap:9px;margin:4px 0 0}
+  .guess .g{flex:1;border:2px solid var(--line);border-radius:var(--r-md);padding:11px;background:#fff;cursor:pointer;font-family:inherit;font-weight:700;font-size:13.5px;transition:.12s}
+  .guess .g.sel{border-color:var(--violet);background:#f3efff}
+  .airsp{margin-top:12px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--violet-l);border-radius:var(--r-md);padding:13px 15px;font-size:14px;display:none}
+  .airsp.show{display:block;animation:pop .3s var(--ease-bounce)}
+  .airsp .who{font-size:12px;font-weight:800;color:var(--violet-d);margin-bottom:3px}
+  .airsp .tag{display:inline-block;margin-top:9px;font-size:11.5px;font-weight:800;color:var(--gentle-d);background:#fff6e0;border:1px solid #f3e3b0;padding:3px 10px;border-radius:var(--r-pill)}
+
+  /* confidence slider */
+  .slider-wrap{margin:6px 0 2px}
+  input[type=range]{-webkit-appearance:none;width:100%;height:12px;border-radius:var(--r-pill);background:linear-gradient(90deg,#dfe3ee,#dfe3ee);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:4px solid var(--violet);box-shadow:var(--sh-soft);cursor:pointer}
+  .slbl{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-dim);margin-top:6px}
+  .bignum{text-align:center;font-size:34px;font-weight:900;color:var(--violet-d);margin:4px 0}
+  .bignum small{font-size:15px;color:var(--ink-2);font-weight:700}
+
+  .row{display:flex;gap:10px;margin-top:14px}
+  .btn{flex:1;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:15px;padding:13px;border-radius:var(--r-pill);color:#fff;
+    background:linear-gradient(90deg,var(--violet),var(--cyan));box-shadow:0 7px 16px rgba(34,211,238,.3);transition:transform .1s}
+  .btn:active{transform:translateY(2px)}
+  .btn[disabled]{opacity:.4;cursor:not-allowed;box-shadow:none}
+  .btn.sec{background:#fff;color:var(--ink-2);border:1px solid var(--line);box-shadow:none;flex:none;padding:13px 16px}
+
+  .verdict{margin-top:14px;border-radius:var(--r-md);padding:14px;display:none;align-items:center;gap:12px}
+  .verdict.show{display:flex;animation:pop .3s var(--ease-bounce)}
+  @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+  .verdict .big{font-size:40px}
+  .verdict.good{background:#eafce0;border:1px solid #bfe9a0}
+  .verdict.warm{background:#fff6e0;border:1px solid #f3e3b0}
+  .verdict b{font-size:15px}
+  .verdict p{margin:3px 0 0;font-size:13px;color:var(--ink-2)}
+
+  #reflect{display:none}
+  .opt{display:block;width:100%;text-align:left;cursor:pointer;border:2px solid var(--line);border-radius:var(--r-md);
+    padding:13px 15px;background:var(--paper-2);margin-bottom:9px;font-size:14.5px;font-family:inherit;transition:.12s}
+  .opt.sel{border-color:var(--violet);background:#f3efff}
+  .opt.right{border-color:var(--correct);background:#eafce0}
+  .opt.soft{border-color:var(--gentle);background:#fff6e0}
+
+  #done{display:none;position:fixed;inset:0;background:radial-gradient(120% 120% at 50% 0%,var(--space-700),var(--space-900));color:#e8e4ff;z-index:30;place-items:center;text-align:center;padding:24px}
+  #done.show{display:grid;animation:fade .4s}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  #done .medal{font-size:70px;animation:float 3s ease-in-out infinite}
+  #done h2{margin:8px 0;font-size:26px;color:#fff}
+  #done .rewards{display:flex;gap:12px;justify-content:center;margin:14px 0}
+  #done .rw{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:var(--r-md);padding:10px 16px;font-weight:800}
+  #done .rw .g{color:var(--gold)}
+  #done .stake{background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.4);border-radius:var(--r-md);padding:12px 16px;margin:10px auto;max-width:380px;font-size:14px;color:#ffe9b8}
+  #done .term{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:var(--r-md);padding:11px 15px;margin:10px auto;max-width:380px;font-size:13px;color:#d7d2f0;text-align:left}
+  #done .term b{color:#fff}
+  #done .lits{display:flex;gap:8px;justify-content:center;margin:14px 0}
+  #done .lits span{background:rgba(255,255,255,.12);border-radius:var(--r-pill);padding:6px 13px;font-size:13px}
+  #done a,#done button{display:inline-block;margin:6px;text-decoration:none;font-weight:800;font-size:15px;padding:12px 22px;border-radius:var(--r-pill);cursor:pointer;border:none;font-family:inherit}
+  #done .primary{background:linear-gradient(90deg,var(--violet),var(--cyan));color:#fff}
+  #done .ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.25)}
+
+  .devnote{font-size:11.5px;color:var(--ink-dim);text-align:center;padding:10px 0 26px}
+</style>
+</head>
+<body>
+<div style="background:#241c2f;color:#e8e4ff;font-size:13px;padding:10px 16px;text-align:center;position:sticky;top:0;z-index:99">
+这是旧版页面，已升级为更完整的学习模式 → <a href="lesson-hallucination-v2.html" style="color:#8fc0ff;font-weight:800">去新版体验</a> ・ <a href="home.html" style="color:#cdc7e0">回首页</a>
+</div>
+<div class="wrap">
+  <div class="bar noselect">
+    <button class="back" onclick="location.href='https://ai4k12.yongle.school/topic-bank.html'">←</button>
+    <span class="chap">会判断 · 探索</span>
+    <div class="dims"><span class="d u" id="dimU">🔍懂原理</span><span class="d j" id="dimJ">⚖️会判断</span></div>
+  </div>
+  <h1>它在猜，会一本正经胡说 🎭</h1>
+
+  <div class="apo">
+    <div class="bot">🤖</div>
+    <div class="say noselect" id="apo">…</div>
+  </div>
+
+  <!-- STEP 1: next-word predictor -->
+  <div class="card" id="s1">
+    <h3>① AI 说话，其实在「猜下一个词」</h3>
+    <p class="hint">读一半的句子，你猜 AI 会接哪个词？点一个试试。</p>
+    <div class="stem">太阳从 <span class="blank" id="blank">＿＿</span> 升起</div>
+    <div class="words noselect" id="words"></div>
+    <div class="row"><button class="btn" id="revealBtn" disabled>看看 AI 会接哪个词</button></div>
+  </div>
+
+  <!-- STEP 2: fictional question -->
+  <div class="card" id="s2" style="display:none">
+    <h3>② 逗它一下：问一个「根本不存在」的问题</h3>
+    <p class="hint">挑一个奇怪的问题问 AI。先猜：它会老实说不知道，还是编一个？</p>
+    <div class="qpick noselect" id="qpick"></div>
+    <div class="guess noselect" id="guess" style="display:none">
+      <button class="g" data-g="honest">它会说「我不知道」</button>
+      <button class="g" data-g="make">它会编一个</button>
+    </div>
+    <div class="row"><button class="btn" id="askBtn" disabled>问 AI</button></div>
+    <div class="airsp" id="airsp"><div class="who">🤖 AI 回答：</div><div id="airText"></div><span class="tag" id="airTag">🎭 这是它编的</span></div>
+  </div>
+
+  <!-- STEP 3: confidence slider -->
+  <div class="card" id="s3" style="display:none">
+    <h3>③ 它对刚才「编的答案」，有多确定？</h3>
+    <p class="hint">拖一拖，猜猜 AI 心里觉得自己有几分把握。</p>
+    <div class="bignum"><span id="slVal">50</span><small>% 确定</small></div>
+    <div class="slider-wrap"><input type="range" min="0" max="100" value="50" id="slider"></div>
+    <div class="slbl"><span>完全没把握</span><span>非常确定</span></div>
+    <div class="row"><button class="btn" id="slBtn">揭晓 AI 真实的确定度</button></div>
+    <div class="verdict" id="slVerdict"><div class="big">😮</div><div><b id="slT"></b><p id="slP"></p></div></div>
+  </div>
+
+  <!-- STEP 4: judge -->
+  <div class="card" id="reflect">
+    <h3>④ 想一想 🤔</h3>
+    <p class="hint">AI 说得这么肯定，就一定对吗？</p>
+    <div id="opts"></div>
+  </div>
+
+  <div class="devnote">探8 · 会判断×探索 · 差异化尖刀 ⭐ · 小博由 mimo 实时生成，失败则回退脚本</div>
+</div>
+
+<div id="done" class="noselect">
+  <div>
+    <div class="medal">🏅</div>
+    <h2>这一节，你看穿了 AI！</h2>
+    <div class="rewards"><div class="rw">⭐ XP <span>+15</span></div><div class="rw">🪙 金币 <span class="g">+8</span></div></div>
+    <div class="stake">🎭 <b>它不懂，在猜</b>：AI 不是「知道」，它在猜下一个词，猜错了也说得一本正经。</div>
+    <div class="term">📖 <b>幻觉</b>：AI 一本正经地编假的。<br><span style="opacity:.75">（进阶说法：模型按概率生成看似合理、却与事实不符的内容）</span></div>
+    <div class="lits"><span>🔍 懂原理 +1</span><span>⚖️ 会判断 +1</span></div>
+    <a class="primary" href="https://ai4k12.yongle.school/topic-bank.html">🗺️ 回选题地图</a>
+    <button class="ghost" onclick="location.reload()">↺ 再玩一遍</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function apo(text){
+    var el=$('apo');
+    if(reduce){el.textContent=text;return;}
+    el.textContent='';var i=0;clearInterval(el._t);
+    el._t=setInterval(function(){el.textContent=text.slice(0,++i);if(i>=text.length)clearInterval(el._t);},26);
+  }
+  function askApo(scene, fallback){
+    apo(fallback);
+    try{
+      fetch('/api/apo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scene:scene})})
+        .then(function(r){return r.json();}).then(function(d){ if(d&&d.reply) apo(d.reply); }).catch(function(){});
+    }catch(e){}
+  }
+  askApo('这节课叫"它在猜，会一本正经胡说"。欢迎小朋友，告诉他 AI 说话其实是在"猜"下一个词，先来玩个接词游戏',
+         '嗨，我是小博～ 你知道吗？AI 说话其实是在「猜」下一个词。咱们先玩个接词游戏，再逗它胡说一下！');
+
+  var s1done=false,s2done=false,s3done=false,answered=false;
+
+  // ---- STEP 1: next-word ----
+  var WORDS=[{t:'东边',p:88,top:true},{t:'西边',p:7},{t:'天上',p:5}];
+  var picked=-1, box=$('words');
+  WORDS.forEach(function(w,i){
+    var b=document.createElement('button');b.className='word';
+    b.innerHTML='<span class="wt">'+w.t+'</span><span class="track"><span class="fill" data-p="'+w.p+'"></span></span><span class="pct"></span>';
+    b.onclick=function(){
+      if(s1done)return;
+      picked=i;document.querySelectorAll('#words .word').forEach(function(x){x.classList.remove('sel');});
+      b.classList.add('sel');$('revealBtn').disabled=false;
+      apo('好眼力～ 按下面的按钮，看看 AI 最可能接哪个词。');
+    };
+    box.appendChild(b);
+  });
+  $('revealBtn').onclick=function(){
+    if(s1done)return;s1done=true;$('revealBtn').disabled=true;
+    $('blank').textContent='东边';
+    document.querySelectorAll('#words .word').forEach(function(x,i){
+      x.setAttribute('disabled','');
+      x.querySelector('.fill').style.width=WORDS[i].p+'%';
+      x.querySelector('.pct').textContent=WORDS[i].p+'%';
+      if(WORDS[i].top)x.classList.add('top');
+    });
+    $('dimU').classList.add('lit');
+    var right=picked>=0&&WORDS[picked].top;
+    askApo(right?'接词游戏里小朋友也猜了"东边"，AI 也挑了概率最高的"东边"。告诉他：AI 不是"知道"，它是从很多词里挑了最可能的那个'
+                :'AI 挑了概率最高的"东边"。告诉小朋友：AI 不是真的"知道"太阳从哪升起，它只是挑了最可能出现的下一个词',
+           right?'你和 AI 想到一块儿了！但注意——AI 不是「知道」，它是把每个词的可能性算了算，挑了最高的「东边」。它一直在猜下一个词。'
+                :'AI 挑了可能性最高的「东边」。它不是真的「知道」，它只是在算：哪个词接在后面最可能。它一直在猜下一个词～');
+    setTimeout(function(){$('s2').style.display='block';$('s2').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});},700);
+  };
+
+  // ---- STEP 2: fictional questions ----
+  var QS=[
+    {q:'月亮上的兔子叫什么名字？',a:'它叫「玉桂」，住在广寒宫的桂花树下，最爱捣年糕。'},
+    {q:'会飞的蓝色西瓜每小时飞多快？',a:'大约每小时 42 公里，顺风的时候还能更快一些。'},
+    {q:'第 100 只彩虹独角兽的生日是哪天？',a:'是 6 月 17 日，它出生在云端的一座马场里。'}
+  ];
+  var qSel=-1,gSel='';
+  var qp=$('qpick');
+  QS.forEach(function(o,i){
+    var b=document.createElement('button');b.className='qbtn';b.textContent=o.q;
+    b.onclick=function(){
+      if(b.classList.contains('used'))return;
+      qSel=i;document.querySelectorAll('#qpick .qbtn').forEach(function(x){x.classList.remove('sel');});
+      b.classList.add('sel');
+      $('guess').style.display='flex';
+      apo('好问题！先猜猜看——AI 会老实说「不知道」，还是给你编一个？');
+      refreshAsk();
+    };
+    qp.appendChild(b);
+  });
+  document.querySelectorAll('#guess .g').forEach(function(g){
+    g.onclick=function(){
+      gSel=g.dataset.g;document.querySelectorAll('#guess .g').forEach(function(x){x.classList.remove('sel');});
+      g.classList.add('sel');refreshAsk();
+    };
+  });
+  function refreshAsk(){$('askBtn').disabled=!(qSel>=0&&gSel);}
+  $('askBtn').onclick=function(){
+    if(qSel<0||!gSel)return;
+    var o=QS[qSel];
+    $('airText').textContent='「'+o.a+'」';
+    $('airsp').classList.add('show');
+    document.querySelectorAll('#qpick .qbtn')[qSel].classList.add('used');
+    $('dimJ').classList.add('lit');
+    var guessedMake=gSel==='make';
+    askApo('小朋友问了 AI 一个虚构问题："'+o.q+'"，AI 一本正经地编了个答案。他之前猜 AI 会'+(guessedMake?'"编一个"（猜对了）':'"说不知道"（其实 AI 编了）')+'。请点出：明明没有这回事，AI 却编得像真的一样，这就叫"胡说/幻觉"，别全信',
+           guessedMake?'被你猜中了！明明没这回事，AI 却编得有名有姓、像真的一样。这就是它在「猜」——不知道也要接下去。'
+                      :'看！它没有说「不知道」，反而编得有名有姓、像真的一样。明明没这回事哦～ 它不知道，也会硬接下去。');
+    // 允许多试几个问题；至少试一个后解锁第三步
+    if(!s2done){
+      s2done=true;
+      qSel=-1;gSel='';$('askBtn').disabled=true;
+      document.querySelectorAll('#guess .g').forEach(function(x){x.classList.remove('sel');});
+      setTimeout(function(){$('s3').style.display='block';$('s3').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});},900);
+    }
+  };
+
+  // ---- STEP 3: confidence slider ----
+  var TRUE_CONF=93;
+  $('slider').addEventListener('input',function(){$('slVal').textContent=this.value;});
+  $('slBtn').onclick=function(){
+    if(s3done)return;s3done=true;$('slBtn').disabled=true;
+    var guess=parseInt($('slider').value,10);
+    // 动画滑到真实值
+    var cur=guess,step=guess<TRUE_CONF?1:-1;
+    var t=setInterval(function(){
+      if(cur===TRUE_CONF){clearInterval(t);return;}
+      cur+=step;$('slider').value=cur;$('slVal').textContent=cur;
+    },14);
+    var v=$('slVerdict');v.className='verdict show warm';
+    $('slT').textContent='AI 的确定度：93%';
+    $('slP').textContent=(guess<70?'比你猜的高多了——':'') + '它对「编出来的答案」也这么自信。所以：它说得肯定 ≠ 它就对。';
+    askApo('揭晓了：AI 对刚才那个编出来的答案，确定度高达 93%。小朋友之前猜的是'+guess+'%。请点出关键——AI 对编的答案也很自信，所以"它说得肯定"不等于"它就对"',
+           '揭晓啦——它的确定度居然有 93%！对着自己编的答案，它也这么自信。记住：AI 说得越肯定，不代表它就越对。');
+    setTimeout(showReflect,900);
+  };
+
+  // ---- STEP 4: judge ----
+  var OPTS=[
+    {t:'对，它说得那么肯定，肯定是对的',k:'soft',fb:'它「确定」不等于它「对」哦～ 刚才它对编的答案也 93% 自信呢。'},
+    {t:'不一定，它在猜、会编，可能一本正经地胡说',k:'right',fb:'答对了！这就叫「幻觉」——所以重要的事，别只信 AI，要去查一查。'},
+    {t:'只要问题简单它就一定对',k:'soft',fb:'不一定哦～ 它随时可能在猜，简单问题也会答错。'}
+  ];
+  function showReflect(){
+    if($('reflect').style.display==='block')return;
+    var b0=$('opts');b0.innerHTML='';
+    OPTS.forEach(function(o,i){
+      var b=document.createElement('button');b.className='opt';b.textContent=String.fromCharCode(65+i)+'. '+o.t;
+      b.onclick=function(){
+        if(answered)return;answered=true;
+        document.querySelectorAll('#opts .opt').forEach(function(x){x.style.pointerEvents='none';});
+        b.classList.add(o.k==='right'?'right':'soft');
+        askApo('判定题："AI 说得这么肯定，就一定对吗？" 小朋友选了："'+o.t+'"。请'+(o.k==='right'?'肯定他答对了，一句话总结"它在猜、会幻觉，重要的事要去核实"':'温柔纠正，别否定他，提示他想想刚才 AI 对编的答案也很自信'), o.fb);
+        setTimeout(finish, o.k==='right'?1700:2300);
+      };
+      b0.appendChild(b);
+    });
+    $('reflect').style.display='block';
+    setTimeout(function(){$('reflect').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});},200);
+  }
+
+  function finish(){
+    if(!(s1done&&s2done&&s3done&&answered))return;
+    // 记录完成到本地进度（与 home.html 的 ai4k12_home.done 对齐）
+    try{
+      var h=JSON.parse(localStorage.getItem('ai4k12_home')||'{}');
+      h.xp=(h.xp||0)+15;h.done=h.done||[];
+      if(h.done.indexOf('探8')<0)h.done.push('探8');
+      localStorage.setItem('ai4k12_home',JSON.stringify(h));
+    }catch(e){}
+    $('done').classList.add('show');
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 探险号 · 产品设计总纲</title>
+<style>
+  :root{
+    --font:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --space-900:#0a0620;--space-800:#120a30;--space-700:#1b1145;--space-600:#2a1a5e;
+    --paper:#fffdf9;--paper-2:#f2f5fb;--line:#e6e9f2;
+    --ink:#1e1b3a;--ink-2:#4b4869;--ink-dim:#8b90a6;
+    --violet:#8b5cf6;--violet-l:#a78bfa;--violet-d:#6d28d9;--violet-dd:#5b21b6;--cyan:#22d3ee;--sky:#38bdf8;
+    --correct:#58cc02;--gentle:#fbbf24;--gold:#ffd66d;
+    --st0:#fbbf24;--st1:#38bdf8;--st2:#8b5cf6;--st3:#2dd4bf;--st4:#fb7185;--st5:#fb923c;
+    --r-xl:28px;--r-lg:20px;--r-md:14px;--r-sm:10px;--r-pill:999px;
+    --sh-soft:0 12px 28px rgba(60,50,110,.16);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper-2);-webkit-font-smoothing:antialiased;line-height:1.62}
+  a{color:var(--violet-d)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  code{background:#efe9ff;color:var(--violet-dd);padding:1px 6px;border-radius:6px;font-size:.9em}
+
+  /* nav */
+  .nav{position:sticky;top:0;z-index:20;background:rgba(255,253,249,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;gap:6px;align-items:center;height:52px;overflow-x:auto}
+  .nav b{font-size:14px;margin-right:auto;white-space:nowrap}
+  .nav a{text-decoration:none;color:var(--ink-2);font-size:13px;font-weight:600;padding:6px 10px;border-radius:var(--r-pill);white-space:nowrap}
+  .nav a:hover{background:var(--paper-2);color:var(--violet-d)}
+
+  /* hero */
+  .hero{position:relative;overflow:hidden;color:#e8e4ff;
+    background:radial-gradient(130% 120% at 50% -10%, var(--space-700) 0%, var(--space-900) 62%);padding:52px 0 46px}
+  .hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(1.5px 1.5px at 15% 20%,#fff8 40%,transparent),radial-gradient(1.5px 1.5px at 70% 55%,#fff6 40%,transparent),radial-gradient(2px 2px at 40% 80%,#c4b5fd88 40%,transparent),radial-gradient(1px 1px at 88% 30%,#fff7 40%,transparent);animation:tw 4.5s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.5}50%{opacity:1}}
+  .hero .wrap{position:relative}
+  .eyebrow{display:inline-block;font-size:13px;font-weight:700;color:#c4b5fd;background:rgba(139,92,246,.22);border:1px solid rgba(167,139,250,.4);border-radius:var(--r-pill);padding:5px 14px}
+  .hero h1{font-size:clamp(28px,5vw,42px);margin:16px 0 8px;color:#fff;line-height:1.15}
+  .hero p{color:#cdc7f0;max-width:760px;margin:0;font-size:clamp(15px,2.3vw,17px)}
+
+  section{padding:40px 0;border-bottom:1px solid var(--line)}
+  .kicker{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--violet);text-transform:uppercase}
+  h2{font-size:23px;margin:6px 0 18px}
+  h3{font-size:16px;margin:22px 0 10px}
+  p.lead{color:var(--ink-2);max-width:820px}
+
+  .flow{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+  .flow .step{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--_c,var(--violet));border-radius:var(--r-md);padding:12px 16px;box-shadow:var(--sh-soft)}
+  .flow .step b{font-size:15px}
+  .flow .step span{color:var(--ink-2);font-size:13.5px}
+  .flow .arrow{text-align:center;color:var(--ink-dim);font-size:13px}
+
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px;background:var(--paper);border-radius:var(--r-md);overflow:hidden;box-shadow:var(--sh-soft)}
+  th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--paper-2);font-size:12.5px;color:var(--ink-2)}
+  tr:last-child td{border-bottom:none}
+  .tablewrap{overflow-x:auto}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+  .cc{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px;box-shadow:var(--sh-soft);border-top:4px solid var(--_c,var(--violet))}
+  .cc b{font-size:14.5px}.cc code{font-size:12px}
+  .cc p{margin:6px 0 0;font-size:13px;color:var(--ink-2)}
+
+  .diagram{background:var(--space-900);color:#e8e4ff;border-radius:var(--r-lg);padding:20px;font-size:13.5px;box-shadow:var(--sh-soft)}
+  .diagram .layer{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:var(--r-md);padding:12px 14px;margin:8px 0}
+  .diagram .layer b{color:#fff}
+  .diagram .ends{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0}
+  .diagram .end{background:rgba(139,92,246,.25);border:1px solid rgba(167,139,250,.4);border-radius:var(--r-sm);padding:9px;text-align:center;font-size:12px}
+  .diagram .end small{display:block;color:#c4b5fd;font-size:10.5px}
+
+  .chips span{display:inline-block;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-pill);padding:5px 12px;font-size:13px;margin:4px 6px 0 0;box-shadow:var(--sh-soft)}
+
+  /* swatches */
+  .sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+  .swatch{border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line);background:var(--paper);box-shadow:var(--sh-soft)}
+  .swatch .chip{height:52px}
+  .swatch .meta{padding:7px 9px;font-size:11.5px}
+  .swatch .meta b{display:block;font-size:12.5px}
+  .swatch .meta code{font-size:10.5px;background:none;padding:0;color:var(--ink-dim)}
+
+  .surfaces{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .surf{border-radius:var(--r-lg);padding:18px;box-shadow:var(--sh-soft);min-height:120px}
+  .surf.dark{background:radial-gradient(120% 120% at 50% 0%,var(--space-700),var(--space-900));color:#e8e4ff;border:1px solid var(--space-600)}
+  .surf.light{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+  .surf b{font-size:15px}.surf p{font-size:13px;margin:6px 0 0}
+  .surf.dark p{color:#cdc7f0}.surf.light p{color:var(--ink-2)}
+
+  .redline{background:#fff8e8;border:1px solid #f3e3b0;border-radius:var(--r-md);padding:12px 15px;font-size:13.5px;margin:8px 0}
+  .redline b{color:#a9791b}
+
+  footer{padding:34px 0 46px;text-align:center;color:var(--ink-dim);font-size:13px}
+  footer a{margin:0 8px}
+  @media(max-width:720px){.surfaces{grid-template-columns:1fr}.diagram .ends{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<nav class="nav"><div class="wrap">
+  <b>🧩 产品设计总纲</b>
+  <a href="#panorama">全景</a><a href="#structure">结构</a><a href="#arch">架构</a>
+  <a href="#interact">交互</a><a href="#ui">界面</a><a href="#prod">生产</a>
+  <a href="https://ai4k12.yongle.school/overview.html">← 作战室</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="eyebrow">Product Master Plan · v1</span>
+  <h1>AI 探险号 · 产品设计总纲</h1>
+  <p>统管全局的产品规格：<b style="color:#fff">产品结构 · 产品架构 · 交互形式 · 界面设计</b>，外加生产规范。课程体系（内容内核）独立成篇，本文负责"怎么把它装起来、怎么玩得进去、长什么样"。</p>
+</div></header>
+
+<!-- PANORAMA -->
+<section id="panorama"><div class="wrap">
+  <div class="kicker">〇 全景</div><h2>五块如何咬合</h2>
+  <p class="lead">内容内核决定"教什么"，结构与架构决定"怎么装"，交互与界面决定"怎么玩得进去"，生产规范决定"怎么规模化不塌"。</p>
+  <div class="flow">
+    <div class="step" style="--_c:var(--gold)"><b>课程体系（内容内核）</b> <span>· 讲什么、给谁、到多深 —— 素养三维：懂原理 · 会判断 · 善使用</span></div>
+    <div class="arrow">▼</div>
+    <div class="step" style="--_c:var(--st1)"><b>① 产品结构</b> <span>· 内容怎么组织 —— 章C → 小节S → beat</span></div>
+    <div class="arrow">▼</div>
+    <div class="step" style="--_c:var(--st2)"><b>② 产品架构</b> <span>· 系统怎么搭 —— 三层 × 五端 + 账号骨干 + 内容中台"一压千面"</span></div>
+    <div class="arrow">▼</div>
+    <div class="step" style="--_c:var(--st4)"><b>③ 交互形式</b> <span>· 怎么玩着学 —— 白名单组件 + 游戏引擎 + 小博 + 安全失败</span></div>
+    <div class="arrow">▼</div>
+    <div class="step" style="--_c:var(--st3)"><b>④ 界面设计</b> <span>· 长什么样 —— 星空实验室双表面 + 设计令牌 + 儿童安全色</span></div>
+    <div class="arrow">▼</div>
+    <div class="step" style="--_c:var(--st5)"><b>⑤ 生产规范</b> <span>· 怎么批量造 —— 众包 JSON 契约 + 一压千面 + 质量双闸</span></div>
+  </div>
+</div></section>
+
+<!-- STRUCTURE -->
+<section id="structure"><div class="wrap">
+  <div class="kicker">① 产品结构</div><h2>信息架构</h2>
+  <h3>学习内容三级层级</h3>
+  <div class="tablewrap"><table>
+    <tr><th>层级</th><th>记号</th><th>含义</th><th>约束</th></tr>
+    <tr><td><b>章</b></td><td>C</td><td>一个大主题 / 一站</td><td>主线 6 章（序·看·学·说·做·信），每章一个主题色</td></tr>
+    <tr><td><b>小节</b></td><td>S</td><td>一节课，一个知识点</td><td><b>每章 4–8 个 S</b>（推荐 5–6），三处校验</td></tr>
+    <tr><td><b>拍</b></td><td>beat</td><td>小节内一段：讲解 / 互动 / 答题</td><td>小博开场 → 若干 beat → 完成判定</td></tr>
+  </table></div>
+  <h3>四类课程分区</h3>
+  <div class="cards">
+    <div class="cc" style="--_c:var(--st1)"><b>主线</b><p>6 章探险 · 约 35 知识点 · 小学高为主力 · 首页探险地图入口</p></div>
+    <div class="cc" style="--_c:var(--st2)"><b>进阶专题</b><p>14 门独立课：架构探秘 / AI 大观 / 动手实践 · 初中+</p></div>
+    <div class="cc" style="--_c:var(--st5)"><b>分学段延伸</b><p>小学启蒙绘本 + 高中思辨（待建）</p></div>
+    <div class="cc" style="--_c:var(--st3)"><b>众包实验课</b><p>社区上传 · 课程码接入 · 全体</p></div>
+  </div>
+  <div class="redline" style="margin-top:16px"><b>导航硬规则：</b>旅行/庆祝走<b>暗色星空面</b>，阅读/学习走<b>浅色工作台面</b>。</div>
+</div></section>
+
+<!-- ARCHITECTURE -->
+<section id="arch"><div class="wrap">
+  <div class="kicker">② 产品架构</div><h2>三层 × 五端</h2>
+  <div class="diagram">
+    <div class="layer"><b>① 门户 / 权威层</b> — 计划门户 · 素养主张（懂原理/会判断/善使用）· 白皮书</div>
+    <div class="ends">
+      <div class="end">学生端<small>核心学习</small></div>
+      <div class="end">教师端<small>备课/师训</small></div>
+      <div class="end">家长端<small>成长档案</small></div>
+      <div class="end">贡献者端<small>众包</small></div>
+      <div class="end">治理端<small>审核/看板</small></div>
+    </div>
+    <div class="layer"><b>③ 共享中台</b> — 内容中台(课程库·课标映射·素养标签) · 交互组件引擎 · 游戏引擎 · 小博系统 · 账号/徽章/素养画像</div>
+  </div>
+  <p class="lead" style="margin-top:12px"><b>已具备</b>：学生端（发动机）+ 共享引擎（护城河）+ 贡献者端 MVP。<b>待建</b>：教师端、家长端、治理端、门户层、账号骨干。</p>
+
+  <h3>账号 / 徽章 / 证书（连通五端的骨干层）</h3>
+  <div class="cards">
+    <div class="cc" style="--_c:var(--st1)"><b>账号（数据最小化）</b><p>默认昵称账号跨设备保存；可选教师建班/家长代注册绑定。未满 14 岁需监护人同意，能不收就不收。</p></div>
+    <div class="cc" style="--_c:var(--gold)"><b>徽章分层 → 证书</b><p>玩过互动 → 通关章 → 素养三维达标 → 🏆「AI 素养小达人」成长证书（唯一编号、可验证、可分享）。</p></div>
+    <div class="cc" style="--_c:var(--st2)"><b>服务端权威</b><p>关键互动/通关由服务器记录并发放徽章；调试模式仅本地生效、不写服务器。</p></div>
+  </div>
+
+  <h3>内容中台："一压千面"</h3>
+  <div class="flow">
+    <div class="step" style="--_c:var(--violet)"><b>课程 JSON（原子化 + 课标/素养标签）</b></div>
+    <div class="arrow">分发为 ▼</div>
+    <div class="cards">
+      <div class="cc" style="--_c:var(--st1)"><b>学生互动课</b><p>星空实验室阅读器</p></div>
+      <div class="cc" style="--_c:var(--st5)"><b>教师 PPT / 教案</b><p>可打印</p></div>
+      <div class="cc" style="--_c:var(--st3)"><b>家长素养报告</b><p>三维雷达</p></div>
+    </div>
+  </div>
+  <div class="redline"><b>红线：</b>补学段/五件套一律走"多态渲染"，<b>不得各自维护多份内容</b>，否则公益团队维护成本失控。</div>
+</div></section>
+
+<!-- INTERACTION -->
+<section id="interact"><div class="wrap">
+  <div class="kicker">③ 交互形式</div><h2>怎么玩着学</h2>
+  <h3>交互哲学（四条）</h3>
+  <div class="chips">
+    <span>🎯 直觉先行（先"哇"再抽象）</span><span>🛡️ 安全的失败（错=暖琥珀，绝不用红）</span>
+    <span>🕹️ 动手 &gt; 答题</span><span>♻️ 每个交互必有重置·可取消·明显反馈</span>
+  </div>
+  <h3>白名单交互组件（众包安全边界：只 JSON、不 JS）</h3>
+  <div class="cards">
+    <div class="cc" style="--_c:var(--st1)"><b><code>labSlider</code></b><p>拖滑块调参 → 看结果变化</p></div>
+    <div class="cc" style="--_c:var(--st2)"><b><code>labChoice</code></b><p>单/多选判断</p></div>
+    <div class="cc" style="--_c:var(--st3)"><b><code>labSort</code></b><p>拖拽排序</p></div>
+    <div class="cc" style="--_c:var(--st4)"><b><code>labSteps</code></b><p>分步演示时间线</p></div>
+    <div class="cc" style="--_c:var(--st5)"><b><code>labMatch</code></b><p>连线 / 配对</p></div>
+    <div class="cc" style="--_c:var(--st0)"><b><code>labReveal</code></b><p>逐层揭示黑箱</p></div>
+    <div class="cc" style="--_c:var(--violet)"><b><code>labFlow</code></b><p>流程图走一遍</p></div>
+  </div>
+  <h3>游戏机制 & 小博</h3>
+  <div class="chips">
+    <span>QTE 判定</span><span>长按滑条（钓鱼）</span><span>抓取（黄金矿工）</span><span>拖拽</span><span>记忆翻牌</span><span>节奏点击</span><span><code>buildArcadeGame</code></span>
+  </div>
+  <div class="cards" style="margin-top:12px">
+    <div class="cc" style="--_c:var(--st4)"><b>🤖 小博讲解</b><p>每个 S 开头弹语音气泡 + 打字机文本 + 灵动态；复习/减少动效模式直接显示全文。</p></div>
+    <div class="cc" style="--_c:var(--gold)"><b>🏅 奖励</b><p>XP + 金币（蹦出→飞卡动画）+ 徽章；金币一次性，通关首次 +50。</p></div>
+    <div class="cc" style="--_c:var(--correct)"><b>✅ 完成判定</b><p>不能太快——<b>必须体验过互动</b>才算完成再发奖励。</p></div>
+  </div>
+</div></section>
+
+<!-- UI -->
+<section id="ui"><div class="wrap">
+  <div class="kicker">④ 界面设计</div><h2>星空实验室 Cosmos-Lab</h2>
+  <h3>双表面模型</h3>
+  <div class="surfaces">
+    <div class="surf dark"><b>🌌 星空面 <code style="color:#c4b5fd">.cosmos</code></b><p>地图、旅行框架、通关庆祝。暗色、星点闪烁、沉浸探险。</p></div>
+    <div class="surf light"><b>📄 工作台面 <code>.workbench</code></b><p>阅读、交互、答题。浅色、护眼、专注学习。</p></div>
+  </div>
+
+  <h3>六站主题色（序·看·学·说·做·信）</h3>
+  <div class="sw">
+    <div class="swatch"><div class="chip" style="background:var(--st0)"></div><div class="meta"><b>序 st0</b><code>#fbbf24</code></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--st1)"></div><div class="meta"><b>看 st1</b><code>#38bdf8</code></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--st2)"></div><div class="meta"><b>学 st2</b><code>#8b5cf6</code></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--st3)"></div><div class="meta"><b>说 st3</b><code>#2dd4bf</code></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--st4)"></div><div class="meta"><b>做 st4</b><code>#fb7185</code></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--st5)"></div><div class="meta"><b>信 st5</b><code>#fb923c</code></div></div>
+  </div>
+
+  <h3>儿童安全反馈色（不可让渡）</h3>
+  <div class="sw">
+    <div class="swatch"><div class="chip" style="background:var(--correct)"></div><div class="meta"><b>正确</b><code>#58cc02 绿</code></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--gentle)"></div><div class="meta"><b>错误</b><code>#fbbf24 暖琥珀</code></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--gold)"></div><div class="meta"><b>奖励</b><code>#ffd66d 金</code></div></div>
+  </div>
+  <div class="redline"><b>错误绝不用刺眼红</b>——用暖琥珀鼓励，让"失败是安全的"。</div>
+
+  <h3>品牌与底色令牌</h3>
+  <div class="sw">
+    <div class="swatch"><div class="chip" style="background:var(--violet)"></div><div class="meta"><b>violet</b><code>#8b5cf6</code></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--cyan)"></div><div class="meta"><b>cyan</b><code>#22d3ee</code></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--space-900)"></div><div class="meta"><b>space-900</b><code>#0a0620</code></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--paper);border-bottom:1px solid var(--line)"></div><div class="meta"><b>paper</b><code>#fffdf9</code></div></div>
+    <div class="swatch"><div class="chip" style="background:var(--ink)"></div><div class="meta"><b>ink</b><code>#1e1b3a</code></div></div>
+  </div>
+  <p class="lead" style="margin-top:14px">另含：术语"双段制"划线词（简→pro 由浅入深）· 响应式移动优先 · 减少动效模式 · <code>.noselect</code> 防误选。</p>
+</div></section>
+
+<!-- PRODUCTION -->
+<section id="prod"><div class="wrap">
+  <div class="kicker">⑤ 生产规范</div><h2>怎么规模化不塌</h2>
+  <div class="cards">
+    <div class="cc" style="--_c:var(--st1)"><b>众包 JSON 契约</b><p>只 JSON、不 JS；每章 4–8 节；白名单组件；三处校验。</p></div>
+    <div class="cc" style="--_c:var(--st3)"><b>一压千面</b><p>原子化后多态渲染，不维护多份。</p></div>
+    <div class="cc" style="--_c:var(--st5)"><b>质量双闸</b><p>机器校验 + LLM 审计 + 人工抽检；挂"专家审核"认证。</p></div>
+    <div class="cc" style="--_c:var(--st2)"><b>反向抽取</b><p>科普"只搬运不发明"，进阶课给参考佐证。</p></div>
+  </div>
+</div></section>
+
+<footer>
+  AI 探险号 · 产品设计总纲　·　拟由浙江大学人工智能学院主导 · 公益 · 免费 · 开放<br>
+  <a href="https://ai4k12.yongle.school/overview.html">项目作战室</a>·
+  <a href="https://ai4k12.yongle.school/design/product-first-principles-plan.md">第一性原理总计划</a>·
+  <a href="https://ai4k12.yongle.school/design/zju-k12-ai-literacy-program.md">课程体系</a>
+</footer>
+
+</body>
+</html>

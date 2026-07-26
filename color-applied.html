@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>色彩应用 · 真实界面（现代版）</title>
+<style>
+  :root{
+    --font:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --bg:#f7f4ef;--card:#ffffff;--line:#ece5da;
+    --ink:#241d16;--ink-2:#5f5346;--ink-dim:#a99e8f;
+    --brand:#ef6f3c;--brand-d:#d8552a;--forest:#204a38;--forest-2:#163327;
+    --tea:#aacc96;--peach:#f4beae;--blueberry:#52a5ce;--bubblegum:#ff7bac;--dryearth:#876029;
+    --lilac:#d3b6d3;--butter:#efce7b;--iced:#b8cee8;--olive:#afab23;--grape:#6d1f42;
+    --correct:#5f9e3f;--gentle:#c98a3a;
+    --c-u:#52a5ce;--c-j:#ff7bac;--c-w:#afab23;
+    --r-lg:18px;--r-md:12px;--r-sm:8px;--r-pill:999px;
+    --sh:0 8px 30px rgba(50,40,25,.07);--sh-sm:0 2px 10px rgba(50,40,25,.05);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;line-height:1.6}
+  a{color:var(--brand-d)}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+  .hero{background:linear-gradient(160deg,#2a5c45,var(--forest-2));color:#eef3ee;padding:52px 0}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#93c2a6}
+  .hero h1{font-size:clamp(25px,5vw,36px);margin:14px 0 8px;color:#fff;letter-spacing:-.02em}
+  .hero p{color:#c4d6c8;max-width:600px;margin:0;font-size:14.5px}
+  section{padding:46px 0;border-bottom:1px solid var(--line)}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:.2em;color:var(--brand-d);text-transform:uppercase}
+  h2{font-size:22px;margin:10px 0 8px;color:var(--forest);letter-spacing:-.02em;font-weight:800}
+  .sub{color:var(--ink-2);max-width:740px;margin:0 0 24px;font-size:14px}
+  .apoic{width:100%;height:100%}
+
+  /* 探险地图 */
+  .map{background:linear-gradient(165deg,#2c6249,var(--forest-2));border-radius:24px;padding:38px 20px;box-shadow:var(--sh)}
+  .path{display:flex;flex-direction:column;align-items:center;gap:5px}
+  .node{display:flex;flex-direction:column;align-items:center;gap:7px;z-index:2}
+  .orb{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:21px;font-weight:800;color:#fff;
+    box-shadow:0 0 0 5px rgba(247,244,239,.14),0 8px 18px rgba(0,0,0,.28)}
+  .node small{color:#d6e4d8;font-size:12px;font-weight:500}
+  .link{width:2px;height:22px;background:rgba(255,255,255,.28)}
+
+  /* 章节卡 */
+  .chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:14px}
+  .chap{background:var(--card);border-radius:var(--r-lg);padding:18px;box-shadow:var(--sh-sm)}
+  .chap .top{display:flex;align-items:center;gap:10px}
+  .chap .sq{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+  .chap b{font-size:15px}.chap p{margin:10px 0 0;font-size:12.5px;color:var(--ink-2)}
+
+  /* 上课界面 */
+  .lesson{background:var(--card);border-radius:24px;padding:26px;max-width:520px;box-shadow:var(--sh)}
+  .lhead{display:flex;align-items:center;gap:11px;margin-bottom:18px}
+  .lhead .tag{font-size:11px;font-weight:800;color:#fff;background:var(--c-j);padding:5px 12px;border-radius:var(--r-pill)}
+  .lhead h3{margin:0;font-size:18px;letter-spacing:-.01em}
+  .apo{display:flex;gap:12px;align-items:flex-start;margin-bottom:18px}
+  .apo .bot{flex:none;width:48px;height:48px;border-radius:14px;background:#fff;box-shadow:var(--sh-sm);display:grid;place-items:center;padding:6px}
+  .apo .say{background:var(--bg);border-radius:16px;border-top-left-radius:5px;padding:13px 16px;font-size:14px}
+  .opt{border:1.5px solid var(--line);border-radius:var(--r-md);padding:13px 15px;margin-bottom:10px;font-size:14px;background:var(--card)}
+  .opt.right{border-color:var(--correct);background:#f0f6ea}
+  .opt.soft{border-color:var(--gentle);background:#fdf2ea}
+  .prog{display:flex;align-items:center;gap:12px;margin-top:12px}
+  .track{height:10px;border-radius:var(--r-pill);background:#efe9df;overflow:hidden;flex:1}
+  .track i{display:block;height:100%;width:64%;background:var(--brand);border-radius:var(--r-pill)}
+  .prog small{color:var(--ink-dim);font-size:12px}
+  .slider{margin-top:16px}
+  input[type=range]{width:100%;accent-color:var(--brand)}
+
+  /* 素养面板 */
+  .lit{background:var(--card);border-radius:24px;padding:28px;max-width:520px;display:flex;gap:26px;align-items:center;box-shadow:var(--sh)}
+  .score{width:100px;height:100px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--brand) 281deg,#efe9df 0);position:relative}
+  .score::after{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--card)}
+  .score b{position:relative;z-index:1;font-size:28px;color:var(--forest);font-weight:800}
+  .bars{flex:1}
+  .bar{margin-bottom:13px}
+  .bar .h{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+  .bar .t{height:10px;border-radius:var(--r-pill);background:#efe9df;overflow:hidden}
+  .bar .t i{display:block;height:100%;border-radius:var(--r-pill)}
+
+  /* 奖励 */
+  .reward{background:linear-gradient(165deg,#2c6249,var(--forest-2));border-radius:24px;padding:40px 28px;text-align:center;color:#eef3ee;max-width:440px;box-shadow:var(--sh)}
+  .reward .medal{width:88px;height:88px;margin:0 auto 18px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#f6dc94,#dbaa3e);display:grid;place-items:center;font-size:34px;font-weight:800;color:#7a5a14;box-shadow:0 10px 28px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.35)}
+  .reward h3{margin:0 0 6px;color:#fff;font-size:19px;letter-spacing:-.01em}
+  .reward p{margin:0;color:#bcd0c2;font-size:13.5px}
+  .reward .btn{display:inline-block;margin-top:22px;background:var(--brand);color:#fff;font-weight:700;padding:13px 28px;border-radius:var(--r-pill);box-shadow:0 10px 24px rgba(239,111,60,.36);text-decoration:none;transition:transform .12s,box-shadow .12s}
+  .reward .btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(239,111,60,.44)}
+
+  /* 组合场景：干净双色分割 */
+  .scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+  .scene{border-radius:var(--r-lg);height:128px;position:relative;overflow:hidden;box-shadow:var(--sh-sm)}
+  .scene .split{position:absolute;inset:0;display:flex}
+  .scene .split div{flex:1}
+  .scene .avatar{position:absolute;inset:0;margin:auto;width:58px;height:58px;border-radius:17px;background:#fff;display:grid;place-items:center;padding:8px;box-shadow:0 8px 20px rgba(0,0,0,.16)}
+  .scene small{position:absolute;bottom:10px;left:12px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+
+  .note{background:#fdf2ea;border:1px solid #f0d9c4;border-radius:var(--r-md);padding:16px 18px;font-size:13.5px;margin-top:12px}
+  .note b{color:var(--brand-d)}
+  .note ul{margin:8px 0 0;padding-left:18px;color:var(--ink-2)}.note li{margin:5px 0}
+  footer{padding:34px 0 48px;text-align:center;color:var(--ink-dim);font-size:13px}
+  @media(max-width:640px){.lit{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="apo" viewBox="0 0 97.06953430175781 92.01171875">
+<path d="M0,47.274803C0.039018665,35.577744,2.0874987,25.145758,9.3254614,16.309711C15.470901,8.7776623,23.469728,4.0287728,32.853718,1.9073424C46.705345,-1.2456083,60.439911,-0.75904185,73.433128,5.4300838C86.426346,11.61921,94.054497,21.95388,96.200516,36.317326C97.546661,45.347996,97.468628,54.300819,94.971428,63.059017C91.362206,75.768135,82.934166,84.312241,70.506721,88.341011C54.372501,93.557007,38.101715,93.401299,22.377197,86.667221C9.462018,81.159286,2.7117887,70.746765,0.72183579,57.045052C0.23411199,53.580704,0.21460266,50.096886,0,47.274803ZM49.612232,16.115082C43.29121,16.095619,37.906631,16.134544,32.580589,17.107677C31.253952,17.360693,29.92732,17.672094,28.600683,18.00296C17.207232,20.961287,11.159338,28.610109,10.749643,40.287708C10.593569,44.764118,10.769153,49.221069,10.808171,53.697479C10.886209,63.87645,16.290295,71.93399,25.713301,75.72921C29.673697,77.32515,33.848694,77.870102,38.10173,78.142578C47.661301,78.765388,57.220875,79.09626,66.643883,77.072136C76.593643,74.931244,83.382881,69.092453,85.411858,58.855087C86.660454,52.607574,86.426346,46.22382,86.114197,39.859528C85.58744,29.096678,80.24189,21.817644,70.01899,18.450605C63.073681,16.154009,55.874729,16.076159,49.612232,16.115082Z" fill="#E1361C"/>
+<path d="M49.612236,16.115181C55.874729,16.095718,63.073681,16.154108,70.018997,18.450701C80.24189,21.817739,85.587441,29.096773,86.114204,39.859627C86.426346,46.223919,86.660461,52.607666,85.411865,58.855182C83.36338,69.092544,76.593636,74.931343,66.643883,77.072227C57.240387,79.096351,47.661305,78.765488,38.101727,78.142677C33.84869,77.870193,29.673697,77.325249,25.713299,75.729294C16.290293,71.934082,10.905716,63.876541,10.808169,53.697571C10.769154,49.221168,10.59357,44.764213,10.749645,40.287807C11.159341,28.61021,17.187725,20.961384,28.600685,17.983599C29.90781,17.63327,31.234444,17.321867,32.580589,17.088316C37.906635,16.115181,43.291214,16.09572,49.612236,16.115181ZM48.792847,65.375175C53.221466,65.141624,57.181858,63.604072,60.400898,60.334343C61.922623,58.796791,62.039677,56.986767,60.752064,55.741157C59.191319,54.223068,57.962227,55.079426,56.655106,56.208259C53.514099,58.933033,49.963402,60.003479,45.788406,59.010883C43.427776,58.446464,41.53537,57.181393,39.779533,55.663307C38.765045,54.787487,37.750561,54.61232,36.716564,55.390831C35.604534,56.227726,35.136311,57.453873,35.604534,58.796799C35.83865,59.458526,36.365398,60.081329,36.892151,60.587364C40.111191,63.818165,44.169128,65.161079,48.792847,65.375175ZM38.179768,42.000519C38.179768,41.007923,38.238297,40.015327,38.160255,39.042194C37.984673,36.95969,36.072758,35.246975,34.063294,35.246975C32.053833,35.266437,30.493088,36.60936,30.356524,38.769714C30.200449,40.949531,30.200449,43.168278,30.356524,45.348095C30.512598,47.527916,32.014816,48.870834,34.004768,48.909759C36.014233,48.948688,37.965164,47.255436,38.160259,45.172932C38.257809,44.141411,38.179768,43.070965,38.179768,42.000519ZM59.620522,41.981056C59.620522,43.032039,59.522976,44.102485,59.640034,45.153469C59.854637,47.197044,61.629986,48.870834,63.50288,48.929222C65.531853,49.007076,67.131622,47.625229,67.463272,45.406483C67.79493,43.226665,67.79493,41.027386,67.482781,38.847565C67.170631,36.706673,65.453804,35.20805,63.522385,35.266437C61.551941,35.324825,59.776592,37.115391,59.620518,39.256283C59.561997,40.171028,59.620522,41.066315,59.620522,41.981056Z" fill="#080505"/>
+<path d="M48.792855,65.375061C44.16914,65.160973,40.130711,63.81805,36.87265,60.567783C36.345898,60.042294,35.819145,59.43895,35.585033,58.777222C35.11681,57.434296,35.585033,56.208149,36.697067,55.371254C37.73106,54.592751,38.745544,54.787376,39.760033,55.64373C41.515869,57.161819,43.408276,58.426891,45.768906,58.991306C49.943901,59.983902,53.494599,58.913456,56.635605,56.188683C57.942726,55.059849,59.191323,54.203491,60.732563,55.721581C62.02018,56.986652,61.903122,58.777218,60.381397,60.31477C57.181866,63.603958,53.221474,65.14151,48.792855,65.375061Z" fill="#F7F5F1"/>
+<path d="M38.179768,42.000294C38.179768,43.07074,38.257809,44.141186,38.160259,45.192169C37.945656,47.274673,36.014233,48.967926,34.004772,48.929001C32.01482,48.890075,30.512602,47.566612,30.356527,45.367332C30.200453,43.187515,30.200453,40.968773,30.356527,38.788956C30.512602,36.628601,32.073349,35.285679,34.063301,35.266216C36.072765,35.246754,37.98468,36.978928,38.160263,39.061436C38.257809,40.034565,38.179768,41.027161,38.179768,42.000294Z" fill="#F7F5F1"/>
+<path d="M59.620502,41.980911C59.620502,41.06617,59.561974,40.170883,59.620502,39.256142C59.757065,37.115246,61.551926,35.324684,63.522366,35.266296C65.453789,35.207909,67.170609,36.706532,67.482758,38.847427C67.794907,41.027245,67.794907,43.226524,67.463249,45.406345C67.131592,47.625087,65.531822,49.006938,63.502857,48.929084C61.610455,48.870697,59.854611,47.19691,59.640011,45.153328C59.522957,44.102345,59.620502,43.031899,59.620502,41.980911Z" fill="#F7F5F1"/>
+</symbol></svg>
+
+<header class="hero"><div class="wrap">
+  <span class="eyebrow">Color · Applied（现代版）</span>
+  <h1>色彩应用 · 真实界面</h1>
+  <p>同一套复古调色板，换现代执行：干净暖白底、纯白卡、柔和扩散阴影、利落按钮、干净双色分割——去土气、加现代感。</p>
+</div></header>
+
+<section><div class="wrap">
+  <div class="kicker">Deep Surface</div><h2>探险地图</h2>
+  <p class="sub">6 个章节色在森林绿面上，奶油光环确保分离。</p>
+  <div class="map"><div class="path">
+    <div class="node"><div class="orb" style="background:var(--butter);color:#6d4a12">序</div><small>什么是 AI</small></div>
+    <div class="link"></div>
+    <div class="node"><div class="orb" style="background:var(--blueberry)">看</div><small>AI 如何感知</small></div>
+    <div class="link"></div>
+    <div class="node"><div class="orb" style="background:var(--lilac);color:#6d1f42">学</div><small>AI 如何学习</small></div>
+    <div class="link"></div>
+    <div class="node"><div class="orb" style="background:var(--olive)">说</div><small>AI 如何理解语言</small></div>
+    <div class="link"></div>
+    <div class="node"><div class="orb" style="background:var(--bubblegum);color:#6d1f42">做</div><small>Agent 会做事</small></div>
+    <div class="link"></div>
+    <div class="node"><div class="orb" style="background:var(--grape)">信</div><small>AI 的伦理</small></div>
+  </div></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker">Workbench</div><h2>章节卡</h2>
+  <div class="chaps">
+    <div class="chap"><div class="top"><div class="sq" style="background:var(--butter);color:#6d4a12">序</div><b>什么是 AI</b></div><p>破除魔法感</p></div>
+    <div class="chap"><div class="top"><div class="sq" style="background:var(--blueberry)">看</div><b>AI 如何感知</b></div><p>识别图像与声音</p></div>
+    <div class="chap"><div class="top"><div class="sq" style="background:var(--lilac);color:#6d1f42">学</div><b>AI 如何学习</b></div><p>训练＝猜→对答案→调整</p></div>
+    <div class="chap"><div class="top"><div class="sq" style="background:var(--olive)">说</div><b>理解语言</b></div><p>自然交互</p></div>
+    <div class="chap"><div class="top"><div class="sq" style="background:var(--bubblegum);color:#6d1f42">做</div><b>Agent 做事</b></div><p>会用工具、会规划</p></div>
+    <div class="chap"><div class="top"><div class="sq" style="background:var(--grape)">信</div><b>AI 的伦理</b></div><p>双刃剑 · 理性相信</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker">Learning</div><h2>上课界面</h2>
+  <div class="lesson">
+    <div class="lhead"><span class="tag">学 · 会判断</span><h3>教 AI 认苹果</h3></div>
+    <div class="apo"><div class="bot"><svg class="apoic"><use href="#apo"/></svg></div><div class="say">你只给它看红苹果，它会怎么判断绿苹果呢？咱们试试。</div></div>
+    <div class="opt right">例子不全，AI 就会偏心 — 答对（绿）</div>
+    <div class="opt soft">因为 AI 太笨了 — 答偏（暖橙，不用红）</div>
+    <div class="slider"><input type="range" min="0" max="100" value="60"></div>
+    <div class="prog"><div class="track"><i></i></div><small>3 / 5</small></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker">Assessment</div><h2>素养面板</h2>
+  <div class="lit">
+    <div class="score"><b>78</b></div>
+    <div class="bars">
+      <div class="bar"><div class="h"><span>懂原理</span><span>82%</span></div><div class="t"><i style="width:82%;background:var(--c-u)"></i></div></div>
+      <div class="bar"><div class="h"><span>会判断</span><span>74%</span></div><div class="t"><i style="width:74%;background:var(--c-j)"></i></div></div>
+      <div class="bar"><div class="h"><span>善使用</span><span>78%</span></div><div class="t"><i style="width:78%;background:var(--c-w)"></i></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker">Reward</div><h2>奖励时刻</h2>
+  <div class="reward">
+    <div class="medal">辨</div>
+    <h3>解锁：明辨徽章</h3>
+    <p>你学会了看穿 AI 的偏心 —— 会判断 +1</p>
+    <a class="btn" href="#">继续探险</a>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker">Combinations</div><h2>批准双色组合（干净分割）</h2>
+  <div class="scenes">
+    <div class="scene"><div class="split"><div style="background:var(--brand)"></div><div style="background:var(--forest)"></div></div><div class="avatar"><svg class="apoic"><use href="#apo"/></svg></div><small>暖核</small></div>
+    <div class="scene"><div class="split"><div style="background:var(--blueberry)"></div><div style="background:var(--butter)"></div></div><div class="avatar"><svg class="apoic"><use href="#apo"/></svg></div><small>活泼</small></div>
+    <div class="scene"><div class="split"><div style="background:var(--bubblegum)"></div><div style="background:var(--grape)"></div></div><div class="avatar"><svg class="apoic"><use href="#apo"/></svg></div><small>甜</small></div>
+    <div class="scene"><div class="split"><div style="background:var(--olive)"></div><div style="background:var(--tea)"></div></div><div class="avatar"><svg class="apoic"><use href="#apo"/></svg></div><small>自然</small></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker">Review</div><h2>去土气 · 加现代感：我改了什么</h2>
+  <div class="note"><b>本版针对"土气"做的现代化：</b>
+    <ul>
+      <li>底色从厚米色 → 干净暖白 <code>#F7F4EF</code>；卡片改<b>纯白</b>；</li>
+      <li>按钮去掉硬 3D 底边 → <b>柔和扩散阴影</b> + 悬停微升；</li>
+      <li>组合块脏渐变 → <b>干净双色分割</b>，不再过渡出泥巴色；</li>
+      <li>阴影统一改<b>低透明扩散</b>；勋章去粗边、加轻投影；</li>
+      <li>森林绿加深、标题收紧字距、留白加大。</li>
+    </ul>
+  </div>
+  <p class="sub" style="margin-top:14px">如果还觉得偏土，下一刀就动<b>调色板本身</b>：把橄榄/黄油这些"复古闷色"提亮提纯一档，土气主要来自它们的低饱和。要我出一版"提纯"的对比吗？</p>
+</div></section>
+
+<footer>
+  色彩应用 · 现代版 · <a href="https://ai4k12.yongle.school/color-system.html">色彩体系</a> · <a href="https://ai4k12.yongle.school/design-system.html">设计系统</a>
+</footer>
+</body>
+</html>

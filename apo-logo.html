@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小博 Logo · 讲话气泡版（探索）</title>
+<style>
+  :root{
+    --font:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --cream:#f3ece1;--cream-2:#ece2d4;--paper:#fffdf9;--line:#e3d9c9;
+    --ink:#2a2018;--ink-2:#5b4f45;--ink-dim:#9a8d7e;--brand:#ef6f3c;--brand-d:#c94e24;--forest:#25533f;
+    --r-lg:16px;--r-md:12px;--r-pill:999px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--cream);-webkit-font-smoothing:antialiased;line-height:1.6}
+  a{color:var(--brand-d)}
+  .wrap{max-width:920px;margin:0 auto;padding:0 22px}
+  .hero{background:var(--forest);color:#eef3ee;padding:44px 0}
+  .eyebrow{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#a9c8b3}
+  .hero h1{font-size:clamp(24px,5vw,34px);margin:12px 0 8px;color:#fff}
+  .hero p{color:#cadccd;max-width:600px;margin:0;font-size:14.5px}
+  section{padding:40px 0;border-bottom:1px solid var(--line)}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--brand-d);text-transform:uppercase}
+  h2{font-size:21px;margin:8px 0 16px;color:var(--forest)}
+  .sub{color:var(--ink-2);max-width:720px;margin:0 0 18px;font-size:14px}
+  .mark{display:inline-block}
+  .showcase{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .panel{border-radius:20px;padding:36px;display:flex;align-items:center;justify-content:center;min-height:220px}
+  .panel.light{background:var(--paper);border:1px solid var(--line)}
+  .panel.dark{background:var(--forest)}
+  .panel .mark{width:150px;height:150px}
+  .sizes{display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap}
+  .sizes .u{text-align:center}.sizes .u small{display:block;color:var(--ink-dim);font-size:11px;margin-top:6px}
+  .s96{width:96px;height:96px}.s48{width:48px;height:48px}.s32{width:32px;height:32px}.s24{width:24px;height:24px}
+  .darkstrip{background:var(--forest);border-radius:var(--r-md);padding:18px 22px;display:flex;align-items:flex-end;gap:22px;flex-wrap:wrap;margin-top:14px}
+  .darkstrip .u small{color:#9fbfa8}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .cc{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;text-align:center}
+  .cc .mark{width:120px;height:120px}
+  .cc b{display:block;margin-top:10px;font-size:14px}.cc small{color:var(--ink-dim);font-size:12px}
+  .build{display:flex;gap:16px;flex-wrap:wrap}
+  .build .step{text-align:center}.build .step svg{width:96px;height:96px;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+  .build .step small{display:block;color:var(--ink-2);font-size:12px;margin-top:6px}
+  .redline{background:#fbeede;border:1px solid #e8cca2;border-radius:var(--r-md);padding:13px 16px;font-size:13.5px;margin:12px 0}
+  .redline b{color:var(--brand-d)}
+  footer{padding:32px 0 46px;text-align:center;color:var(--ink-dim);font-size:13px}
+  @media(max-width:640px){.showcase,.compare{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 100 100">
+    <path fill="#EF6F3C" d="M46,13 C33,13 24,15 19,21 C14,27 13,36 13,50 C13,64 14,73 20,79 C26,86 35,88 50,88 C65,88 74,86 80,79 C85,73 86,66 86,54 L86,40 L92,19 C88,21 84,23 81,26 C79,20 72,14 63,13.5 C58,13 52,13 46,13 Z"/>
+    <path fill="#141018" d="M46,25 C35,25 28,26 24,31 C21,35 21,42 21,51 C21,60 22,66 26,70 C30,75 37,76 50,76 C63,76 70,75 74,70 C77,66 78,60 78,52 L78,42 L80,31 C77,33 75,34 73,36 C70,31 64,26 56,25.4 C53,25 49,25 46,25 Z"/>
+    <rect x="38" y="46" width="9" height="20" rx="4.5" fill="#F7F5F1"/>
+    <rect x="53" y="46" width="9" height="20" rx="4.5" fill="#F7F5F1"/>
+  </symbol>
+  <!-- 旧版：纯圆角方 -->
+  <symbol id="markOld" viewBox="0 0 100 100">
+    <rect x="10" y="10" width="80" height="80" rx="30" fill="#E1361C"/>
+    <rect x="24" y="27" width="52" height="46" rx="18" fill="#080505"/>
+    <path d="M40,45 Q46,39 52,45" stroke="#F7F5F1" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M60,45 Q66,39 72,45" stroke="#F7F5F1" stroke-width="5" fill="none" stroke-linecap="round" transform="translate(-16,0)"/>
+    <circle cx="43" cy="45" r="4.5" fill="#F7F5F1"/><circle cx="57" cy="45" r="4.5" fill="#F7F5F1"/>
+    <path d="M42,58 Q50,66 58,58" stroke="#F7F5F1" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<header class="hero"><div class="wrap">
+  <span class="eyebrow">Logo Exploration</span>
+  <h1>小博 · 讲话气泡版</h1>
+  <p>参考「圆角气泡的讲话感」加一条讲话小尾巴——小博从"一个头"变成"正在说话的头"；比例做方一点点。扁平复古，不上彩虹发光边。</p>
+</div></header>
+
+<section><div class="wrap">
+  <div class="kicker">The Mark</div><h2>新标记（明暗底）</h2>
+  <div class="showcase">
+    <div class="panel light"><svg class="mark"><use href="#mark"/></svg></div>
+    <div class="panel dark"><svg class="mark"><use href="#mark"/></svg></div>
+  </div>
+  <p class="sub" style="margin-top:14px">按参考重调比例：<b>方圆体 squircle</b>（侧边偏直、四角软圆，比纯圆角方更耐看）；<b>尾巴移到右上角</b>并向上一挑，讲话感更足；整体<b>略高一点</b>、留白更大；<b>只留两只竖胶囊眼、去掉嘴</b>，向参考的极简靠拢。仍是暖红扁平，不上彩虹发光边。</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker">Construction</div><h2>怎么搭出来的</h2>
+  <div class="build">
+    <div class="step"><svg viewBox="0 0 100 100"><path fill="#EF6F3C" d="M46,13 C33,13 24,15 19,21 C14,27 13,36 13,50 C13,64 14,73 20,79 C26,86 35,88 50,88 C65,88 74,86 80,79 C85,73 86,66 86,54 L86,40 L86,40 C86,32 84,22 78,17 C72,13 58,13 46,13 Z"/></svg><small>1 方圆体（squircle）</small></div>
+    <div class="step"><svg viewBox="0 0 100 100"><path fill="#EF6F3C" d="M46,13 C33,13 24,15 19,21 C14,27 13,36 13,50 C13,64 14,73 20,79 C26,86 35,88 50,88 C65,88 74,86 80,79 C85,73 86,66 86,54 L86,40 L92,19 C88,21 84,23 81,26 C79,20 72,14 63,13.5 C58,13 52,13 46,13 Z"/></svg><small>2 右上角讲话尾巴</small></div>
+    <div class="step"><svg viewBox="0 0 100 100"><use href="#mark"/></svg><small>3 屏幕 + 竖胶囊眼（仅眼睛）</small></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker">Sizes</div><h2>缩放 & favicon 测试</h2>
+  <div class="sizes">
+    <div class="u"><svg class="mark s96"><use href="#mark"/></svg><small>96</small></div>
+    <div class="u"><svg class="mark s48"><use href="#mark"/></svg><small>48</small></div>
+    <div class="u"><svg class="mark s32"><use href="#mark"/></svg><small>32</small></div>
+    <div class="u"><svg class="mark s24"><use href="#mark"/></svg><small>24 favicon</small></div>
+  </div>
+  <div class="darkstrip">
+    <div class="u"><svg class="mark s48"><use href="#mark"/></svg><small>48 深底</small></div>
+    <div class="u"><svg class="mark s32"><use href="#mark"/></svg><small>32 深底</small></div>
+    <div class="u"><svg class="mark s24"><use href="#mark"/></svg><small>24 深底</small></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="kicker">Before / After</div><h2>旧 vs 新</h2>
+  <div class="compare">
+    <div class="cc"><svg class="mark"><use href="#markOld"/></svg><b>旧：纯圆角方</b><small>正方、无讲话感</small></div>
+    <div class="cc"><svg class="mark"><use href="#mark"/></svg><b>新：讲话气泡 + 方一点点</b><small>有尾巴＝讲话感，比例更稳</small></div>
+  </div>
+  <div class="redline"><b>确认后我会：</b>① 用新 mark 替换 <code>assets/apo-icon.svg</code>；② 更新设计系统与表情系统的头部形状（表情脸重新对位到新屏幕）；③ 设为站点 favicon。</div>
+</div></section>
+
+<footer>
+  小博 Logo 探索 · 讲话气泡版 · <a href="https://ai4k12.yongle.school/design-system.html">设计系统</a> · <a href="https://ai4k12.yongle.school/apo-expressions.html">表情系统</a>
+</footer>
+</body>
+</html>

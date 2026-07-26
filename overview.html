@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 探险号 · 项目总览（作战室）</title>
+<style>
+  :root{
+    --font:"PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --space-900:#0a0620;--space-800:#120a30;--space-700:#1b1145;
+    --paper:#fffdf9;--paper-2:#f2f5fb;--line:#e6e9f2;
+    --ink:#1e1b3a;--ink-2:#4b4869;--ink-dim:#8b90a6;
+    --violet:#8b5cf6;--violet-l:#a78bfa;--violet-d:#6d28d9;--cyan:#22d3ee;--sky:#38bdf8;
+    --correct:#58cc02;--gentle:#fbbf24;--gold:#ffd66d;
+    --st0:#fbbf24;--st1:#38bdf8;--st2:#8b5cf6;--st3:#2dd4bf;--st4:#fb7185;--st5:#fb923c;
+    --r-xl:28px;--r-lg:20px;--r-md:14px;--r-sm:10px;--r-pill:999px;
+    --sh-soft:0 12px 28px rgba(60,50,110,.16);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);color:var(--ink);background:var(--paper-2);-webkit-font-smoothing:antialiased;line-height:1.6}
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  /* ---------- HERO (cosmos) ---------- */
+  .hero{position:relative;overflow:hidden;color:#e8e4ff;
+    background:radial-gradient(130% 120% at 50% -10%, var(--space-700) 0%, var(--space-900) 62%);padding:54px 0 48px}
+  .hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 15% 20%,#fff8 40%,transparent),
+      radial-gradient(1.5px 1.5px at 70% 55%,#fff6 40%,transparent),
+      radial-gradient(2px 2px at 40% 80%,#c4b5fd88 40%,transparent),
+      radial-gradient(1px 1px at 88% 30%,#fff7 40%,transparent),
+      radial-gradient(1.5px 1.5px at 55% 12%,#93c5fd88 40%,transparent);
+    animation:tw 4.5s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.5}50%{opacity:1}}
+  .hero .wrap{position:relative}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#c4b5fd;
+    background:rgba(139,92,246,.22);border:1px solid rgba(167,139,250,.4);border-radius:var(--r-pill);padding:5px 14px}
+  h1{font-size:clamp(28px,5vw,44px);margin:18px 0 10px;line-height:1.15;color:#fff}
+  .lede{font-size:clamp(15px,2.4vw,18px);color:#cdc7f0;max-width:720px;margin:0}
+  .live{display:inline-flex;align-items:center;gap:8px;margin-top:22px;font-weight:700;text-decoration:none;
+    background:linear-gradient(90deg,var(--violet),var(--cyan));color:#fff;padding:11px 20px;border-radius:var(--r-pill);
+    box-shadow:0 8px 22px rgba(34,211,238,.35)}
+  .live .dot{width:9px;height:9px;border-radius:50%;background:#5cff9d;box-shadow:0 0 10px #5cff9d;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  .stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:var(--r-md);padding:10px 16px}
+  .stat b{display:block;font-size:22px;color:#fff}
+  .stat span{font-size:12px;color:#b9b3e0}
+
+  /* ---------- sections ---------- */
+  section{padding:44px 0}
+  .sec-h{display:flex;align-items:baseline;gap:12px;margin:0 0 20px}
+  .sec-h h2{font-size:22px;margin:0}
+  .sec-h em{font-style:normal;color:var(--ink-dim);font-size:14px}
+
+  /* roadmap */
+  .road{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .col{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;box-shadow:var(--sh-soft)}
+  .col h3{margin:0 0 4px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .col .cnt{font-size:12px;color:var(--ink-dim);margin:0 0 12px}
+  .col ul{margin:0;padding:0;list-style:none}
+  .col li{position:relative;padding:8px 0 8px 24px;font-size:14px;border-top:1px dashed var(--line)}
+  .col li:first-child{border-top:none}
+  .col li::before{position:absolute;left:0;top:8px;font-size:14px}
+  .done li::before{content:"✅"}
+  .doing li::before{content:"🔨"}
+  .plan li::before{content:"🌱"}
+  .col li b{font-weight:700}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:var(--r-pill);margin-left:4px;vertical-align:1px}
+  .tag.star{background:#fff4d6;color:#a9791b}
+  .tag.hot{background:#ffe3e6;color:#c23a4b}
+
+  /* page cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .card{display:block;text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:16px 16px 14px;box-shadow:var(--sh-soft);transition:transform .16s,box-shadow .16s;border-top:4px solid var(--_c,var(--violet))}
+  .card:hover{transform:translateY(-4px);box-shadow:0 18px 36px rgba(60,50,110,.22)}
+  .card .ic{font-size:24px}
+  .card h4{margin:8px 0 4px;font-size:15px}
+  .card p{margin:0;font-size:13px;color:var(--ink-2)}
+  .card .u{margin-top:8px;font-size:12px;color:var(--violet-d);font-weight:700;word-break:break-all}
+  .muted{opacity:.62}
+  .group-label{font-size:13px;font-weight:800;color:var(--ink-dim);letter-spacing:.05em;margin:22px 0 10px;text-transform:uppercase}
+
+  /* strategy digest */
+  .digest{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;box-shadow:var(--sh-soft)}
+  .digest .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+  .digest h4{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:7px}
+  .digest p{margin:0;font-size:13.5px;color:var(--ink-2)}
+  .chip{display:inline-block;background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-pill);
+    padding:3px 11px;font-size:12.5px;margin:4px 6px 0 0}
+  .docbtn{display:inline-flex;align-items:center;gap:8px;margin-top:18px;text-decoration:none;font-weight:700;font-size:14px;
+    background:var(--ink);color:#fff;padding:10px 18px;border-radius:var(--r-pill)}
+
+  footer{padding:34px 0 46px;color:var(--ink-dim);font-size:13px;text-align:center;border-top:1px solid var(--line)}
+  @media(max-width:720px){.road{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">🛰️ 项目作战室 · Project Overview</span>
+    <h1>AI 探险号 · 面向 K12 的公益 AI 素养科普</h1>
+    <p class="lede">让不会数学的孩子，靠直觉和动手玩，真正"看见"AI 是怎么工作的——而不是把 AI 当成魔法。拟由<b style="color:#e9d5ff">浙江大学人工智能学院</b>主导背书，"产学研"团队发起并负责技术，公益、免费、开放。</p>
+    <a class="live" href="https://ai4k12.yongle.school/" target="_blank" rel="noopener"><span class="dot"></span>已上线 · ai4k12.yongle.school</a>
+    <div class="stats">
+      <div class="stat"><b>6+14</b><span>主线章 / 进阶课</span></div>
+      <div class="stat"><b>40+</b><span>可玩交互原型</span></div>
+      <div class="stat"><b>3 锚</b><span>AI4K12×课标×名校</span></div>
+      <div class="stat"><b>HTTPS</b><span>已部署上线</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ROADMAP -->
+<section>
+  <div class="wrap">
+    <div class="sec-h"><h2>🗺️ 路线图</h2><em>做了什么 · 还剩什么</em></div>
+    <div class="road">
+      <div class="col done">
+        <h3>✅ 已完成</h3>
+        <p class="cnt">产品核心与战略底座已就位</p>
+        <ul>
+          <li><b>2.0 主线 6 章</b>可玩网站（看→学→说→做→信+序）</li>
+          <li><b>14 门进阶课</b>接入主阅读器</li>
+          <li>吉祥物<b>小博</b>形象化讲解</li>
+          <li><b>40+ UX 交互 demo</b> + 游戏引擎</li>
+          <li><b>众包课程</b> MVP + 动态发布（4 位课程码）</li>
+          <li>等级 / 金币 / 徽章系统</li>
+          <li><b>部署上线</b> ai4k12.yongle.school（HTTPS）</li>
+          <li><b>浙大战略文档</b>：三锚互证 / 分学段螺旋 / 素养三维 / 五件套</li>
+          <li><b>MIT/Stanford 对标研究</b> + 选题路线图</li>
+          <li><b>小博 AI 导师</b>接通 mimo LLM（<code>/api/apo</code>）+ 接入 v2 样课</li>
+        </ul>
+      </div>
+      <div class="col doing">
+        <h3>🔨 进行中 · 下一步</h3>
+        <p class="cnt">从"网站"走向"教学系统"</p>
+        <ul>
+          <li><b>账号系统</b> + 徽章服务端化 + <b>AI 素养成长证书</b></li>
+          <li>补两头学段：<b>小学启蒙绘本</b> + <b>高中思辨层</b></li>
+          <li>⭐空白选题内容：假信息核查 / 认知负债 / 算法审计<span class="tag star">差异化</span></li>
+          <li><b>教师端</b>：教案·PPT 导出 + 师训包</li>
+          <li>18 个进阶课交互重做（现为"施工中"占位）</li>
+          <li>接入 <b>LLM / TTS</b>（小博语音、证书）· 资源已备</li>
+          <li>轮换服务器 / COS / mimo 密钥<span class="tag hot">安全</span></li>
+        </ul>
+      </div>
+      <div class="col plan">
+        <h3>🌱 规划中</h3>
+        <p class="cnt">规模化与飞轮</p>
+        <ul>
+          <li><b>家长端</b>：AI 素养成长档案（三维雷达）</li>
+          <li>众包<b>"专家审核"认证</b>机制</li>
+          <li>浙江<b>试点校 3–5 所</b>跑一轮</li>
+          <li>开放教材库 / 众包飞轮</li>
+          <li>数据看板（校 / 师生 / 热门课）</li>
+          <li>中国信息科技课标对齐白皮书</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PAGES -->
+<section style="background:var(--paper)">
+  <div class="wrap">
+    <div class="sec-h"><h2>🧭 页面汇总</h2><em>项目全部 HTML 页面 · 点击直达线上</em></div>
+
+    <div class="group-label">产品（正式）</div>
+    <div class="grid">
+      <a class="card" style="--_c:var(--st2)" href="https://ai4k12.yongle.school/index.html" target="_blank" rel="noopener">
+        <div class="ic">🚀</div><h4>主应用 · 星空实验室</h4>
+        <p>6 章主线 + 14 进阶课 + 游戏 + 奖励 + 小博讲解，项目主入口。</p><div class="u">/index.html</div></a>
+      <a class="card" style="--_c:var(--st1)" href="https://ai4k12.yongle.school/upload.html" target="_blank" rel="noopener">
+        <div class="ic">📤</div><h4>众包课程上传</h4>
+        <p>导入 JSON、校验、发布生成 4 位课程码，社区共建入口。</p><div class="u">/upload.html</div></a>
+      <a class="card" style="--_c:var(--st0)" href="https://ai4k12.yongle.school/roadshow.html" target="_blank" rel="noopener">
+        <div class="ic">🎤</div><h4>路演答辩</h4>
+        <p>项目路演 / 答辩用演示页。</p><div class="u">/roadshow.html</div></a>
+    </div>
+
+    <div class="group-label">对外 · 主张与规格（本轮新建）</div>
+    <div class="grid">
+      <a class="card" style="--_c:var(--cyan)" href="https://ai4k12.yongle.school/manifesto.html" target="_blank" rel="noopener">
+        <div class="ic">🪧</div><h4>AI 素养主张页</h4>
+        <p>懂原理·会判断·善使用 + 四把心智桩，对外传播与路演一页。</p><div class="u">/manifesto.html</div></a>
+      <a class="card" style="--_c:var(--st2)" href="https://ai4k12.yongle.school/plan.html" target="_blank" rel="noopener">
+        <div class="ic">🧩</div><h4>产品设计总纲</h4>
+        <p>设计系统站风格：结构/架构/交互/界面/生产规范，带令牌色块。</p><div class="u">/plan.html</div></a>
+      <a class="card" style="--_c:var(--sky)" href="https://ai4k12.yongle.school/architecture.html" target="_blank" rel="noopener">
+        <div class="ic">🏗️</div><h4>产品架构设计</h4>
+        <p>组装金字塔 → 三层五端 → 账号骨干 → 一压千面 → 技术架构 + 真实落地状态。</p><div class="u">/architecture.html</div></a>
+      <a class="card" style="--_c:var(--st5)" href="https://ai4k12.yongle.school/curriculum.html" target="_blank" rel="noopener">
+        <div class="ic">📚</div><h4>课程体系设计</h4>
+        <p>三锚互证 → 素养三维 → 分学段螺旋 → 选题路线图 → 五件套。</p><div class="u">/curriculum.html</div></a>
+      <a class="card" style="--_c:var(--violet)" href="https://ai4k12.yongle.school/design-system.html" target="_blank" rel="noopener">
+        <div class="ic">🎨</div><h4>设计系统 v2 · 暖色复古</h4>
+        <p>单一真源：色彩策略/双表面/组件/素养徽章/小博语气 + 小博形象。</p><div class="u">/design-system.html</div></a>
+      <a class="card" style="--_c:var(--brand)" href="https://ai4k12.yongle.school/apo-expressions.html" target="_blank" rel="noopener">
+        <div class="ic">🙂</div><h4>小博 · 表情与动画系统</h4>
+        <p>屏幕脸 12 表情 + 眨眼/说话/思考/庆祝动画，绑定产品时刻，可交互演示。</p><div class="u">/apo-expressions.html</div></a>
+      <a class="card" style="--_c:var(--st4)" href="https://ai4k12.yongle.school/survey.html" target="_blank" rel="noopener">
+        <div class="ic">📊</div><h4>AI 相处力 · 素养倾向量表</h4>
+        <p>北极星测量工具：前测/后测，测心智倾向而非知识，三维画像 + 前后对比。</p><div class="u">/survey.html</div></a>
+      <a class="card" style="--_c:var(--correct)" href="https://ai4k12.yongle.school/sample-lesson.html" target="_blank" rel="noopener">
+        <div class="ic">🍎</div><h4>v2 样课 · 教 AI 认苹果</h4>
+        <p>第一性原理形态样例：可拨弄的训练模型 + 小博引导，玩着懂"AI 会偏心"。</p><div class="u">/sample-lesson.html</div></a>
+    </div>
+
+    <div class="group-label">实验室 · 原型台（研发）</div>
+    <div class="grid">
+      <a class="card" style="--_c:var(--st3)" href="https://ai4k12.yongle.school/demos/index.html" target="_blank" rel="noopener">
+        <div class="ic">🎮</div><h4>UX Demo 库</h4>
+        <p>46 个可玩交互原型：神经元点火、卷积、注意力、扩散去噪、梯度下山…</p><div class="u">/demos/index.html</div></a>
+      <a class="card" style="--_c:var(--st4)" href="https://ai4k12.yongle.school/ux-lab/index.html" target="_blank" rel="noopener">
+        <div class="ic">🕹️</div><h4>Game-UX 可玩原型</h4>
+        <p>把经典游戏机制改造成教具的原型台。</p><div class="u">/ux-lab/index.html</div></a>
+      <a class="card" style="--_c:var(--st2)" href="https://ai4k12.yongle.school/ui-lab/index.html" target="_blank" rel="noopener">
+        <div class="ic">🎨</div><h4>UI 模板样板间</h4>
+        <p>「星空实验室」设计系统组件展示。</p><div class="u">/ui-lab/index.html</div></a>
+      <a class="card" style="--_c:var(--st5)" href="https://ai4k12.yongle.school/advanced-preview/index.html" target="_blank" rel="noopener">
+        <div class="ic">🧠</div><h4>进阶课预览</h4>
+        <p>「神经网络在算什么」进阶课样章。</p><div class="u">/advanced-preview/</div></a>
+      <a class="card" style="--_c:var(--st1)" href="https://ai4k12.yongle.school/demos/advanced-ux-compare.html" target="_blank" rel="noopener">
+        <div class="ic">🔬</div><h4>进阶课 UX 重做台</h4>
+        <p>18 个待重做交互的新方案对比测试。</p><div class="u">/demos/advanced-ux-compare.html</div></a>
+      <a class="card" style="--_c:var(--st4)" href="https://ai4k12.yongle.school/demos/apo-options.html" target="_blank" rel="noopener">
+        <div class="ic">🤖</div><h4>小博机器人头部候选</h4>
+        <p>吉祥物小博的形象设计选项。</p><div class="u">/demos/apo-options.html</div></a>
+    </div>
+
+    <div class="group-label">归档</div>
+    <div class="grid">
+      <a class="card muted" style="--_c:var(--ink-dim)" href="https://ai4k12.yongle.school/archive/v1.0/index.html" target="_blank" rel="noopener">
+        <div class="ic">📦</div><h4>v1.0 归档</h4>
+        <p>推倒重来前的 1.0 版本，仅留档。</p><div class="u">/archive/v1.0/</div></a>
+    </div>
+  </div>
+</section>
+
+<!-- STRATEGY DIGEST -->
+<section>
+  <div class="wrap">
+    <div class="sec-h"><h2>📐 战略速览</h2><em>浙大 K12 AI 素养公益课程体系</em></div>
+    <div class="digest">
+      <div class="row">
+        <div><h4>🎯 定位</h4><p>不是"一个网站"，而是"教材 + 平台 + 师训 + 评价 + 社区"的<b>完整教学系统</b>——补 AI 时代 K12 缺好教材、好课程的空白。</p></div>
+        <div><h4>🧭 三锚互证</h4><p>AI4K12 五大理念（科学骨架）× 中国信息科技课标（进校通行证）× 国际名校素养共识（路线正确）。</p></div>
+        <div><h4>🧩 素养三维</h4><p><b>懂原理 · 会判断 · 善使用</b>——对得上 Ng et al. 四要素；有意不把"编程创造"放进核心（素养优先、编程可选）。</p></div>
+      </div>
+      <div style="height:16px"></div>
+      <div class="row">
+        <div><h4>🪜 分学段螺旋</h4><p>同一大概念逐段变深：小学低启蒙 → 小学高探索（主力）→ 初中打开黑箱 → 高中思辨。懂原理压小学 / 会判断压初中 / 善使用压高中。</p></div>
+        <div><h4>📦 交付五件套</h4><p><span class="chip">互动课程</span><span class="chip">教材·教师用书</span><span class="chip">师训包</span><span class="chip">素养成长档案</span><span class="chip">众包社区</span></p></div>
+        <div><h4>🏰 差异化空位</h4><p>名校多为教案/视频/轻互动；<b>多邻国式深度游戏化 + 吉祥物 + 中文本土化 + 生成式 AI 内容</b>仍是全球空位——这是护城河。</p></div>
+      </div>
+      <a class="docbtn" style="background:linear-gradient(90deg,var(--violet-d),var(--cyan))" href="https://ai4k12.yongle.school/first-principles.html" target="_blank" rel="noopener">🧭 第一性原理 · 产品开发总计划（最高层）</a>
+      <a class="docbtn" style="margin-left:8px" href="https://ai4k12.yongle.school/curriculum.html" target="_blank" rel="noopener">📚 课程体系设计</a>
+      <a class="docbtn" style="background:var(--sky);margin-left:8px" href="https://ai4k12.yongle.school/architecture.html" target="_blank" rel="noopener">🏗️ 产品架构设计</a>
+      <a class="docbtn" style="background:var(--violet-d);margin-left:8px" href="https://ai4k12.yongle.school/plan.html" target="_blank" rel="noopener">🧩 产品设计总纲</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    AI 探险号 · 项目总览　|　拟由浙江大学人工智能学院主导 · 公益 · 免费 · 开放<br>
+    <span style="opacity:.7">线上：ai4k12.yongle.school　·　本页为项目作战室，随进度更新</span>
+  </div>
+</footer>
+
+</body>
+</html>
